@@ -25,18 +25,11 @@
 import { clamp, lerp, smoothstep } from '../lib/math'
 
 export type SceneId =
-  | 'title'
-  | 'platform'
-  | 'architecture'
-  | 'detect'
-  | 'localize'
-  | 'search'
-  | 'control'
-  | 'approach'
-  | 'arrival'
-  | 'closing'
-  | 'milestones'
-  | 'challenges'
+  | 'opening' | 'perception' | 'acquisition' | 'approachRun' | 'evidence' | 'nextSteps'
+  // Internal mission markers preserve the authored animation timings. They
+  // are not presentation slides and never appear in the presenter rail.
+  | 'title' | 'platform' | 'architecture' | 'detect' | 'localize' | 'search'
+  | 'control' | 'approach' | 'arrival' | 'closing' | 'milestones' | 'challenges'
 
 export interface Scene {
   id: SceneId
@@ -47,13 +40,13 @@ export interface Scene {
   duration: number
   /** Real seconds the beat takes to play that span. */
   beat: number
-  /** Appendix scenes sit past the end of the presentation proper. */
+  /** Optional marker for historical scene metadata; none of the six slides are appendices. */
   appendix?: boolean
   start: number
   end: number
 }
 
-const RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
+const MARKER_RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
   { id: 'title', title: 'Seek-and-Fly', subtitle: 'Opening and system initialisation', duration: 15, beat: 7 },
   { id: 'platform', title: 'The platform', subtitle: 'Duckiedrone DD24 and the mission', duration: 20, beat: 9 },
   { id: 'architecture', title: 'Architecture', subtitle: 'Perception and control as one loop', duration: 20, beat: 8 },
@@ -64,26 +57,57 @@ const RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
   { id: 'approach', title: 'Approach', subtitle: 'Closed-loop visual approach', duration: 40, beat: 12 },
   { id: 'arrival', title: 'Arrival', subtitle: 'Visual arrival cue and landing', duration: 15, beat: 7 },
   { id: 'closing', title: 'Debrief', subtitle: 'Challenges, milestones, conclusion', duration: 10, beat: 5 },
-  { id: 'milestones', title: 'Milestones', subtitle: 'Appendix - project progression', duration: 26, beat: 7, appendix: true },
-  { id: 'challenges', title: 'Challenges', subtitle: 'Appendix - proposal vs. built', duration: 30, beat: 7, appendix: true },
+  { id: 'milestones', title: 'Milestones', subtitle: 'Project progression', duration: 26, beat: 7 },
+  { id: 'challenges', title: 'Challenges', subtitle: 'Proposal vs. built and next steps', duration: 30, beat: 7 },
 ]
 
-export const SCENES: Scene[] = (() => {
+const MARKERS: Scene[] = (() => {
   let t = 0
-  return RAW.map((s, i) => {
+  return MARKER_RAW.map((s, i) => {
     const scene = { ...s, n: i + 1, start: t, end: t + s.duration }
     t += s.duration
     return scene
   })
 })()
 
-/** Authored span of the presentation proper, appendix excluded. */
-export const SHOW_DURATION = SCENES.filter((s) => !s.appendix).reduce((a, s) => a + s.duration, 0)
-/** Authored span of everything, including the appendix. */
+const GROUPS: Array<{
+  id: Extract<SceneId, 'opening' | 'perception' | 'acquisition' | 'approachRun' | 'evidence' | 'nextSteps'>
+  title: string
+  subtitle: string
+  first: SceneId
+  last: SceneId
+}> = [
+  { id: 'opening', title: 'Opening + airframe', subtitle: 'The Duckiedrone and its onboard systems', first: 'title', last: 'platform' },
+  { id: 'perception', title: 'Perception', subtitle: 'YOLO detection and image-space localisation', first: 'architecture', last: 'localize' },
+  { id: 'acquisition', title: 'Find + align', subtitle: 'Target search, centring and PX4 control', first: 'search', last: 'control' },
+  { id: 'approachRun', title: 'Approach + landing', subtitle: 'Closed-loop flight, arrival and landing', first: 'approach', last: 'arrival' },
+  { id: 'evidence', title: 'Results', subtitle: 'Flight evidence and project milestones', first: 'closing', last: 'milestones' },
+  { id: 'nextSteps', title: 'Challenges + next steps', subtitle: 'What remains before physical flight', first: 'challenges', last: 'challenges' },
+]
+
+/** Six presenter-facing scenes; the finer markers above only drive animation. */
+export const SCENES: Scene[] = GROUPS.map((group, i) => {
+  const first = MARKERS.find((s) => s.id === group.first)!
+  const last = MARKERS.find((s) => s.id === group.last)!
+  const members = MARKERS.filter((s) => s.start >= first.start && s.end <= last.end)
+  return {
+    id: group.id,
+    n: i + 1,
+    title: group.title,
+    subtitle: group.subtitle,
+    start: first.start,
+    end: last.end,
+    duration: last.end - first.start,
+    beat: members.reduce((sum, s) => sum + s.beat, 0),
+  }
+})
+
+/** There are six slides total, including project evidence and next steps. */
+export const SHOW_DURATION = SCENES.reduce((a, s) => a + s.duration, 0)
 export const TOTAL_DURATION = SCENES[SCENES.length - 1].end
-export const MAIN_SCENE_COUNT = SCENES.filter((s) => !s.appendix).length
-/** Seconds of actual motion in the presentation proper, if nobody pauses. */
-export const MAIN_BEAT_SECONDS = SCENES.filter((s) => !s.appendix).reduce((a, s) => a + s.beat, 0)
+export const MAIN_SCENE_COUNT = SCENES.length
+/** Seconds of actual motion across the complete six-scene show. */
+export const MAIN_BEAT_SECONDS = SCENES.reduce((a, s) => a + s.beat, 0)
 
 /* ------------------------------------------------------------------ *
  * Beat easing
@@ -154,7 +178,7 @@ export function sceneIndexAt(t: number): number {
 }
 
 export function sceneById(id: SceneId): Scene {
-  const s = SCENES.find((x) => x.id === id)
+  const s = MARKERS.find((x) => x.id === id) ?? SCENES.find((x) => x.id === id)
   if (!s) throw new Error(`unknown scene ${id}`)
   return s
 }

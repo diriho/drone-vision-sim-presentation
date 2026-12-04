@@ -298,7 +298,7 @@ function Banner({ l }: { l: number }) {
               letterSpacing: '0.15em',
               fontWeight: 700,
               padding: '7px 14px',
-              background: final ? C.blue : 'rgba(8,8,8,0.85)',
+              background: final ? C.blue : 'rgba(47,69,88,0.9)',
               color: final ? C.white : C.yellow,
               borderRadius: 2,
             }}

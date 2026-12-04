@@ -261,7 +261,7 @@ function PhaseStrip({ phase, l }: { phase: string; l: number }) {
         bottom: 'clamp(58px,7.4vh,84px)',
         display: 'flex',
         gap: 1,
-        background: 'rgba(8,8,8,0.82)',
+        background: 'rgba(47,69,88,0.9)',
         padding: 3,
         borderRadius: 2,
       }}

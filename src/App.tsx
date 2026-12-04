@@ -65,7 +65,7 @@ function Stats() {
         top: 10,
         right: 12,
         zIndex: 50,
-        background: 'rgba(8,8,8,0.8)',
+        background: 'rgba(47,69,88,0.88)',
         color: fps >= 50 ? '#39d98a' : fps >= 30 ? 'var(--yellow)' : '#ff6b6b',
         padding: '5px 10px',
         fontSize: 11,

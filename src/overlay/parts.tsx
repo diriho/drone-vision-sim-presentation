@@ -219,7 +219,7 @@ export function Stat({
   label: string
   tone?: 'perception' | 'control' | 'neutral'
 }) {
-  const color = tone === 'perception' ? '#b07d0b' : tone === 'control' ? C.blue : C.black
+  const color = tone === 'perception' ? '#765a1b' : tone === 'control' ? C.blue : C.black
   return (
     <div>
       <div

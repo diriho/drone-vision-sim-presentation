@@ -28,7 +28,7 @@
  *   // per frame:
  *   fx.setSize(size.width, size.height, gl.getPixelRatio())   // cheap; no-op if unchanged
  *   const post = fx.available
- *   if (post) fx.begin('#f4f5f7')
+ *   if (post) fx.begin('#EEF2F3')
  *   ...existing setViewport / setScissor / render calls, unchanged...
  *   if (post) fx.end({ time: t })
  *

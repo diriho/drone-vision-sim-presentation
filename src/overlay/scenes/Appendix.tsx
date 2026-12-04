@@ -1,6 +1,5 @@
 /**
- * Appendix scenes 11 and 12. These sit past the 240 s automatic run: the
- * presenter steps into them with the arrow keys, typically for questions.
+ * Evidence and next-step content, now integrated into the six-scene show.
  */
 
 import { CHALLENGES, DELTAS, MILESTONES, RECORDED_RUN } from '../../show/facts'
@@ -8,7 +7,7 @@ import { C } from '../../ui/theme'
 import { reveal, revealStyle, useSceneTime } from '../hooks'
 import { Chip, Kicker, Source } from '../parts'
 
-/* ---------------- 11 · milestones ---------------- */
+/* ---------------- results and milestones ---------------- */
 
 export function Milestones() {
   const l = useSceneTime('milestones')
@@ -19,7 +18,7 @@ export function Milestones() {
     <div className="scrim" style={{ opacity: kHead }} />
     <div className="stage-pad" style={{ flexDirection: 'column', justifyContent: 'center' }}>
       <div style={revealStyle(kHead, 12)}>
-        <Kicker>Appendix A — Project milestones</Kicker>
+        <Kicker>Results · Project milestones</Kicker>
         <h2 className="title" style={{ marginTop: 10 }}>What we said we would build, and where it stands.</h2>
       </div>
 
@@ -132,7 +131,7 @@ export function Milestones() {
   )
 }
 
-/* ---------------- 12 · challenges ---------------- */
+/* ---------------- challenges and next steps ---------------- */
 
 export function Challenges() {
   const l = useSceneTime('challenges')
@@ -144,7 +143,7 @@ export function Challenges() {
     <div className="scrim" style={{ opacity: kHead }} />
     <div className="stage-pad" style={{ flexDirection: 'column', justifyContent: 'center' }}>
       <div style={revealStyle(kHead, 12)}>
-        <Kicker>Appendix B — Engineering challenges</Kicker>
+        <Kicker>Engineering challenges · next steps</Kicker>
         <h2 className="title" style={{ marginTop: 10 }}>What was hard, and what we did about it.</h2>
       </div>
 
@@ -201,7 +200,7 @@ export function Challenges() {
                   borderTop: '1px solid var(--g100)',
                 }}
               >
-                <div className="tiny" style={{ marginBottom: 4, color: accent === C.blue ? C.blue : '#8a6400' }}>
+                <div className="tiny" style={{ marginBottom: 4, color: accent === C.blue ? C.blue : '#765a1b' }}>
                   In the repository
                 </div>
                 <p style={{ fontSize: 11, lineHeight: 1.45, color: C.g700, margin: 0 }}>{c.response}</p>

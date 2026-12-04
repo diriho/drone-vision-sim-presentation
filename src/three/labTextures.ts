@@ -17,10 +17,9 @@
  * the default NoColorSpace. Tagging a roughness map as sRGB is the single most
  * common reason a physically-lit scene looks subtly wrong.
  *
- * Palette discipline: every albedo written here stays on a neutral grey ramp
- * (~#101216 to #FFFFFF). The only hues in the file are the safety yellow
- * (#FFC83D) on hazard tape and cone bands, and the pad blue (#1769AA) on the
- * spawn markings. Realism is carried by wear, gloss variation and geometry.
+ * Palette discipline: sea-glass whites, warm stone and deep slate make up the
+ * surfaces. Coastal yellow marks safety tape; ocean blue marks the spawn pad.
+ * Realism is carried by wear, gloss variation and geometry.
  */
 
 import * as THREE from 'three'
@@ -481,7 +480,7 @@ export function getTagMat(): LabMaps {
  * concentric rings and the four registration ticks are a single quad, and the
  * paint can be worn at the edges the way a real pad is.
  *
- * Blue (#1769AA) is reserved by the presentation palette for control, and the
+ * Ocean blue is reserved by the presentation palette for control, and the
  * pad is the only place it touches the floor.
  */
 export function getSpawnPad(): LabMaps {
@@ -494,9 +493,9 @@ export function getSpawnPad(): LabMaps {
     // swatch, and a pad that reads at full strength pulls the eye off the
     // airframe standing on it.
     const colour = paint(S, (_x, _y, _i, out) => {
-      out[0] = 0x3d / 255
-      out[1] = 0x6d / 255
-      out[2] = 0x95 / 255
+      out[0] = 0x7f / 255
+      out[1] = 0xa7 / 255
+      out[2] = 0xc4 / 255
     })
 
     // Coverage, not colour: where there is paint and how worn it is.
@@ -578,7 +577,7 @@ export function getHazardTape(): LabMaps {
         g.rotate(Math.PI / 4)
         const band = (size * 1.6) / 8
         for (let i = -6; i < 6; i++) {
-          g.fillStyle = i % 2 === 0 ? '#FFC83D' : '#2f333a'
+          g.fillStyle = i % 2 === 0 ? '#E8C45B' : '#2F4558'
           g.fillRect(-size, i * band, size * 2, band)
         }
         g.restore()
@@ -692,7 +691,7 @@ export function getNet(): LabMaps {
     // Albedo: not pure black. A strand catches a sliver of the troffers, and a
     // net that is truly black just punches holes in the image.
     const colour = paint(S, (_x, _y, _i, out) => grey(out, 0.05), (g, size) =>
-      strands(g, size, '#2a2d33', '#3a3f49'),
+      strands(g, size, '#2F4558', '#43596B'),
     )
     const alpha = paint(S, (_x, _y, _i, out) => grey(out, 0), (g, size) =>
       strands(g, size, '#ffffff', '#ffffff'),

@@ -153,7 +153,7 @@ export function Architecture() {
             <div
               className="kicker"
               style={{
-                color: rowIndex === 0 ? '#b07d0b' : C.blue,
+                color: rowIndex === 0 ? '#765a1b' : C.blue,
                 marginBottom: 9,
                 opacity: reveal(l, rowIndex === 0 ? 3.4 : 10.6, 0.5),
               }}

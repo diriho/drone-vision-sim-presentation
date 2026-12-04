@@ -85,8 +85,8 @@ export function Localize() {
               ['W × H', `${CAMERA.width} × ${CAMERA.height}`],
               ['Δu', `${du >= 0 ? '+' : ''}${du.toFixed(1)} px`],
               ['Δv', `${dv >= 0 ? '+' : ''}${dv.toFixed(1)} px`],
-              ['error_x', `${tm.errorX >= 0 ? '+' : ''}${tm.errorX.toFixed(3)}`, '#8a6400'],
-              ['error_y', `${tm.errorY >= 0 ? '+' : ''}${tm.errorY.toFixed(3)}`, '#8a6400'],
+              ['error_x', `${tm.errorX >= 0 ? '+' : ''}${tm.errorX.toFixed(3)}`, '#765a1b'],
+              ['error_y', `${tm.errorY >= 0 ? '+' : ''}${tm.errorY.toFixed(3)}`, '#765a1b'],
             ]}
           />
         </div>

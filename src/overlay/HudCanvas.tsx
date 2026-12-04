@@ -12,7 +12,7 @@ import * as THREE from 'three'
 import { ambient } from '../show/ambient'
 import { useShow } from '../show/store'
 import { viewState, type Rect } from '../three/viewState'
-import { projectBox, projectPoint, type Box2 } from './projection'
+import { projectBox, type Box2 } from './projection'
 import { DUCKIE, STOP_SIGN, colorShareAt, confidenceAt, droneAt } from '../show/flightPlan'
 import { toWorld } from '../three/Props'
 import { sceneById } from '../show/timeline'
@@ -227,9 +227,9 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   }
 
   /* ---- external viewport chrome (only while it is an inset) ---- */
-  if (weight > 0.1 && ext.w > 40 && viewState.externalShown > 0.02) {
+  if (weight > 0.1 && ext.w > 40) {
     g.save()
-    g.globalAlpha = weight * viewState.externalShown
+    g.globalAlpha = weight
     g.strokeStyle = C.g600
     g.lineWidth = 1
     g.strokeRect(ext.x + 0.5, ext.y + 0.5, ext.w - 1, ext.h - 1)
@@ -237,10 +237,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     g.restore()
   }
 
-  if (shown < 0.02 || !cam || onb.w < 20) {
-    drawExternalAnnotations(g, t, d)
-    return
-  }
+  if (shown < 0.02 || !cam || onb.w < 20) return
 
   /* ---- onboard feed ---- */
   g.save()
@@ -265,7 +262,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   g.textAlign = 'left'
   g.fillStyle = C.white
   g.globalAlpha = shown * 0.9
-  g.fillText('ONBOARD CAMERA', onb.x + 10, onb.y + 9)
+  g.fillText('ONBOARD SIM', onb.x + 10, onb.y + 9)
   g.textAlign = 'right'
   g.fillStyle = C.g300
   const res = `${480}×${640}`
@@ -367,7 +364,6 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   }
 
   g.restore()
-  drawExternalAnnotations(g, t, d)
 }
 
 /* ------------------------------------------------------------------ */
@@ -433,7 +429,7 @@ function drawDetection(
       box.x,
       ly,
       text,
-      accepted ? C.black : 'rgba(8,8,8,0.72)',
+      accepted ? C.black : 'rgba(47,69,88,0.82)',
       accepted ? C.yellow : C.g300,
       size,
       chipRoom,
@@ -561,7 +557,7 @@ function drawFeedTelemetry(
   g.save()
   clipRect(g, r)
   g.globalAlpha = alpha * 0.92
-  g.fillStyle = 'rgba(8,8,8,0.72)'
+  g.fillStyle = 'rgba(47,69,88,0.82)'
   g.fillRect(r.x, y, r.w, h)
   g.globalAlpha = alpha
   g.font = `600 ${big ? 10 : 8}px ${FONT}`
@@ -582,53 +578,5 @@ function drawFeedTelemetry(
     g.fillStyle = col
     g.fillText(v, x + (big ? 38 : 30), y + h / 2)
   })
-  g.restore()
-}
-
-/* ------------------------------------------------------------------ */
-
-/** Labels anchored to things in the external view: range line, nose vector. */
-function drawExternalAnnotations(g: CanvasRenderingContext2D, t: number, d: ReturnType<typeof droneAt>) {
-  const cam = viewState.externalCamera
-  const r = viewState.external
-  if (!cam || r.w < 120 || viewState.externalShown < 0.02) return
-
-  const S = { control: sceneById('control'), approach: sceneById('approach'), arrival: sceneById('arrival') }
-  const on =
-    ramp(t, S.control.start + 20, S.control.start + 23) *
-    (1 - ramp(t, S.arrival.start + 8, S.arrival.start + 10))
-  if (on < 0.02) return
-
-  const dronePt = projectPoint(new THREE.Vector3(d.x, d.z, -d.y), cam, r)
-  const signPt = projectPoint(new THREE.Vector3(...toWorld(STOP_SIGN.x, STOP_SIGN.y, 0.19)), cam, r)
-  if (!dronePt.infront || !signPt.infront) return
-
-  const range = Math.hypot(STOP_SIGN.x - d.x, STOP_SIGN.y - d.y, STOP_SIGN.z - d.z)
-
-  g.save()
-  clipRect(g, r)
-  g.globalAlpha = on
-
-  // range line
-  g.strokeStyle = C.blue
-  g.lineWidth = 1.5
-  g.setLineDash([6, 5])
-  g.beginPath()
-  g.moveTo(dronePt.x, dronePt.y)
-  g.lineTo(signPt.x, signPt.y)
-  g.stroke()
-  g.setLineDash([])
-
-  const mx = (dronePt.x + signPt.x) / 2
-  const my = (dronePt.y + signPt.y) / 2
-  label(g, mx - 46, my - 6, `SEPARATION  ${range.toFixed(2)} m`, C.blue, C.white, 10, r)
-  // honesty marker: this is scene geometry, not a sensor
-  g.globalAlpha = on * 0.8
-  g.font = `500 8px ${FONT}`
-  g.fillStyle = C.g500
-  g.textAlign = 'left'
-  g.textBaseline = 'top'
-  g.fillText('scene geometry — the mission reads no range sensor', mx - 46, my + 2)
-
   g.restore()
 }

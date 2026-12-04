@@ -99,7 +99,7 @@ export function Detect() {
                       fontSize: 10,
                       fontWeight: 600,
                       letterSpacing: '0.06em',
-                      color: live ? '#8a6400' : C.black,
+                      color: live ? '#765a1b' : C.black,
                     }}
                   >
                     {s.label}
@@ -146,7 +146,7 @@ export function Detect() {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span className="tiny">Confidence</span>
-            <span className="mono" style={{ fontSize: 16, fontWeight: 600, color: '#8a6400' }}>
+            <span className="mono" style={{ fontSize: 16, fontWeight: 600, color: '#765a1b' }}>
               {conf.toFixed(3)}
             </span>
           </div>

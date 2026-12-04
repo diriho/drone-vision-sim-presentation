@@ -1,19 +1,20 @@
-/** The only colours the presentation uses, plus neutral greys. */
+/** Coastal palette: sea glass, open water, warm stone and deep slate. */
 export const C = {
   white: '#FFFFFF',
-  yellow: '#FFC83D',
-  blue: '#1769AA',
-  black: '#080808',
-  // neutrals derived for text, rules and technical surfaces
-  g900: '#101216',
-  g800: '#1a1d23',
-  g700: '#272b33',
-  g600: '#3a3f49',
-  g500: '#5c6270',
-  g400: '#878d99',
-  g300: '#b4b9c2',
-  g200: '#d8dbe0',
-  g100: '#eef0f3',
+  yellow: '#E8C45B',
+  blue: '#7FA7C4',
+  black: '#3B2A22',
+  slate: '#2F4558',
+  // A quiet sea-glass ramp keeps body copy and technical detail legible.
+  g900: '#2F4558',
+  g800: '#3B2A22',
+  g700: '#43596B',
+  g600: '#586E7F',
+  g500: '#718695',
+  g400: '#91A2AD',
+  g300: '#B9C8CE',
+  g200: '#D5DFE2',
+  g100: '#EEF2F3',
 } as const
 
 /** Semantics: yellow is perception, blue is control. */
