@@ -9,6 +9,7 @@
 
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { ambient } from '../show/ambient'
 import { useShow } from '../show/store'
 import { viewState, type Rect } from '../three/viewState'
 import { projectBox, projectPoint, type Box2 } from './projection'
@@ -211,7 +212,10 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   const cam = viewState.onboardCamera
   const shown = viewState.onboardShown
   const weight = viewState.onboardWeight
-  const d = droneAt(t)
+  // Wall-clock time, for the parts of a live feed that must keep moving while
+  // the mission is held: the scanline scroll and the recording pip.
+  const amb = ambient()
+  const d = droneAt(t, amb)
 
   const S = {
     detect: sceneById('detect'),
@@ -242,7 +246,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   g.save()
   g.globalAlpha = shown
 
-  feedTexture(g, onb, t, 1)
+  feedTexture(g, onb, amb, 1)
 
   // frame + header
   g.strokeStyle = weight > 0.5 ? C.g500 : C.g600
@@ -264,12 +268,14 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   g.fillText('ONBOARD CAMERA', onb.x + 10, onb.y + 9)
   g.textAlign = 'right'
   g.fillStyle = C.g300
-  g.fillText(`${480}×${640}`, onb.x + onb.w - 10, onb.y + 9)
-  // recording pip
-  g.globalAlpha = shown * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4)))
+  const res = `${480}×${640}`
+  g.fillText(res, onb.x + onb.w - 10, onb.y + 9)
+  // Recording pip, placed off the measured width of the resolution so it
+  // cannot sit on the first digit at a narrower inset.
+  g.globalAlpha = shown * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(amb * 4)))
   g.fillStyle = C.yellow
   g.beginPath()
-  g.arc(onb.x + onb.w - 10 - 44, onb.y + 13.5, 3, 0, Math.PI * 2)
+  g.arc(onb.x + onb.w - 16 - g.measureText(res).width, onb.y + 13.5, 3, 0, Math.PI * 2)
   g.fill()
   g.restore()
 

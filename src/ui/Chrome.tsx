@@ -1,36 +1,29 @@
-/** The presenter's controls: scrubber, scene ticks, clock, buttons. */
+/**
+ * The presenter's controls.
+ *
+ * There is no clock and no countdown, because the show is not on one. The rail
+ * is a row of scenes, each the same width - what matters is which scene is on
+ * and whether its beat is still playing, not how many seconds anything takes.
+ */
 
-import { useCallback, useRef } from 'react'
 import { useShow } from '../show/store'
-import { SCENES, SHOW_DURATION, TOTAL_DURATION } from '../show/timeline'
-import { fmtClock } from '../lib/math'
+import { MAIN_SCENE_COUNT, SCENES } from '../show/timeline'
 
 export function Chrome() {
-  const t = useShow((s) => Math.round(s.t * 4) / 4)
+  const index = useShow((s) => s.index)
   const playing = useShow((s) => s.playing)
+  const held = useShow((s) => s.held)
+  // Quantised: the fill only needs to move about twenty times a second.
+  const p = useShow((s) => Math.round(s.p * 60) / 60)
   const scene = useShow((s) => s.scene)
-  const setT = useShow((s) => s.setT)
-  const trackRef = useRef<HTMLDivElement>(null)
 
-  const scrub = useCallback(
-    (e: React.MouseEvent) => {
-      const el = trackRef.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const k = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
-      setT(k * TOTAL_DURATION)
-    },
-    [setT],
-  )
-
-  const inAppendix = t >= SHOW_DURATION
-  const shownPct = (t / TOTAL_DURATION) * 100
+  const state = playing ? 'Playing' : held ? 'Hold' : 'Paused'
 
   return (
     <div className="chrome">
       <div className="bar">
-        <button onClick={() => useShow.getState().toggle()} title="Space">
-          {playing ? '❚❚ Pause' : '▶ Play'}
+        <button onClick={() => useShow.getState().toggle()} title="Space — play, or move on from a hold">
+          {playing ? '❚❚ Pause' : held ? '▶ Next' : '▶ Play'}
         </button>
         <button onClick={() => useShow.getState().prev()} title="Left arrow">
           ←
@@ -38,51 +31,35 @@ export function Chrome() {
         <button onClick={() => useShow.getState().next()} title="Right arrow">
           →
         </button>
-        <button onClick={() => useShow.getState().replay()} title="R">
+        <button onClick={() => useShow.getState().replay()} title="R — replay this scene's animation">
           ⟲ Replay
         </button>
 
-        <span className="scene-no">
-          {String(scene.n).padStart(2, '0')} / {SCENES.length}
-        </span>
-
-        <div className="track" ref={trackRef} onClick={scrub} role="slider" aria-label="Timeline"
-             aria-valuemin={0} aria-valuemax={TOTAL_DURATION} aria-valuenow={t} tabIndex={-1}>
-          <div className="track-line" />
-          <div className="track-fill" style={{ width: `${shownPct}%` }} />
-          <div className="track-ticks">
-            {SCENES.map((s) => (
-              <div
+        <div className="rail" role="tablist" aria-label="Scenes">
+          {SCENES.map((s, i) => {
+            const fill = i < index ? 1 : i > index ? 0 : p
+            return (
+              <button
                 key={s.id}
-                className={`tick ${s.id === scene.id ? 'active' : ''} ${s.appendix ? 'appendix' : ''}`}
-                style={{ width: `${(s.duration / TOTAL_DURATION) * 100}%` }}
+                role="tab"
+                aria-selected={i === index}
+                className={`seg ${i === index ? 'active' : ''} ${s.appendix ? 'appendix' : ''}`}
+                onClick={() => useShow.getState().goto(i)}
                 title={`${s.n}. ${s.title} — ${s.subtitle}`}
               >
-                <span className="tick-label">
-                  {s.duration / TOTAL_DURATION > 0.055 || s.id === scene.id ? s.title : ''}
-                </span>
-              </div>
-            ))}
-          </div>
-          {/* the 240 s boundary */}
-          <div
-            style={{
-              position: 'absolute',
-              left: `${(SHOW_DURATION / TOTAL_DURATION) * 100}%`,
-              top: 0,
-              bottom: 0,
-              width: 2,
-              background: 'var(--yellow)',
-              pointerEvents: 'none',
-            }}
-            title="End of the 240 s automatic run"
-          />
+                <span className="seg-fill" style={{ transform: `scaleX(${fill})` }} />
+                <span className="seg-n">{String(s.n).padStart(2, '0')}</span>
+                <span className="seg-label">{s.title}</span>
+              </button>
+            )
+          })}
         </div>
 
-        <span className="clock">
-          {fmtClock(t)} / {fmtClock(inAppendix ? TOTAL_DURATION : SHOW_DURATION)}
-          {inAppendix && <span style={{ color: 'var(--yellow)', marginLeft: 6 }}>APPX</span>}
+        <span className="scene-no">
+          {String(scene.n).padStart(2, '0')} / {SCENES.length}
+          {scene.appendix && <span style={{ color: 'var(--yellow)', marginLeft: 6 }}>APPX</span>}
         </span>
+        <span className={`state ${state.toLowerCase()}`}>{state}</span>
 
         <button onClick={() => useShow.getState().toggleHelp()} title="?">
           ?
@@ -96,16 +73,18 @@ export function Help() {
   const open = useShow((s) => s.help)
   if (!open) return null
   const keys: Array<[string, string]> = [
-    ['→', 'Next scene'],
-    ['←', 'Previous scene'],
-    ['Space', 'Play / pause'],
-    ['Enter', 'Next section'],
-    ['Home', 'Restart from the top'],
-    ['End', 'Jump to the final scene'],
-    ['R', 'Replay the current scene'],
+    ['Space', 'Play the beat — or, on a hold, move on'],
+    ['→', 'Next scene, and play its beat'],
+    ['←', 'Previous scene, already resolved'],
+    ['R', "Replay this scene's animation"],
+    ['.', 'Skip to the end of this beat'],
+    ['Enter', 'Next scene'],
+    ['Home', 'Back to the opening'],
+    ['End', 'The final scene'],
     ['F', 'Toggle fullscreen'],
     ['Esc', 'Exit fullscreen'],
     ['0 – 9', 'Jump to a scene'],
+    ['⇧1, ⇧2', 'Jump to appendix 11, 12'],
     ['?', 'Show or hide this card'],
     ['S', 'Toggle the frame-rate readout'],
   ]
@@ -126,12 +105,14 @@ export function Help() {
         </div>
         <hr className="rule" style={{ margin: '22px 0 14px' }} />
         <p style={{ fontSize: 12.5, color: 'var(--g600)', lineHeight: 1.55, margin: 0 }}>
-          The automatic run is 240 seconds and stops at the yellow mark on the timeline. The two
-          appendix scenes past that mark are for questions — step into them with <kbd>→</kbd>.
+          Each scene plays a few seconds of animation and then holds, for as long as you like. There
+          is no clock: nothing advances until you press on. <kbd>Space</kbd> does the whole show on
+          its own — it plays the beat, and on a hold it moves to the next scene.
         </p>
         <p style={{ fontSize: 12.5, color: 'var(--g600)', lineHeight: 1.55, margin: '10px 0 0' }}>
-          Click anywhere on the timeline to scrub. Everything on screen is a function of the clock,
-          so scrubbing backwards and forwards is always safe.
+          Scenes {MAIN_SCENE_COUNT + 1} and {MAIN_SCENE_COUNT + 2} are an appendix for questions —
+          the full milestone and challenge boards. Everything on screen is a function of the clock,
+          so stepping backwards and forwards is always safe.
         </p>
       </div>
     </div>

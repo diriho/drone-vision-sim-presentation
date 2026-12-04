@@ -1,15 +1,28 @@
 /**
- * The master timeline.
+ * The scene table, and the two timebases that drive it.
  *
- * The automatic show is exactly 240 s. Scenes 1-10 are the cinematic run and
- * their durations are the production target from the brief. Scenes 11-12 are
- * an appendix for questions: autoplay stops at 240 s and never enters them,
- * but the presenter can step into them with the arrow keys.
+ * A scene has two lengths, and the difference between them is the whole idea:
  *
- * Everything in the show is a pure function of `t`, so scrubbing backwards,
- * replaying a scene and jumping around can never leave an animation running
- * or a value stale. There is one clock and no per-scene loops.
+ *   `duration` is the scene's **authored span** - how much mission time the
+ *   scene covers. Reveal timings, the flight plan and the camera plan are all
+ *   written against it, in mission seconds.
+ *
+ *   `beat` is how many **real seconds** that span takes to play. Press on to a
+ *   scene and its beat runs: a short, continuous piece of 3D motion that eases
+ *   in, plays, and settles. Then it holds, indefinitely, and the presenter
+ *   talks for as long as they like. Nothing advances until they say so.
+ *
+ * So show time is not wall-clock time. It is
+ *
+ *     t = scene.start + scene.duration * beatEase(p)
+ *
+ * where `p` is 0-1 progress through the beat. Everything in the show stays a
+ * pure function of `t`, which is what makes scrubbing, replaying and stepping
+ * backwards safe - but the clock is now driven by the presenter, not by a
+ * stopwatch. Nothing on screen is ever on a countdown.
  */
+
+import { clamp, lerp, smoothstep } from '../lib/math'
 
 export type SceneId =
   | 'title'
@@ -30,26 +43,29 @@ export interface Scene {
   n: number
   title: string
   subtitle: string
+  /** Authored span, in mission seconds. */
   duration: number
-  /** Appendix scenes sit outside the 240 s automatic run. */
+  /** Real seconds the beat takes to play that span. */
+  beat: number
+  /** Appendix scenes sit past the end of the presentation proper. */
   appendix?: boolean
   start: number
   end: number
 }
 
 const RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
-  { id: 'title', title: 'Seek-and-Fly', subtitle: 'Opening and system initialisation', duration: 15 },
-  { id: 'platform', title: 'The platform', subtitle: 'Duckiedrone DD24 and the mission', duration: 20 },
-  { id: 'architecture', title: 'Architecture', subtitle: 'Perception and control as one loop', duration: 20 },
-  { id: 'detect', title: 'Detection', subtitle: 'YOLOv8n inference and HSV colour verification', duration: 35 },
-  { id: 'localize', title: 'Localisation', subtitle: 'Bounding box to normalised image error', duration: 25 },
-  { id: 'search', title: 'Search', subtitle: 'Bounded in-place yaw scan', duration: 30 },
-  { id: 'control', title: 'Control', subtitle: 'Image error to PX4 setpoints', duration: 30 },
-  { id: 'approach', title: 'Approach', subtitle: 'Closed-loop visual approach', duration: 40 },
-  { id: 'arrival', title: 'Arrival', subtitle: 'Visual arrival cue and landing', duration: 15 },
-  { id: 'closing', title: 'Debrief', subtitle: 'Challenges, milestones, conclusion', duration: 10 },
-  { id: 'milestones', title: 'Milestones', subtitle: 'Appendix — project progression', duration: 26, appendix: true },
-  { id: 'challenges', title: 'Challenges', subtitle: 'Appendix — proposal vs. built', duration: 30, appendix: true },
+  { id: 'title', title: 'Seek-and-Fly', subtitle: 'Opening and system initialisation', duration: 15, beat: 7 },
+  { id: 'platform', title: 'The platform', subtitle: 'Duckiedrone DD24 and the mission', duration: 20, beat: 9 },
+  { id: 'architecture', title: 'Architecture', subtitle: 'Perception and control as one loop', duration: 20, beat: 8 },
+  { id: 'detect', title: 'Detection', subtitle: 'YOLOv8n inference and HSV colour verification', duration: 35, beat: 9 },
+  { id: 'localize', title: 'Localisation', subtitle: 'Bounding box to normalised image error', duration: 25, beat: 7 },
+  { id: 'search', title: 'Search', subtitle: 'Bounded in-place yaw scan', duration: 30, beat: 10 },
+  { id: 'control', title: 'Control', subtitle: 'Image error to PX4 setpoints', duration: 30, beat: 9 },
+  { id: 'approach', title: 'Approach', subtitle: 'Closed-loop visual approach', duration: 40, beat: 12 },
+  { id: 'arrival', title: 'Arrival', subtitle: 'Visual arrival cue and landing', duration: 15, beat: 7 },
+  { id: 'closing', title: 'Debrief', subtitle: 'Challenges, milestones, conclusion', duration: 10, beat: 5 },
+  { id: 'milestones', title: 'Milestones', subtitle: 'Appendix - project progression', duration: 26, beat: 7, appendix: true },
+  { id: 'challenges', title: 'Challenges', subtitle: 'Appendix - proposal vs. built', duration: 30, beat: 7, appendix: true },
 ]
 
 export const SCENES: Scene[] = (() => {
@@ -61,20 +77,80 @@ export const SCENES: Scene[] = (() => {
   })
 })()
 
-/** Length of the automatic run: the brief's 240 s, appendix excluded. */
+/** Authored span of the presentation proper, appendix excluded. */
 export const SHOW_DURATION = SCENES.filter((s) => !s.appendix).reduce((a, s) => a + s.duration, 0)
-/** Length of everything, including the appendix, for manual navigation. */
+/** Authored span of everything, including the appendix. */
 export const TOTAL_DURATION = SCENES[SCENES.length - 1].end
 export const MAIN_SCENE_COUNT = SCENES.filter((s) => !s.appendix).length
+/** Seconds of actual motion in the presentation proper, if nobody pauses. */
+export const MAIN_BEAT_SECONDS = SCENES.filter((s) => !s.appendix).reduce((a, s) => a + s.beat, 0)
 
-if (SHOW_DURATION !== 240) {
-  // Guards the brief's hard requirement against an accidental edit above.
-  console.warn(`[timeline] automatic run is ${SHOW_DURATION}s, expected 240s`)
+/* ------------------------------------------------------------------ *
+ * Beat easing
+ * ------------------------------------------------------------------ */
+
+/**
+ * Velocity profile of a beat: accelerate out of the hold, run, settle back to
+ * a stop. This is the shape of the motion, so it is written as a speed and
+ * then integrated - which is the only way to be sure the beat both starts and
+ * ends with zero velocity. A beat that began at full speed would snap; one
+ * that ended at full speed would be cut off mid-move.
+ */
+const beatVelocity = (p: number) => smoothstep(p / 0.16) * (1 - smoothstep((p - 0.78) / 0.22))
+
+/** Cumulative, normalised to 1. Sampled once, then read by interpolation. */
+const EASE_TABLE = (() => {
+  const N = 192
+  const out = new Float64Array(N + 1)
+  let acc = 0
+  for (let i = 1; i <= N; i++) {
+    // Trapezoid over the velocity profile.
+    const a = beatVelocity((i - 1) / N)
+    const b = beatVelocity(i / N)
+    acc += ((a + b) / 2) * (1 / N)
+    out[i] = acc
+  }
+  for (let i = 0; i <= N; i++) out[i] /= acc || 1
+  return out
+})()
+
+/** Fraction of a scene's authored span reached at beat progress `p`. */
+export function beatEase(p: number): number {
+  const N = EASE_TABLE.length - 1
+  const x = clamp(p) * N
+  const i = Math.min(N - 1, Math.floor(x))
+  return lerp(EASE_TABLE[i], EASE_TABLE[i + 1], x - i)
 }
+
+/** Inverse of `beatEase`, so scrubbing to a show time can set a beat position. */
+export function beatEaseInv(k: number): number {
+  const N = EASE_TABLE.length - 1
+  const target = clamp(k)
+  // The table is monotonic, so a bisection is exact to within one bucket.
+  let lo = 0
+  let hi = N
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1
+    if (EASE_TABLE[mid] <= target) lo = mid
+    else hi = mid
+  }
+  const span = EASE_TABLE[hi] - EASE_TABLE[lo]
+  const f = span > 1e-12 ? (target - EASE_TABLE[lo]) / span : 0
+  return (lo + f) / N
+}
+
+/* ------------------------------------------------------------------ *
+ * Lookups
+ * ------------------------------------------------------------------ */
 
 export function sceneAt(t: number): Scene {
   for (const s of SCENES) if (t < s.end) return s
   return SCENES[SCENES.length - 1]
+}
+
+export function sceneIndexAt(t: number): number {
+  for (let i = 0; i < SCENES.length; i++) if (t < SCENES[i].end) return i
+  return SCENES.length - 1
 }
 
 export function sceneById(id: SceneId): Scene {
@@ -83,13 +159,21 @@ export function sceneById(id: SceneId): Scene {
   return s
 }
 
-/** Progress through a scene, 0-1. */
+/** Progress through a scene's authored span, 0-1. */
 export function sceneProgress(t: number, s: Scene): number {
-  return Math.min(1, Math.max(0, (t - s.start) / s.duration))
+  return clamp((t - s.start) / s.duration)
 }
 
-/** Seconds since a scene started, clamped to the scene. */
+/** Authored seconds since a scene started, clamped to the scene. */
 export function local(t: number, id: SceneId): number {
   const s = sceneById(id)
   return Math.min(s.duration, Math.max(0, t - s.start))
+}
+
+/** Show time for a scene index and a beat position - the one clock equation. */
+export function timeFor(index: number, p: number): number {
+  const s = SCENES[Math.min(SCENES.length - 1, Math.max(0, index))]
+  // Held at the very end of a scene must stay *inside* it, or every lookup
+  // keyed on `t` would report the next scene.
+  return Math.min(s.end - 0.001, s.start + s.duration * beatEase(p))
 }

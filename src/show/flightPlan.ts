@@ -16,6 +16,7 @@
  * consequence of the commanded motion rather than a decoration.
  */
 
+import { ambient } from './ambient'
 import { CONTROL, TARGETS } from './facts'
 import { local, sceneById } from './timeline'
 import { clamp, drift, lerp, ramp, smootherstep, wrapPi } from '../lib/math'
@@ -106,15 +107,18 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
     phase = 'idle'
     return { sp, phase, commanded, target }
   }
-  if (t < sArch.start + 14) {
+  if (t < sArch.start + 12) {
     phase = 'warmup'
     return { sp, phase, commanded, target }
   }
 
   // --- AUTO.TAKEOFF to 0.6 m, end of the architecture scene -------------
-  const climb = ramp(t, sArch.start + 14, sArch.end + 1.5)
+  // The climb finishes just inside its own scene rather than spilling into the
+  // next one. Each scene holds on its final frame now, so a manoeuvre left
+  // straddling a boundary would be held half-done.
+  const climb = ramp(t, sArch.start + 12, sArch.end - 0.6)
   sp.z = CONTROL.takeoffAlt * smootherstep(climb)
-  if (t < sArch.end + 1.5) {
+  if (t < sArch.end - 0.6) {
     phase = 'takeoff'
     return { sp, phase, commanded, target }
   }
@@ -303,16 +307,26 @@ function integrate(to: number): Cached {
   return cache
 }
 
-export function droneAt(t: number): DroneState {
+/**
+ * The mission pose at show time `t`.
+ *
+ * `amb` is wall-clock time, and only the hover wander reads it. That split is
+ * deliberate: the commanded motion has to stay a pure function of `t` so that
+ * scrubbing is exact, but a drone holding station is never perfectly still, and
+ * a held frame with a motionless airframe looks like a crashed renderer rather
+ * than a hovering aircraft. So the mission freezes when the beat settles and
+ * the wander carries on.
+ */
+export function droneAt(t: number, amb = ambient()): DroneState {
   const { sp, phase, commanded, target } = setpointAt(t)
   const s = integrate(t)
 
   // Hover is never perfectly still: a small bounded wander while airborne.
   const air = clamp(s.z / 0.15)
-  const jx = drift(t, 1, 0.45) * 0.012 * air
-  const jy = drift(t, 2, 0.41) * 0.012 * air
-  const jz = drift(t, 3, 0.7) * 0.006 * air
-  const jyaw = drift(t, 4, 0.33) * 0.012 * air
+  const jx = drift(amb, 1, 0.45) * 0.014 * air
+  const jy = drift(amb, 2, 0.41) * 0.014 * air
+  const jz = drift(amb, 3, 0.7) * 0.007 * air
+  const jyaw = drift(amb, 4, 0.33) * 0.014 * air
 
   // Attitude from the acceleration the position loop is asking for, which is
   // how a multirotor actually banks. a = wn^2 * e - 2*wn*v.
@@ -324,8 +338,8 @@ export function droneAt(t: number): DroneState {
   const right = ax * Math.sin(yaw) - ay * Math.cos(yaw)
   const TILT_PER_G = 0.16
   const MAX_TILT = 0.17
-  const pitch = clamp(fwd * TILT_PER_G, -MAX_TILT, MAX_TILT) + drift(t, 5, 0.9) * 0.006 * air
-  const roll = clamp(right * TILT_PER_G, -MAX_TILT, MAX_TILT) + drift(t, 6, 0.85) * 0.006 * air
+  const pitch = clamp(fwd * TILT_PER_G, -MAX_TILT, MAX_TILT) + drift(amb, 5, 0.9) * 0.007 * air
+  const roll = clamp(right * TILT_PER_G, -MAX_TILT, MAX_TILT) + drift(amb, 6, 0.85) * 0.007 * air
 
   const armed = phase !== 'idle' && phase !== 'disarmed'
   const spoolUp = ramp(t, sceneById('title').start + 6, sceneById('title').start + 13)
@@ -362,6 +376,9 @@ export function droneAt(t: number): DroneState {
     target,
   }
 }
+
+/** The mission pose with the wander removed - deterministic in `t` alone. */
+export const dronePlanAt = (t: number): DroneState => droneAt(t, 0)
 
 /* ------------------------------------------------------------------ *
  * Perception telemetry

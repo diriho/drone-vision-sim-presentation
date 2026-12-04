@@ -20,9 +20,9 @@ export function Arrival() {
   const d = droneAt(t)
   const tm = telemetryAt(t, 'stopSign')
 
-  const kHead = reveal(l, 0.2, 0.6, 13, 0.8)
-  const kCheck = reveal(l, 1.2, 0.6, 13, 0.8)
-  const kLand = reveal(l, 5.4, 0.6, 13.2, 0.8)
+  const kHead = reveal(l, 0.2, 0.6)
+  const kCheck = reveal(l, 1.2, 0.6)
+  const kLand = reveal(l, 5.4, 0.6)
 
   const centred = Math.abs(tm.errorX) <= CONTROL.approachTolerance
   const area0 = approachBaselineArea()

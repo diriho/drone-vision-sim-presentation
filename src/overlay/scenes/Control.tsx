@@ -21,13 +21,13 @@ export function Control() {
   const d = droneAt(t)
   const tm = telemetryAt(t, 'stopSign')
 
-  const kHead = reveal(l, 0.3, 0.7, 28, 1.0)
-  const kLaw = reveal(l, 3.0, 0.7, 28, 1.0)
+  const kHead = reveal(l, 0.3, 0.7)
+  const kLaw = reveal(l, 3.0, 0.7)
   // The right-hand slot carries one panel at a time: who owns which loop,
   // then where the project's real PID lives. Sharing the slot keeps both
   // clear of the onboard feed in the corner.
   const kSplit = reveal(l, 10.0, 0.7, 18.4, 0.7)
-  const kPid = reveal(l, 19.4, 0.7, 28, 1.0)
+  const kPid = reveal(l, 19.4, 0.7)
 
   // The step the law would command right now.
   const raw = -CONTROL.centeringKp * tm.errorX

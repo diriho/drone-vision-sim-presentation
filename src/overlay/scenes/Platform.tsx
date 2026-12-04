@@ -53,7 +53,7 @@ const CALLOUTS = [
 
 export function Platform() {
   const l = useSceneTime('platform')
-  const kHead = reveal(l, 0.2, 0.7, 19.6, 0.6)
+  const kHead = reveal(l, 0.2, 0.7)
 
   return (
     <div className="stage-pad" style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>

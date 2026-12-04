@@ -14,12 +14,15 @@
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { Duckiedrone } from './Duckiedrone'
-import { Lab } from './Lab'
+import { PostFX } from './PostFX'
+import { CEILING_LIGHTS, Lab } from './Lab'
 import { Props3D, toWorld } from './Props'
 import { cameraAt, layoutAt, onboardPose } from './cameraPlan'
-import { DUCKIE, droneAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
+import { DUCKIE, droneAt, dronePlanAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
+import { ambient } from '../show/ambient'
 import { useShow } from '../show/store'
 import { sceneById } from '../show/timeline'
 import { C } from '../ui/theme'
@@ -28,16 +31,24 @@ import { viewState } from './viewState'
 
 const ONBOARD_ASPECT = 480 / 640
 
+/** The colour behind everything, and the colour the fog fades into. */
+const BACKDROP = '#f4f5f7'
+
+/** An escape hatch: ?post=0 renders straight to the canvas, no grade, no bloom. */
+const POST_ENABLED =
+  typeof window === 'undefined' || new URLSearchParams(window.location.search).get('post') !== '0'
+
 /** Which part of the airframe the anatomy scene is pointing at. */
 function highlightAt(t: number): string | null {
   const s = sceneById('platform')
   const l = t - s.start
   if (l < 0 || l > s.duration) return null
-  if (l < 4.5) return null
-  if (l < 9.5) return 'camera'
+  // The last band runs to the end of the scene, so the frame the presenter
+  // holds on always has a part called out rather than nothing at all.
+  if (l < 3.5) return null
+  if (l < 9) return 'camera'
   if (l < 14.5) return 'compute'
-  if (l < 19) return 'tof'
-  return null
+  return 'tof'
 }
 
 /** The commanded pose, drawn as a ghost so the lag is visible. */
@@ -56,7 +67,7 @@ function SetpointGhost() {
   }, [])
   useFrame(() => {
     const t = useShow.getState().t
-    const d = droneAt(t)
+    const d = dronePlanAt(t)
     const show = d.phase === 'approach' || d.phase === 'hold'
     if (ref.current) {
       ref.current.visible = show
@@ -144,16 +155,17 @@ function TargetHalo() {
   const ref = useRef<THREE.Mesh>(null)
   useFrame(() => {
     const t = useShow.getState().t
-    const d = droneAt(t)
+    const amb = ambient()
+    const d = droneAt(t, amb)
     const m = ref.current
     if (!m) return
     const p = d.target === 'duckie' ? DUCKIE : STOP_SIGN
     const on = d.target ? 1 : 0
     m.position.set(...toWorld(p.x, p.y, 0.004))
     const mat = m.material as THREE.MeshBasicMaterial
-    const pulse = 0.28 + 0.12 * Math.sin(t * 2.6)
+    const pulse = 0.28 + 0.12 * Math.sin(amb * 2.6)
     mat.opacity = on * pulse
-    const s = 1 + 0.04 * Math.sin(t * 2.6)
+    const s = 1 + 0.04 * Math.sin(amb * 2.6)
     m.scale.setScalar(s)
   })
   return (
@@ -177,7 +189,7 @@ function ViewCone() {
   }, [])
   useFrame(() => {
     const t = useShow.getState().t
-    const { pos, forward } = onboardPose(t)
+    const { pos, forward } = onboardPose(t, ambient())
     const m = ref.current
     if (!m || !matRef.current) return
     const on =
@@ -222,7 +234,7 @@ function SearchDial() {
     const on =
       ramp(t, s.start, s.start + 1.5) * (1 - ramp(t, sceneById('control').start + 2, sceneById('control').start + 5))
     g.visible = on > 0.01
-    const d = droneAt(t)
+    const d = droneAt(t, ambient())
     g.position.set(d.x, d.z - 0.001, -d.y)
     g.rotation.y = -d.yaw + Math.PI / 2
     ;(sweepRef.current.material as THREE.MeshBasicMaterial).opacity = 0.5 * on
@@ -251,7 +263,7 @@ function DroneRig() {
 
   useFrame(() => {
     const t = useShow.getState().t
-    const d = droneAt(t)
+    const d = droneAt(t, ambient())
     speed.current = d.rotor
     const g = group.current
     if (!g) return
@@ -275,27 +287,79 @@ function DroneRig() {
   )
 }
 
-/** Lighting: bright, neutral, studio-like, with one warm key. */
+/**
+ * Lighting: the room lights the room.
+ *
+ * The important part is the image-based light. Its panels sit exactly where the
+ * lab's ceiling luminaires are, so the long soft streak a 1.2 m troffer leaves
+ * across sealed concrete, down a length of aluminium extrusion and over the
+ * airframe's carbon is a real reflection of a real fixture. No arrangement of
+ * point lights produces that - a point source gives a small round hotspot, and
+ * small round hotspots are most of what makes a render look like a render.
+ *
+ * On top of that sit one shadow-casting key, tight to the flight volume, and a
+ * dim cool fill so that nothing in shadow goes to black.
+ */
 function Lights() {
   return (
     <>
-      <hemisphereLight args={['#ffffff', '#c9ccd2', 1.0]} />
+      {/* Built once, from its own children - nothing is fetched. */}
+      <Environment resolution={256} frames={1} background={false}>
+        <color attach="background" args={['#15181d']} />
+        {CEILING_LIGHTS.map(([x, y, z], i) => (
+          <Lightformer
+            key={i}
+            form="rect"
+            intensity={3.4}
+            color="#fffaf0"
+            position={[x, y, z]}
+            rotation={[Math.PI / 2, 0, 0]}
+            scale={[1.2, 0.6, 1]}
+          />
+        ))}
+        {/* The walls and floor, as bounce. Broad and dim, which is what large
+            matt surfaces in a lit room actually contribute. */}
+        <Lightformer form="rect" intensity={0.55} color="#eef1f6" position={[0, 1.3, -3.05]} scale={[7.5, 3, 1]} />
+        <Lightformer
+          form="rect"
+          intensity={0.55}
+          color="#eef1f6"
+          position={[0, 1.3, 3.05]}
+          rotation={[0, Math.PI, 0]}
+          scale={[7.5, 3, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.4}
+          color="#d7dbe2"
+          position={[0, -0.5, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[7.5, 6, 1]}
+        />
+      </Environment>
+
+      {/* Ambient floor, under the image-based light rather than instead of it. */}
+      <hemisphereLight args={['#ffffff', '#b9bec6', 0.35]} />
+
+      {/* The key. Its shadow camera is tight to the flight volume, because a
+          2048 map spread over the whole room would make the airframe's shadow
+          mush. */}
       <directionalLight
-        position={[2.4, 4.0, 2.2]}
-        intensity={2.3}
+        position={[2.0, 3.2, 1.7]}
+        intensity={1.9}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-2}
-        shadow-camera-right={2}
-        shadow-camera-top={2}
-        shadow-camera-bottom={-2}
+        shadow-camera-left={-1.7}
+        shadow-camera-right={1.7}
+        shadow-camera-top={1.7}
+        shadow-camera-bottom={-1.7}
         shadow-camera-near={0.5}
-        shadow-camera-far={12}
-        shadow-bias={-0.0004}
-        color="#fff6e6"
+        shadow-camera-far={10}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.012}
+        color="#fff4e2"
       />
-      <directionalLight position={[-2.6, 2.0, -1.8]} intensity={0.75} color="#dfe8f5" />
-      <pointLight position={[0, 1.6, 0]} intensity={0.5} distance={6} color="#ffffff" />
+      <directionalLight position={[-2.6, 2.4, -2.0]} intensity={0.42} color="#dde6f4" />
     </>
   )
 }
@@ -305,17 +369,21 @@ function DualViewport() {
   const { gl, scene, size, camera } = useThree()
   const onboard = useMemo(() => new THREE.PerspectiveCamera(100, ONBOARD_ASPECT, 0.02, 60), [])
   const external = camera as THREE.PerspectiveCamera
+  const fx = useMemo(() => new PostFX(gl), [gl])
 
   useEffect(() => {
     gl.autoClear = false
   }, [gl])
 
+  useEffect(() => () => fx.dispose(), [fx])
+
   useFrame(() => {
     const t = useShow.getState().t
+    const amb = ambient()
     const L = layoutAt(t)
 
     // --- external camera ---
-    const shot = cameraAt(t)
+    const shot = cameraAt(t, amb)
     external.position.copy(shot.pos)
     external.lookAt(shot.look)
     if (external.fov !== shot.fov) {
@@ -324,7 +392,7 @@ function DualViewport() {
     }
 
     // --- onboard camera ---
-    const { pos, forward, roll } = onboardPose(t)
+    const { pos, forward, roll } = onboardPose(t, amb)
     onboard.position.copy(pos)
     onboard.up.set(0, 1, 0)
     onboard.lookAt(pos.clone().add(forward))
@@ -381,18 +449,26 @@ function DualViewport() {
     viewState.dpr = gl.getPixelRatio()
 
     // --- draw ---
-    const dpr = gl.getPixelRatio()
+    // These take CSS pixels, not device pixels: three multiplies by the
+    // renderer's pixel ratio itself inside setViewport and setScissor.
+    // Pre-multiplying here as well squares the ratio, which is invisible at
+    // dpr 1 and puts every panel in the wrong place on a retina display.
     const px = (r: { x: number; y: number; w: number; h: number }) => ({
-      x: Math.round(r.x * dpr),
+      x: Math.round(r.x),
       // WebGL's origin is bottom-left.
-      y: Math.round((H - r.y - r.h) * dpr),
-      w: Math.round(r.w * dpr),
-      h: Math.round(r.h * dpr),
+      y: Math.round(H - r.y - r.h),
+      w: Math.round(r.w),
+      h: Math.round(r.h),
     })
 
+    // Everything below lands in the post chain's HDR target, if there is one.
+    fx.setSize(W, H, gl.getPixelRatio())
+    const post = fx.available && POST_ENABLED
+    if (post) fx.begin(BACKDROP)
+
     gl.setScissorTest(false)
-    gl.setViewport(0, 0, W * dpr, H * dpr)
-    gl.setClearColor('#f4f5f7', 1)
+    gl.setViewport(0, 0, W, H)
+    gl.setClearColor(BACKDROP, 1)
     gl.clear(true, true, true)
 
     const big = L.onboardWeight > 0.5 ? 'onboard' : 'external'
@@ -404,7 +480,7 @@ function DualViewport() {
       gl.setViewport(r.x, r.y, r.w, r.h)
       gl.setScissor(r.x, r.y, r.w, r.h)
       gl.setScissorTest(true)
-      gl.setClearColor(which === 'onboard' ? '#0e1116' : '#f4f5f7', 1)
+      gl.setClearColor(which === 'onboard' ? '#0e1116' : BACKDROP, 1)
       gl.clear(true, true, false)
       gl.render(scene, which === 'onboard' ? onboard : external)
     }
@@ -413,6 +489,22 @@ function DualViewport() {
     draw(big)
     draw(big === 'onboard' ? 'external' : 'onboard')
     gl.setScissorTest(false)
+
+    if (post) {
+      // Grain and the rest run on the ambient clock, so a held frame keeps
+      // its film grain moving rather than freezing into a still.
+      fx.end({
+        time: amb,
+        // A shade under 1.0: the grade lifts the shadows, and this room is
+        // already almost white. Any brighter and the walls clip.
+        exposure: 0.92,
+        bloom: 0.45,
+        grain: 0.01,
+        vignette: 0.14,
+        aberration: 0.0006,
+        sharpen: 0.26,
+      })
+    }
   }, 1)
 
   return null
@@ -422,7 +514,7 @@ export function Stage() {
   return (
     <>
       <Lights />
-      <fog attach="fog" args={['#f4f5f7', 7, 26]} />
+      {/* No fog. The room is closed now - there is no void left to hide. */}
       <Lab />
       <Props3D />
       <DroneRig />

@@ -7,6 +7,7 @@ import { Overlay } from './overlay/Overlay'
 import { Chrome, Help } from './ui/Chrome'
 import { useKeyboard } from './ui/keyboard'
 import { useShow } from './show/store'
+import { stepAmbient } from './show/ambient'
 import { gsapTimeline } from './show/gsapTimeline'
 
 /** The one clock. Everything on screen is a function of its value. */
@@ -18,6 +19,9 @@ function Clock() {
       raf = requestAnimationFrame(tick)
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
+      // Ambient time always runs - it is what keeps a held frame breathing.
+      stepAmbient(dt)
+      // Show time advances only while a beat is playing.
       useShow.getState().advance(dt)
       // Keep the GSAP overlay timeline pinned to the master clock, so
       // scrubbing and replaying drive it the same way playback does.
@@ -106,7 +110,8 @@ export default function App() {
   useKeyboard()
   useEffect(() => {
     gsapTimeline()
-    // Start the show as soon as it is on screen.
+    // Play the opening beat once the page is up, then hold. Nothing else runs
+    // on its own: from here the presenter drives it.
     const id = setTimeout(() => useShow.getState().play(), 900)
     return () => clearTimeout(id)
   }, [])

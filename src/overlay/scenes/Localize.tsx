@@ -19,9 +19,9 @@ export function Localize() {
   const t = useLive()
   const tm = telemetryAt(t, 'duckie')
 
-  const kHead = reveal(l, 0.3, 0.7, 23, 1.0)
-  const kMath = reveal(l, 8.0, 0.7, 23, 1.0)
-  const kGeom = reveal(l, 14.0, 0.7, 23, 1.0)
+  const kHead = reveal(l, 0.3, 0.7)
+  const kMath = reveal(l, 8.0, 0.7)
+  const kGeom = reveal(l, 14.0, 0.7)
 
   // Pixel offset implied by the normalised error.
   const du = tm.errorX * ((CAMERA.width - 1) / 2)

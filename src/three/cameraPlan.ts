@@ -1,9 +1,19 @@
 /**
  * The external cinematic camera, and the split between the two viewports.
- * Both are pure functions of show time, like everything else in the show.
+ *
+ * Each scene owns a shot. The move between two shots happens at the *start* of
+ * the incoming scene, never at the end of the outgoing one - because a scene
+ * now holds on its final frame for as long as the presenter talks, and a move
+ * that ran at the end of a scene would arrive at the next scene's framing
+ * while the presenter was still on this one.
+ *
+ * Moves are flown on an arc rather than a straight line, and the whole rig
+ * floats on the ambient clock, so a held frame keeps breathing instead of
+ * freezing.
  */
 
 import * as THREE from 'three'
+import { ambient } from '../show/ambient'
 import { droneAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
 import { sceneById } from '../show/timeline'
 import { clamp, drift, lerp, ramp, smootherstep } from '../lib/math'
@@ -34,8 +44,29 @@ function blend(a: CamShot, b: CamShot, k: number): CamShot {
   }
 }
 
-export function cameraAt(t: number): CamShot {
-  const d = droneAt(t)
+/**
+ * A move between two shots, flown as an arc: positions are interpolated and
+ * then pushed out sideways and up, peaking mid-move. A straight lerp between
+ * two camera positions reads as a slide down a rail; a drone operator's move
+ * curves.
+ */
+function blendArc(a: CamShot, b: CamShot, k: number): CamShot {
+  const e = smootherstep(k)
+  const pos = a.pos.clone().lerp(b.pos, e)
+  const look = a.look.clone().lerp(b.look, e)
+  const delta = b.pos.clone().sub(a.pos)
+  const len = delta.length()
+  if (len > 1e-4) {
+    const lateral = v(-delta.z, 0, delta.x).normalize()
+    const bulge = Math.sin(Math.PI * e) * Math.min(0.3, len * 0.17)
+    pos.addScaledVector(lateral, bulge)
+    pos.y += bulge * 0.4
+  }
+  return { pos, look, fov: lerp(a.fov, b.fov, e) }
+}
+
+export function cameraAt(t: number, amb = ambient()): CamShot {
+  const d = droneAt(t, amb)
   const dronePos = v(d.x, d.z, -d.y)
   const signPos = v(...toWorld(STOP_SIGN.x, STOP_SIGN.y, STOP_SIGN.z))
 
@@ -73,7 +104,11 @@ export function cameraAt(t: number): CamShot {
       [5, { pos: v(-0.33, 0.14, 0.42), look: v(0, 0.0, 0.11), fov: 28 }], // camera mount
       [10, { pos: v(-0.3, 0.33, -0.34), look: v(0, 0.05, -0.01), fov: 30 }], // Pi + HUT
       [15, { pos: v(0.46, 0.16, -0.38), look: v(0.02, -0.01, -0.02), fov: 31 }], // battery + ToF
-      [20, { pos: v(0.46, 0.16, -0.38), look: v(0.02, -0.01, -0.02), fov: 31 }],
+      // Pull out to a complete three-quarter view for the hold. A detail shot
+      // is the wrong frame to leave a presenter talking over, and the look
+      // point sits left of the airframe so the text column stays clear of it.
+      [18.4, { pos: v(0.82, 0.44, 0.68), look: v(-0.1, 0.055, 0.03), fov: 30 }],
+      [20, { pos: v(0.82, 0.44, 0.68), look: v(-0.1, 0.055, 0.03), fov: 30 }],
     ]
     for (let i = 0; i < legs.length - 1; i++) {
       const [t0, a] = legs[i]
@@ -197,38 +232,46 @@ export function cameraAt(t: number): CamShot {
     fov: 34,
   }
 
-  // Stitch the shots with short dissolves at the scene boundaries.
-  const X = 1.6 // crossfade seconds
-  const stops: Array<{ end: number; shot: CamShot }> = [
-    { end: S.title.end, shot: shotTitle },
-    { end: S.platform.end, shot: shotPlatform },
-    { end: S.arch.end, shot: shotArch },
-    { end: S.localize.end, shot: shotPerception },
-    { end: S.search.end, shot: shotSearch },
-    { end: S.control.end, shot: shotControl },
-    { end: S.approach.end, shot: shotApproach },
-    { end: S.arrival.end, shot: shotArrival },
-    { end: S.closing.end, shot: shotClosing },
-    { end: Infinity, shot: shotAppendix },
+  // One leg per scene, in order. The incoming leg owns the move.
+  const legs: Array<{ start: number; shot: CamShot }> = [
+    { start: S.title.start, shot: shotTitle },
+    { start: S.platform.start, shot: shotPlatform },
+    { start: S.arch.start, shot: shotArch },
+    { start: S.detect.start, shot: shotPerception },
+    { start: S.search.start, shot: shotSearch },
+    { start: S.control.start, shot: shotControl },
+    { start: S.approach.start, shot: shotApproach },
+    { start: S.arrival.start, shot: shotArrival },
+    { start: S.closing.start, shot: shotClosing },
+    { start: S.milestones.start, shot: shotAppendix },
   ]
 
-  let out = stops[stops.length - 1].shot
-  for (let i = 0; i < stops.length; i++) {
-    if (t < stops[i].end) {
-      out = stops[i].shot
-      const next = stops[i + 1]
-      if (next && t > stops[i].end - X) {
-        out = blend(out, next.shot, ramp(t, stops[i].end - X, stops[i].end))
-      }
+  // Authored seconds the move takes. The beat's velocity profile is slowest at
+  // its start, so this lands as a couple of real seconds of travel as a scene
+  // opens - long enough to read as a flight, short enough not to delay the
+  // content.
+  const TRAVEL = 3.6
+
+  let i = 0
+  for (let k = legs.length - 1; k >= 0; k--) {
+    if (t >= legs[k].start) {
+      i = k
       break
     }
   }
+  let out = legs[i].shot
+  if (i > 0 && t < legs[i].start + TRAVEL) {
+    out = blendArc(legs[i - 1].shot, out, ramp(t, legs[i].start, legs[i].start + TRAVEL))
+  }
 
-  // A touch of hand-held drift so nothing feels locked to a rail.
-  const h = 0.006
-  out.pos.x += drift(t, 21, 0.25) * h
-  out.pos.y += drift(t, 22, 0.21) * h * 0.6
-  out.pos.z += drift(t, 23, 0.23) * h
+  // Hand-held float, on the ambient clock rather than show time. This is what
+  // keeps a held frame alive: the mission is paused, the operator is not.
+  const h = 0.011
+  out.pos.x += (Math.sin(amb * 0.23) * 0.6 + drift(amb, 21, 0.25)) * h
+  out.pos.y += (Math.sin(amb * 0.19 + 1.1) * 0.5 + drift(amb, 22, 0.21)) * h * 0.55
+  out.pos.z += (Math.cos(amb * 0.21 + 0.4) * 0.6 + drift(amb, 23, 0.23)) * h
+  out.look.x += drift(amb, 24, 0.17) * 0.0045
+  out.look.y += drift(amb, 25, 0.15) * 0.0035
   return out
 }
 
@@ -255,13 +298,16 @@ export function layoutAt(t: number): Layout {
   const arrival = sceneById('arrival').start
   const closing = sceneById('closing').start
 
-  // Onboard appears just before the detection scene and takes the stage.
-  const appear = ramp(t, detect - 2.2, detect + 0.4)
+  // Every one of these windows opens *after* its scene boundary, never across
+  // it. A scene holds on its last frame, so a transition straddling a boundary
+  // would be left frozen half-finished while the presenter talked over it.
+  // Onboard appears as the detection scene opens, and takes the stage.
+  const appear = ramp(t, detect + 0.3, detect + 3.6)
   // It hands the stage back to the external camera for the search.
-  const hand = ramp(t, search - 1.8, search + 0.6)
+  const hand = ramp(t, search + 0.3, search + 3.4)
   // It leaves once the drone has landed.
   const leave = ramp(t, arrival + 11, arrival + 13.5)
-  const gone = ramp(t, closing - 0.5, closing + 0.8)
+  const gone = ramp(t, closing + 0.2, closing + 1.8)
 
   const onboardWeight = clamp(smootherstep(appear) * (1 - smootherstep(hand)))
   const onboardShown = clamp(smootherstep(appear) * (1 - Math.max(smootherstep(leave), smootherstep(gone))))
@@ -274,12 +320,12 @@ export function layoutAt(t: number): Layout {
  * Returned as a position, a forward direction and a roll, so the renderer can
  * aim a real THREE camera at it rather than juggling quaternion order.
  */
-export function onboardPose(t: number): {
+export function onboardPose(t: number, amb = ambient()): {
   pos: THREE.Vector3
   forward: THREE.Vector3
   roll: number
 } {
-  const d = droneAt(t)
+  const d = droneAt(t, amb)
   // Body forward in world space. Map +Y is world -Z.
   const cy = Math.cos(d.yaw)
   const sy = Math.sin(d.yaw)

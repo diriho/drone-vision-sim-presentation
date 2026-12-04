@@ -20,10 +20,10 @@ export function Approach() {
   const d = droneAt(t)
   const tm = telemetryAt(t, 'stopSign')
 
-  const kHead = reveal(l, 0.3, 0.7, 37, 1.0)
-  const kTel = reveal(l, 3.0, 0.7, 37.5, 1.0)
-  const kDepth = reveal(l, 12.0, 0.7, 37.5, 1.0)
-  const kRun = reveal(l, 26.0, 0.7, 37.5, 1.0)
+  const kHead = reveal(l, 0.3, 0.7)
+  const kTel = reveal(l, 3.0, 0.7)
+  const kDepth = reveal(l, 12.0, 0.7)
+  const kRun = reveal(l, 26.0, 0.7)
 
   const elapsed = approachElapsed(t)
   const area0 = approachBaselineArea()
@@ -184,39 +184,52 @@ export function Approach() {
         </div>
       </div>
 
-      {/* the one run we can quote */}
+      {/* The one run we can quote. It sits along the bottom as a footnote
+          rather than in the right-hand column, which belongs to the onboard
+          feed for the whole of this scene. */}
       <div
         className="panel"
         style={{
-          ...revealStyle(kRun, 12),
+          opacity: kRun,
           position: 'absolute',
-          right: 'clamp(34px,5vw,92px)',
-          bottom: 'clamp(70px,9vh,104px)',
-          width: 336,
-          padding: '15px 20px 16px',
+          left: '50%',
+          bottom: 'clamp(96px,12vh,132px)',
+          transform: `translateX(-50%) translateY(${(1 - kRun) * 12}px)`,
+          width: 'min(740px, 54vw)',
+          padding: '13px 20px 14px',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 22,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Kicker>Recorded run · {RECORDED_RUN.date}</Kicker>
-          <Chip status="built">LOGGED</Chip>
+        <div style={{ flex: '0 0 auto' }}>
+          <Kicker>Recorded run</Kicker>
+          <div className="mono" style={{ fontSize: 10, color: C.g500, marginTop: 5 }}>
+            {RECORDED_RUN.date}
+          </div>
+          <div style={{ marginTop: 7 }}>
+            <Chip status="built">LOGGED</Chip>
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 24, marginTop: 13 }}>
+        <div style={{ display: 'flex', gap: 20, flex: '0 0 auto' }}>
           <Stat value={`${RECORDED_RUN.approachCommanded}`} unit="m" label="commanded approach" />
           <Stat value={`${RECORDED_RUN.boxGrowth}×`} label="box growth reached" tone="perception" />
         </div>
-        <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g600, margin: '13px 0 0' }}>
-          The stop-sign run {RECORDED_RUN.ending}. Commanded travel exceeds the real separation
-          because the pose runs ahead of the airframe — the blue ring in the scene is that gap.
-        </p>
-        <div style={{ marginTop: 10 }}>
-          <Source>{RECORDED_RUN.video}</Source>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g600, margin: 0 }}>
+            The stop-sign run {RECORDED_RUN.ending}. Commanded travel exceeds the real separation
+            because the pose runs ahead of the airframe — the blue ring in the scene is that gap.
+          </p>
+          <div style={{ marginTop: 8 }}>
+            <Source>{RECORDED_RUN.video}</Source>
+          </div>
         </div>
       </div>
 
       {/* centred / not centred pill */}
       <div
         style={{
-          ...revealStyle(reveal(l, 4, 0.6, 37.5, 0.8), 8),
+          ...revealStyle(reveal(l, 4, 0.6), 8),
           position: 'absolute',
           left: '50%',
           transform: 'translateX(-50%)',

@@ -24,8 +24,8 @@ export function Search() {
   const visible = signVisible(t)
   const conf = confidenceAt(t, 'stopSign')
 
-  const kHead = reveal(l, 0.3, 0.7, 28, 1.0)
-  const kDial = reveal(l, 1.6, 0.7, 28.5, 1.0)
+  const kHead = reveal(l, 0.3, 0.7)
+  const kDial = reveal(l, 1.6, 0.7)
   const kReject = reveal(l, 5.0, 0.5, 11.0, 0.6)
   const acquired = l > 22.6
   const kAcq = reveal(l, 22.6, 0.55)

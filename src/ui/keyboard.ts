@@ -40,7 +40,10 @@ export function useKeyboard() {
           break
         case 'Enter':
           s.next()
-          if (!useShow.getState().playing) useShow.getState().play()
+          break
+        case '.':
+          // Skip the rest of the beat and hold on its final frame.
+          s.settle()
           break
         case 'Home':
           s.home()
@@ -51,7 +54,6 @@ export function useKeyboard() {
         case 'r':
         case 'R':
           s.replay()
-          if (!useShow.getState().playing) useShow.getState().play()
           break
         case 'f':
         case 'F':

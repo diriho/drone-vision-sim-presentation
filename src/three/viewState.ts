@@ -34,3 +34,12 @@ export const viewState: {
   externalCamera: null,
   dpr: 1,
 }
+
+// Exposed so the automated checks can test the DOM overlay against the exact
+// rectangles the renderer drew into.
+declare global {
+  interface Window {
+    __viewState?: typeof viewState
+  }
+}
+if (typeof window !== 'undefined') window.__viewState = viewState

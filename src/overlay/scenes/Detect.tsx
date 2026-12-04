@@ -18,10 +18,10 @@ export function Detect() {
   const l = useSceneTime('detect')
   const t = useLive()
 
-  const kHead = reveal(l, 0.3, 0.7, 33, 1.2)
-  const kYolo = reveal(l, 4.0, 0.7, 33, 1.0)
-  const kHsv = reveal(l, 19.0, 0.7, 33, 1.0)
-  const kVerdict = reveal(l, 27.0, 0.7, 33, 1.0)
+  const kHead = reveal(l, 0.3, 0.7)
+  const kYolo = reveal(l, 4.0, 0.7)
+  const kHsv = reveal(l, 19.0, 0.7)
+  const kVerdict = reveal(l, 27.0, 0.7)
 
   const conf = confidenceAt(t, 'duckie')
   const share = colorShareAt(t, 'duckie')
@@ -115,9 +115,9 @@ export function Detect() {
                     borderRadius: 3,
                     marginTop: 4,
                     background: done ? C.yellow : live ? C.yellow : C.g200,
-                    opacity: live ? 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 7)) : 1,
                     flex: '0 0 auto',
                   }}
+                  className={live ? 'pulse-dot' : undefined}
                 />
               </div>
             )
@@ -197,7 +197,7 @@ export function Detect() {
         </div>
 
         <div style={{ marginTop: 14 }}>
-          <HsvBand l={l} t={t} />
+          <HsvBand l={l} />
         </div>
 
         <div style={{ marginTop: 15 }}>
@@ -287,7 +287,7 @@ function Row({ ok, label }: { ok: boolean; label: string }) {
 }
 
 /** The hue axis with the two ranges the project actually uses marked on it. */
-function HsvBand({ l, t }: { l: number; t: number }) {
+function HsvBand({ l }: { l: number }) {
   const k = clamp(ramp(l, 20.5, 23))
   const stops = Array.from({ length: 24 }, (_, i) => {
     const h = (i / 23) * 179
@@ -309,17 +309,11 @@ function HsvBand({ l, t }: { l: number; t: number }) {
         {/* red wraps around zero: 0-8 and 170-179 */}
         <Band from={0} to={8} label="" k={k} />
         <Band from={170} to={179} label="red" k={k} align="right" />
-        <div
-          style={{
-            position: 'absolute',
-            left: `${pos}%`,
-            top: -4,
-            bottom: -4,
-            width: 2,
-            background: C.black,
-            opacity: k * (0.6 + 0.4 * (0.5 + 0.5 * Math.sin(t * 5))),
-          }}
-        />
+        {/* Wrapped, so the reveal keeps control of the overall opacity while
+            the keyframes do the blink. */}
+        <div style={{ position: 'absolute', left: `${pos}%`, top: -4, bottom: -4, opacity: k }}>
+          <div className="pulse-line" style={{ width: 2, height: '100%', background: C.black }} />
+        </div>
       </div>
       <div
         className="mono"

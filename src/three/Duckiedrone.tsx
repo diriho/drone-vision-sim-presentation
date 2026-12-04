@@ -24,13 +24,104 @@ const ARM_SPAN = 0.19 // motor centre from the frame centre
 const PROP_R = 0.0508 // 4 in diameter
 const PLATE_GAP = 0.036
 
-/** Carbon-fibre look: dark, slightly glossy, faint weave from roughness. */
+
+/**
+ * Carbon-fibre twill, generated once.
+ *
+ * Only roughness and normal: the albedo of a carbon sandwich plate is close to
+ * flat black, and what actually tells the eye it is carbon is the way the
+ * 2x2 twill catches a light and breaks it into diagonal bands. It is built at
+ * a small tile and repeated hard, because the real weave on a 272 mm plate is
+ * only a few millimetres across.
+ */
+let weaveCache: { roughnessMap: THREE.Texture; normalMap: THREE.Texture } | null = null
+
+function carbonWeave() {
+  if (weaveCache) return weaveCache
+  const S = 256
+  const cells = 16 // 2x2 twill repeats every 4 cells, so this is 4 repeats
+  const u = S / cells
+
+  const height = new Float32Array(S * S)
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const cx = Math.floor(x / u)
+      const cy = Math.floor(y / u)
+      // 2x2 twill: the float steps one cell along for every row.
+      const over = ((cx - cy) % 4 + 4) % 4 < 2
+      // Tow cross-section: a shallow bulge across the strand, flat along it.
+      const fx = (x % u) / u - 0.5
+      const fy = (y % u) / u - 0.5
+      const across = over ? fy : fx
+      const bulge = Math.cos(across * Math.PI) * 0.5 + 0.5
+      // Individual filaments running along the tow.
+      const along = over ? x : y
+      const fil = 0.5 + 0.5 * Math.cos((along / u) * Math.PI * 14)
+      height[y * S + x] = (over ? 0.62 : 0.3) * bulge + fil * 0.07
+    }
+  }
+
+  const rough = document.createElement('canvas')
+  rough.width = rough.height = S
+  const rg = rough.getContext('2d')!
+  const rimg = rg.createImageData(S, S)
+  for (let i = 0; i < S * S; i++) {
+    // Resin pools in the valleys and is glossier there; the tow crowns are
+    // microscopically rougher where the weave has been sanded flat.
+    const v = Math.round(255 * (0.2 + 0.34 * height[i]))
+    rimg.data[i * 4] = rimg.data[i * 4 + 1] = rimg.data[i * 4 + 2] = v
+    rimg.data[i * 4 + 3] = 255
+  }
+  rg.putImageData(rimg, 0, 0)
+
+  const norm = document.createElement('canvas')
+  norm.width = norm.height = S
+  const ng = norm.getContext('2d')!
+  const nimg = ng.createImageData(S, S)
+  const at = (x: number, y: number) => height[(((y % S) + S) % S) * S + (((x % S) + S) % S)]
+  const STRENGTH = 2.2
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * STRENGTH
+      const dy = (at(x, y + 1) - at(x, y - 1)) * STRENGTH
+      const len = Math.hypot(dx, dy, 1)
+      const i = (y * S + x) * 4
+      nimg.data[i] = Math.round(((-dx / len) * 0.5 + 0.5) * 255)
+      nimg.data[i + 1] = Math.round(((-dy / len) * 0.5 + 0.5) * 255)
+      nimg.data[i + 2] = Math.round((1 / len) * 0.5 * 255 + 127.5)
+      nimg.data[i + 3] = 255
+    }
+  }
+  ng.putImageData(nimg, 0, 0)
+
+  const tex = (cv: HTMLCanvasElement, repeat: number) => {
+    const t = new THREE.CanvasTexture(cv)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.repeat.set(repeat, repeat)
+    t.anisotropy = 8
+    // Data maps, never colour: tagging these sRGB is the classic way to make a
+    // surface look subtly wrong without being able to say why.
+    return t
+  }
+  weaveCache = { roughnessMap: tex(rough, 9), normalMap: tex(norm, 9) }
+  return weaveCache
+}
+
+/** Carbon-fibre look: dark, slightly glossy, with a real twill. */
 function useMaterials() {
   return useMemo(() => {
-    const carbon = new THREE.MeshStandardMaterial({
-      color: '#2b3038',
-      roughness: 0.38,
-      metalness: 0.45,
+    const weave = carbonWeave()
+    const carbon = new THREE.MeshPhysicalMaterial({
+      color: '#1d2228',
+      roughness: 1, // the map carries the whole range
+      metalness: 0.26,
+      roughnessMap: weave.roughnessMap,
+      normalMap: weave.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      // The epoxy layer over the weave, which is what gives a carbon plate its
+      // sharp secondary highlight.
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.24,
     })
     const carbonEdge = new THREE.MeshStandardMaterial({
       color: '#4a515c',

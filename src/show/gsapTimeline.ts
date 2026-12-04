@@ -33,13 +33,18 @@ export function gsapTimeline(): gsap.core.Timeline {
     tl.set(root, { '--scene-accent': perception ? '#FFC83D' : '#1769AA' }, s.start)
 
     if (wash && s.start > 0) {
-      // A short veil across the cut: up fast, down slow.
+      // A cross-dissolve, and nothing more: the veil is already up at the cut
+      // and falls away as the new scene's camera move begins.
+      //
+      // It must not start *before* the boundary. A scene now holds on its last
+      // frame for as long as the presenter talks, so a veil that rose in the
+      // closing moments of a scene would sit over that held frame, dimming it.
       tl.fromTo(
         wash,
-        { opacity: 0 },
-        { opacity: 0.5, duration: 0.22, ease: 'power2.in' },
-        s.start - 0.22,
-      ).to(wash, { opacity: 0, duration: 0.78, ease: 'power2.out' }, s.start)
+        { opacity: 0.3 },
+        { opacity: 0, duration: 1.1, ease: 'power2.out' },
+        s.start,
+      )
     }
   }
 
