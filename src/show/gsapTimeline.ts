@@ -29,7 +29,7 @@ export function gsapTimeline(): gsap.core.Timeline {
   tl.to({}, { duration: TOTAL_DURATION }, 0)
 
   for (const s of SCENES) {
-    const perception = s.id === 'perception'
+    const perception = s.id === 'title' || s.id === 'detect' || s.id === 'localize'
     tl.set(root, { '--scene-accent': perception ? '#E8C45B' : '#7FA7C4' }, s.start)
 
     if (wash && s.start > 0) {

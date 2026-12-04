@@ -28,7 +28,7 @@ show does not care.
 <kbd>Space</kbd> alone will carry the whole presentation: it plays the beat, and
 on a hold it moves to the next scene.
 
-The six beats add up to about **97 seconds** of motion.
+The ten beats of the presentation proper add up to about **83 seconds** of motion.
 How long the presentation takes is up to you.
 
 ## What it is built from
@@ -36,14 +36,14 @@ How long the presentation takes is up to you.
 | | |
 | --- | --- |
 | React 18 + TypeScript | component structure and presenter state |
-| Three.js + React Three Fiber | the reference shot and 3D onboard simulation |
+| Three.js + React Three Fiber | the 3D stage, rendered twice per frame |
 | Drei | `Environment` / `Lightformer`, and small 3D helpers |
 | GSAP | the seek-driven overlay timeline |
 | Zustand | the show clock |
 | Vite | dev server and build |
 
-The external shot uses two local PNGs. The onboard room materials are generated
-when the page loads.
+Nothing is fetched at runtime. Every texture, material and light in the room is
+generated procedurally when the page loads.
 
 ## Running it
 
@@ -60,6 +60,9 @@ npm run typecheck  # tsc, no emit
 
 Present it full screen: open the page, press **F**, then **Home**.
 
+`?post=0` on the URL turns off the post-processing chain — an escape hatch for a
+machine that cannot carry it.
+
 ## Keyboard
 
 | Key | Action |
@@ -74,7 +77,8 @@ Present it full screen: open the page, press **F**, then **Home**.
 | `End` | The final scene of the presentation proper |
 | `F` | Toggle fullscreen |
 | `Esc` | Close the help card, or leave fullscreen |
-| `1`–`6` | Jump to one of the six scenes |
+| `1`–`9`, `0` | Jump to scenes 1–10 |
+| `Shift`+`1`, `Shift`+`2` | Jump to appendix scenes 11 and 12 |
 | `?` | Show the keyboard card |
 | `S` | Toggle the frame-rate readout |
 
@@ -83,17 +87,22 @@ exposes the clock in the browser console.
 
 ## Structure
 
-Six scenes total. Each scene groups several related technical beats while
-remaining one presenter-controlled stop.
+Twelve scenes. Ten are the presentation; 11 and 12 are an appendix for questions.
 
 | # | Scene | Beat | What it shows |
 | ---: | --- | ---: | --- |
-| 1 | Opening + airframe | 16 s | Team, Duckiedrone reveal, camera, compute and guarded rotors |
-| 2 | Perception | 24 s | Mission architecture, YOLO detection, colour verification and localisation |
-| 3 | Find + align | 19 s | Bounded yaw search, target acquisition, centring and PX4 control |
-| 4 | Approach + landing | 19 s | Closed-loop visual approach, arrival conditions and AUTO.LAND |
-| 5 | Results | 12 s | Flight evidence, milestones and project outcome |
-| 6 | Challenges + next steps | 7 s | Proposal versus implementation, limits and next steps |
+| 1 | Title | 7 s | Titles, team, the airframe spooling up on the pad |
+| 2 | The platform | 9 s | DD24 anatomy: camera, compute, flight hardware |
+| 3 | Architecture | 8 s | The ten-stage pipeline, perception row and control row |
+| 4 | Detection | 9 s | YOLOv8n inference and the HSV colour gate |
+| 5 | Localisation | 7 s | Box centre to normalised image error; fisheye geometry |
+| 6 | Search | 10 s | The bounded in-place yaw scan, and acquisition |
+| 7 | Control | 9 s | Image error to PX4 setpoints; who owns which loop |
+| 8 | Approach | 12 s | The closed-loop visual approach |
+| 9 | Arrival | 7 s | Stop conditions, hold, AUTO.LAND |
+| 10 | Debrief | 5 s | Milestones, challenges, closing titles |
+| 11 | Appendix A | 7 s | Milestones in full |
+| 12 | Appendix B | 7 s | Challenges, and proposal vs. built |
 
 ## How it is put together
 
@@ -108,11 +117,12 @@ src/
     gsapTimeline.ts the seek-driven DOM timeline
   three/
     Stage.tsx       scene graph, lighting, the two-viewport renderer
-    ReferenceShot.tsx lab image, Duckietown cutout and flight animation
-    Lab.tsx         geometry seen by the simulated onboard camera
+    Duckiedrone.tsx the DD24, built to the manual's dimensions
+    Lab.tsx         the indoor flight cage
     labTextures.ts  procedural PBR textures, generated on a canvas
+    PostFX.ts       the HDR post chain: bloom, ACES, grade, grain
     Props.tsx       duckie, stop sign, duckiebot
-    cameraPlan.ts   the onboard camera and the viewport split
+    cameraPlan.ts   the cinematic camera and the viewport split
     viewState.ts    the renderer → overlay bridge
   overlay/
     HudCanvas.tsx   bounding boxes, crosshair, pixel offset, telemetry
@@ -131,20 +141,68 @@ and *seeked* rather than played. That is what makes scrubbing backwards,
 replaying a scene, and stepping back and forth repeatedly safe: there is nothing
 to leave running and nothing to go stale.
 
-**Ambient time** drives hover drift, the rotor effect and the onboard recording
-indicator while the presentation is held.
+**Ambient time** is wall-clock time, and never stops. It drives the hover wander,
+the camera's hand-held float, the scanlines and the recording pip on the feed, and
+the film grain. Without it a held frame would be a freeze-frame — a dead image.
+With it the aircraft hangs in the air and the camera keeps breathing for as long
+as the presenter needs, while the mission itself waits.
 
-### External shot and onboard simulation
+### The two camera perspectives cannot drift apart
 
-The external shot uses an edited copy of the supplied lab image. The baked
-aircraft, shadow and HUD were removed so the original Duckietown PNG can move
-over the lab. The renderer projects the mission pose onto the image, including
-a floor shadow that follows the drone. Heading changes use perspective tilt
-from the PNG’s fixed viewpoint.
+One WebGL context renders the same scene graph twice per frame through two
+scissored viewports — the external cinematic camera and the drone's onboard
+camera. Because it is one scene on one frame, when the drone yaws the onboard view
+yaws with it by construction. The bounding boxes in the feed are produced by
+projecting each prop's real bounding volume through the very camera that rendered
+those pixels, so a box cannot slide off the object it belongs to.
 
-The onboard simulation renders the mission targets in 3D. It uses the same
-flight pose as the external shot. The HUD projects each target through the
-onboard camera to place the detection boxes.
+### The airframe is not keyframed
+
+What is keyframed is the *setpoint pose* — which is literally what
+`safe_hover.py` publishes. The airframe follows it through a critically damped
+second-order filter, and roll and pitch come from the acceleration that filter
+demands. Every bank and overshoot you see is a consequence of the commanded
+motion. The blue ring during the approach is the commanded pose running ahead of
+the vehicle.
+
+### How it is rendered
+
+Everything in the room is generated at load: there are no downloaded textures,
+no HDRIs and no model files. `labTextures.ts` draws fourteen PBR texture sets on
+a 2D canvas from seeded value noise — sealed concrete, AprilTag mats, knotted
+netting, brushed aluminium extrusion, acoustic tile, painted block, whiteboard,
+case shell — and derives each normal map from its own height field with a Sobel
+filter. The whole set costs about half a second, once.
+
+Lighting is image-based. `<Lightformer>` panels sit exactly where the room's six
+ceiling troffers are, so the long soft streak a 1.2 m fixture leaves across
+sealed concrete, down a length of extrusion and over the airframe's carbon is a
+reflection of an actual fixture. A single shadow-casting key, tight to the
+flight volume, and a dim cool fill sit on top of it.
+
+The scene then renders into a half-float HDR target with 4× MSAA, and
+`PostFX.ts` finishes it: a four-level bloom pyramid thresholded at 1.0 — so only
+true highlights bloom and a bright white room does not glow — then ACES filmic
+tone mapping, a restrained grade, radial chromatic aberration, a vignette,
+animated film grain and a light unsharp mask.
+
+One subtlety worth recording, because it cost an afternoon: `setRenderTarget`
+restores the GL viewport and scissor from the *render target's* own fields, not
+from the values last passed to `setViewport`. Anything that binds another target
+inside a `render()` call — the shadow pass, for one — comes back through it and
+silently replaces the caller's panel rectangle with the target's full size. With
+two scissored viewports that means the second one draws over the first. `PostFX`
+mirrors the renderer's user-level rectangles into the target's fields to keep
+them in step. It only bites once an offscreen target is in the way, which is why
+the two-viewport renderer was correct for months before post-processing arrived.
+
+### Camera moves happen on the way in
+
+A scene's camera move runs at the *start* of the incoming scene, never at the end
+of the outgoing one — because a scene holds on its last frame, and a move that ran
+at the end of a scene would arrive at the next scene's framing while the presenter
+was still talking over this one. Moves are flown on an arc rather than a straight
+line, so they read as a camera flying rather than sliding down a rail.
 
 ## On accuracy
 
@@ -175,7 +233,7 @@ Other things the presentation is careful about:
 - Our controller does not replace PX4's stabilisation. PX4 owns position,
   attitude and rate control.
 - No detection-FPS or inference-latency figure has been measured on a Pi 4, so
-  none is asserted. The rate shown in scene 2 is marked ILLUSTRATIVE.
+  none is asserted. The rate shown in scene 4 is marked ILLUSTRATIVE.
 - The only run quoted as real is the 2026-11-20 stop-sign flight: 1.53 m of
   commanded approach, box growth 2.94×, ending on the 30 s approach limit, landed
   and disarmed. The animation plays the designed success path and says so beside
@@ -185,13 +243,27 @@ Other things the presentation is careful about:
 - The flight cage, its netting, the AprilTag mats and the equipment in the room
   are a plausible indoor test space, not a measured survey of a particular lab.
 
+## Performance
+
+Measured in the busiest frame — scene 8, both viewports live, the approach
+running, post chain on — under a **software rasteriser** (SwiftShader), at
+1600×900: **60 fps, worst frame 22 ms**. On a GPU there is a great deal of head
+room. Turning the post chain off with `?post=0` changes the frame time by about
+a millisecond there.
+
+What keeps it cheap: the environment is 49 draw calls and roughly 10 000
+triangles, with 285 instances across 22 `InstancedMesh`es and no `useFrame` at
+all; every geometry, material and texture is built once in `useMemo` and shared
+across both viewports; the propellers become discs above a few hundred rad/s
+instead of spinning three blades; the HUD is one 2D canvas repainted per frame
+rather than React elements; and the renderer talks to the overlay through a
+plain mutable object so viewport rectangles never pass through React state.
+
 ## Source material
 
 - [`kenichi-maeda/drone-vision-sim`](https://github.com/kenichi-maeda/drone-vision-sim)
   — `README.md`, `docs/operations_notes.md`, `packages/drone_vision/`
 - [Duckiedrone DD24 operation manual](https://docs.duckietown.com/ente/opmanual-dd24/intro.html)
-- `assets/duckietown-logo.png` is the original aircraft cutout shown in the presentation.
-- `assets/drone testing env.png` is the lab reference used to make `assets/flight-lab-backdrop.png`.
 - `assets/final project proposal.png` — the Team Birdie proposal
 
 ## Licence

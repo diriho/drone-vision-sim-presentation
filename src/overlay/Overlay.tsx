@@ -5,14 +5,17 @@
  */
 
 import { useShow } from '../show/store'
-import {
-  OpeningScene,
-  PerceptionScene,
-  AcquisitionScene,
-  ApproachScene,
-  EvidenceScene,
-  NextStepsScene,
-} from './scenes/Composite'
+import { Title } from './scenes/Title'
+import { Platform } from './scenes/Platform'
+import { Architecture } from './scenes/Architecture'
+import { Detect } from './scenes/Detect'
+import { Localize } from './scenes/Localize'
+import { Search } from './scenes/Search'
+import { Control } from './scenes/Control'
+import { Approach } from './scenes/Approach'
+import { Arrival } from './scenes/Arrival'
+import { Closing } from './scenes/Closing'
+import { Challenges, Milestones } from './scenes/Appendix'
 import { SceneBadge } from './SceneBadge'
 
 /**
@@ -41,12 +44,18 @@ export function Overlay() {
     <>
       {/* First, so every scene's content sits above it. */}
       <EdgeWash />
-      {id === 'opening' && <OpeningScene />}
-      {id === 'perception' && <PerceptionScene />}
-      {id === 'acquisition' && <AcquisitionScene />}
-      {id === 'approachRun' && <ApproachScene />}
-      {id === 'evidence' && <EvidenceScene />}
-      {id === 'nextSteps' && <NextStepsScene />}
+      {id === 'title' && <Title />}
+      {id === 'platform' && <Platform />}
+      {id === 'architecture' && <Architecture />}
+      {id === 'detect' && <Detect />}
+      {id === 'localize' && <Localize />}
+      {id === 'search' && <Search />}
+      {id === 'control' && <Control />}
+      {id === 'approach' && <Approach />}
+      {id === 'arrival' && <Arrival />}
+      {id === 'closing' && <Closing />}
+      {id === 'milestones' && <Milestones />}
+      {id === 'challenges' && <Challenges />}
       {/* After the scene, so a scene's scrim can never wash it out. */}
       <SceneBadge />
     </>

@@ -20,14 +20,18 @@ export const viewState: {
   onboard: Rect
   onboardWeight: number
   onboardShown: number
+  externalShown: number
   onboardCamera: THREE.PerspectiveCamera | null
+  externalCamera: THREE.PerspectiveCamera | null
   dpr: number
 } = {
   external: { x: 0, y: 0, w: 1, h: 1 },
   onboard: { x: 0, y: 0, w: 1, h: 1 },
   onboardWeight: 0,
   onboardShown: 0,
+  externalShown: 1,
   onboardCamera: null,
+  externalCamera: null,
   dpr: 1,
 }
 

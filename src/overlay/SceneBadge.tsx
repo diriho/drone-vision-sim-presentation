@@ -18,7 +18,7 @@ export function SceneBadge() {
         textAlign: 'right',
         padding: '9px 13px 11px',
         borderRadius: 2,
-        background: 'rgba(238,242,243,0.9)',
+        background: 'rgba(244,245,247,0.86)',
         backdropFilter: 'blur(6px)',
         WebkitBackdropFilter: 'blur(6px)',
       }}

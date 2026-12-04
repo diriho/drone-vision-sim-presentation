@@ -130,18 +130,19 @@ function useMaterials() {
     })
     const dark = new THREE.MeshStandardMaterial({ color: '#0d0f12', roughness: 0.6, metalness: 0.2 })
     const motor = new THREE.MeshStandardMaterial({ color: '#2a2e36', roughness: 0.3, metalness: 0.85 })
-    const motorBell = new THREE.MeshStandardMaterial({ color: '#c0392b', roughness: 0.26, metalness: 0.72 })
+    const motorBell = new THREE.MeshStandardMaterial({ color: '#3d434e', roughness: 0.22, metalness: 0.95 })
     const prop = new THREE.MeshStandardMaterial({
-      color: C.yellow,
-      roughness: 0.28,
-      metalness: 0.08,
+      color: '#1b1e24',
+      roughness: 0.25,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.92,
       side: THREE.DoubleSide,
     })
-    const guard = new THREE.MeshStandardMaterial({ color: '#08090c', roughness: 0.34, metalness: 0.52 })
     const pcbGreen = new THREE.MeshStandardMaterial({ color: '#15402f', roughness: 0.55, metalness: 0.25 })
     const pcbBlack = new THREE.MeshStandardMaterial({ color: '#101317', roughness: 0.5, metalness: 0.3 })
     const nylon = new THREE.MeshStandardMaterial({ color: '#4a5058', roughness: 0.8, metalness: 0.05 })
-    const battery = new THREE.MeshStandardMaterial({ color: C.yellow, roughness: 0.62, metalness: 0.04 })
+    const battery = new THREE.MeshStandardMaterial({ color: '#1a1d24', roughness: 0.65, metalness: 0.1 })
     const yellow = new THREE.MeshStandardMaterial({
       color: C.yellow,
       roughness: 0.42,
@@ -164,9 +165,8 @@ function useMaterials() {
       clearcoatRoughness: 0.03,
     })
     const red = new THREE.MeshStandardMaterial({ color: '#c0392b', roughness: 0.5, metalness: 0.2 })
-    const duckBeak = new THREE.MeshStandardMaterial({ color: '#e58b32', roughness: 0.46, metalness: 0.02 })
     const white = new THREE.MeshStandardMaterial({ color: '#e9ecef', roughness: 0.55, metalness: 0.05 })
-    return { carbon, carbonEdge, dark, motor, motorBell, prop, guard, pcbGreen, pcbBlack, nylon, battery, yellow, blue, lensGlass, red, duckBeak, white }
+    return { carbon, carbonEdge, dark, motor, motorBell, prop, pcbGreen, pcbBlack, nylon, battery, yellow, blue, lensGlass, red, white }
   }, [])
 }
 
@@ -209,7 +209,7 @@ function Propeller({
   const diskMat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: C.yellow,
+        color: '#2a2f38',
         transparent: true,
         opacity: 0,
         side: THREE.DoubleSide,
@@ -223,7 +223,7 @@ function Propeller({
     if (hub.current) hub.current.rotation.y += (cw ? -1 : 1) * s * Math.min(dt, 0.05)
     // Past a few hundred rad/s a real prop is a disc, not three blades.
     const t = Math.min(1, Math.max(0, (s - 60) / 170))
-    diskMat.opacity = 0.22 * t
+    diskMat.opacity = 0.3 * t
     if (blur.current) blur.current.visible = t > 0.01
     if (hub.current) hub.current.children.forEach((c) => ((c as THREE.Mesh).visible = t < 0.98))
   })
@@ -291,26 +291,6 @@ export function Duckiedrone({
   highlight?: string | null
 }) {
   const m = useMaterials()
-  const guardGeo = useMemo(() => {
-    const g = new THREE.TorusGeometry(0.074, 0.0028, 10, 56)
-    g.rotateX(Math.PI / 2)
-    return g
-  }, [])
-  const powerLeads = useMemo(() => {
-    const paths = [
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.024, 0.073, -0.05),
-        new THREE.Vector3(0.026, 0.086, -0.028),
-        new THREE.Vector3(0.02, 0.084, 0.002),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.024, 0.073, -0.05),
-        new THREE.Vector3(-0.025, 0.083, -0.025),
-        new THREE.Vector3(-0.018, 0.082, 0.004),
-      ]),
-    ]
-    return paths.map((path) => new THREE.TubeGeometry(path, 18, 0.0015, 6, false))
-  }, [])
 
   // Corner positions in an X layout; the camera looks along +Y in body space.
   const corners: Array<{ p: [number, number, number]; cw: boolean }> = useMemo(
@@ -355,9 +335,6 @@ export function Duckiedrone({
       {/* ---- arms out to each motor ---- */}
       {corners.map((c, i) => {
         const a = Math.atan2(c.p[0], c.p[2])
-        const guardSupports: Array<[number, number]> = [
-          [-0.052, ARM_SPAN], [0.052, ARM_SPAN], [0, ARM_SPAN - 0.052], [0, ARM_SPAN + 0.052],
-        ]
         return (
           <group key={i} rotation={[0, a, 0]}>
             <mesh castShadow material={m.carbonEdge} position={[0, 0.0045, ARM_SPAN * 0.6]}>
@@ -367,13 +344,6 @@ export function Duckiedrone({
             <mesh castShadow material={m.carbon} position={[0, 0.0035, ARM_SPAN]}>
               <cylinderGeometry args={[0.019, 0.019, 0.003, 12]} />
             </mesh>
-            {/* Circular rotor guards from the Duckietown airframe silhouette. */}
-            <mesh castShadow receiveShadow geometry={guardGeo} material={m.guard} position={[0, 0.041, ARM_SPAN]} />
-            {guardSupports.map(([x, z], j) => (
-              <mesh key={`guard-post-${i}-${j}`} castShadow material={m.guard} position={[x, 0.024, z]}>
-                <cylinderGeometry args={[0.0026, 0.0026, 0.034, 8]} />
-              </mesh>
-            ))}
             {/* landing leg under each motor */}
             <mesh castShadow material={m.nylon} position={[0, -0.023, ARM_SPAN]}>
               <cylinderGeometry args={[0.0034, 0.0044, 0.046, 10]} />
@@ -417,17 +387,19 @@ export function Duckiedrone({
         </mesh>
       </group>
 
-      {/* ---- visible yellow 4S battery pack, strapped above the flight stack ---- */}
-      <group position={[0, 0.057, -0.061]}>
+      {/* ---- battery, 4S 1500 mAh, under the frame ---- */}
+      <group position={[0, -0.024, -0.02]}>
         <mesh castShadow material={m.battery}>
-          <boxGeometry args={[0.076, 0.033, 0.035]} />
+          <boxGeometry args={[0.035, 0.033, 0.076]} />
         </mesh>
-        <mesh material={m.dark} position={[0, 0.017, 0]}>
-          <boxGeometry args={[0.012, 0.004, 0.037]} />
+        <mesh material={m.yellow} position={[0, 0.0, 0.0385]}>
+          <boxGeometry args={[0.02, 0.009, 0.003]} />
+        </mesh>
+        {/* velcro strap */}
+        <mesh material={m.dark} position={[0, 0.001, 0.01]}>
+          <boxGeometry args={[0.038, 0.036, 0.012]} />
         </mesh>
       </group>
-      <mesh geometry={powerLeads[0]} material={m.red} />
-      <mesh geometry={powerLeads[1]} material={m.dark} />
 
       {/* ---- Duckiedrone HUT v1.2 + Raspberry Pi 4 on standoffs ---- */}
       <group position={[0, PLATE_GAP + 0.0095, 0.004]}>
@@ -489,24 +461,6 @@ export function Duckiedrone({
             />
           </mesh>
         </group>
-      </group>
-
-      {/* Yellow duck payload and the camera tucked directly below it. */}
-      <group position={[0, 0.014, PLATE / 2 - 0.002]}>
-        <mesh castShadow material={m.yellow} position={[0, 0.022, 0.016]} scale={[1, 0.82, 1.18]}>
-          <sphereGeometry args={[0.027, 24, 18]} />
-        </mesh>
-        <mesh castShadow material={m.yellow} position={[0, 0.052, 0.032]}>
-          <sphereGeometry args={[0.018, 20, 16]} />
-        </mesh>
-        <mesh castShadow material={m.duckBeak} position={[0, 0.048, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
-          <coneGeometry args={[0.009, 0.018, 12]} />
-        </mesh>
-        {[-1, 1].map((side) => (
-          <mesh key={side} material={m.dark} position={[side * 0.008, 0.057, 0.044]}>
-            <sphereGeometry args={[0.0024, 10, 8]} />
-          </mesh>
-        ))}
       </group>
 
       {/* ---- VL53L1X time-of-flight modules ---- */}

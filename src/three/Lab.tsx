@@ -47,6 +47,7 @@ import {
   getScuffBand,
   getSpawnPad,
   getTagMat,
+  getWhiteboard,
   seededRandom,
 } from './labTextures'
 
@@ -738,57 +739,39 @@ function Walls() {
   )
 }
 
-/** A new glazed lab backdrop, using the daylight window wall in the reference. */
-function WindowWall() {
-  const mats = useMemo(() => ({
-    glass: new THREE.MeshPhysicalMaterial({
-      color: '#7FA7C4',
-      emissive: new THREE.Color('#7FA7C4'),
-      emissiveIntensity: 0.22,
-      roughness: 0.24,
-      metalness: 0.08,
+/** The one tall object the composition allows, on the wall furthest from the shots. */
+function Whiteboard() {
+  const built = useMemo(() => {
+    const frame = new THREE.MeshStandardMaterial({ color: C.g300, metalness: 0.65, roughness: 0.36 })
+    // A real whiteboard is the glossiest thing in a lab, and the only surface
+    // here that earns a clearcoat other than the floor.
+    const face = new THREE.MeshPhysicalMaterial({
+      ...getWhiteboard(),
+      color: '#ffffff',
+      roughness: 1,
+      metalness: 0,
       clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
-    }),
-    horizon: new THREE.MeshBasicMaterial({ color: '#EEF2F3' }),
-    frame: new THREE.MeshStandardMaterial({ color: C.slate, metalness: 0.62, roughness: 0.35 }),
-    skyline: new THREE.MeshStandardMaterial({ color: '#2F4558', roughness: 0.9 }),
-  }), [])
-  const z = -ROOM_D / 2 + 0.035
+      clearcoatRoughness: 0.07,
+    })
+    const marker = new THREE.MeshStandardMaterial({ color: C.g600, roughness: 0.42 })
+    return { frame, face, marker }
+  }, [])
 
+  const z = -ROOM_D / 2
   return (
-    <group position={[0, 0, z]}>
-      {[-1.9, 0, 1.9].map((x) => (
-        <group key={x} position={[x, 1.72, 0]}>
-          <mesh material={mats.glass}>
-            <boxGeometry args={[1.78, 1.66, 0.028]} />
-          </mesh>
-          <mesh material={mats.horizon} position={[0, -0.39, 0.018]}>
-            <boxGeometry args={[1.76, 0.42, 0.008]} />
-          </mesh>
-        </group>
-      ))}
-      {/* A quiet distant roofline makes the windows read as an exterior view. */}
-      {[
-        [-2.62, 1.28, 0.22, 0.42], [-2.22, 1.42, 0.35, 0.7], [-1.78, 1.31, 0.24, 0.48],
-        [-0.82, 1.34, 0.26, 0.52], [-0.35, 1.48, 0.3, 0.8], [0.18, 1.32, 0.22, 0.46],
-        [1.08, 1.38, 0.28, 0.58], [1.56, 1.52, 0.34, 0.86], [2.1, 1.34, 0.28, 0.5],
-      ].map(([x, y, w, h], i) => (
-        <mesh key={i} material={mats.skyline} position={[x, y, 0.026]}>
-          <boxGeometry args={[w, h, 0.008]} />
-        </mesh>
-      ))}
-      {/* Continuous sill and head rails with slim mullions between panes. */}
-      {[0.86, 2.58].map((y) => (
-        <mesh key={y} material={mats.frame} position={[0, y, 0.045]}>
-          <boxGeometry args={[5.82, 0.045, 0.07]} />
-        </mesh>
-      ))}
-      {[-2.85, -0.95, 0.95, 2.85].map((x) => (
-        <mesh key={x} material={mats.frame} position={[x, 1.72, 0.045]}>
-          <boxGeometry args={[0.045, 1.76, 0.07]} />
-        </mesh>
-      ))}
+    <group position={[-1.0, 0, z]}>
+      <mesh position={[0, 1.58, 0.022]} material={built.frame}>
+        <boxGeometry args={[2.46, 1.3, 0.04]} />
+      </mesh>
+      <mesh position={[0, 1.58, 0.0435]} material={built.face}>
+        <planeGeometry args={[2.36, 1.2]} />
+      </mesh>
+      <mesh position={[0, 0.925, 0.05]} material={built.frame}>
+        <boxGeometry args={[2.1, 0.022, 0.065]} />
+      </mesh>
+      <mesh position={[0.42, 0.945, 0.055]} rotation={[0, 0, Math.PI / 2]} material={built.marker}>
+        <cylinderGeometry args={[0.009, 0.009, 0.125, 10]} />
+      </mesh>
     </group>
   )
 }
@@ -1125,7 +1108,7 @@ export function Lab() {
       <Cage />
       <Netting />
       <Walls />
-      <WindowWall />
+      <Whiteboard />
       <ConduitRun />
       <Ceiling />
       <Equipment />

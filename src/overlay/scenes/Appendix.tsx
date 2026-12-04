@@ -1,5 +1,6 @@
 /**
- * Evidence and next-step content, now integrated into the six-scene show.
+ * Appendix scenes 11 and 12. These sit past the 240 s automatic run: the
+ * presenter steps into them with the arrow keys, typically for questions.
  */
 
 import { CHALLENGES, DELTAS, MILESTONES, RECORDED_RUN } from '../../show/facts'
@@ -7,7 +8,7 @@ import { C } from '../../ui/theme'
 import { reveal, revealStyle, useSceneTime } from '../hooks'
 import { Chip, Kicker, Source } from '../parts'
 
-/* ---------------- results and milestones ---------------- */
+/* ---------------- 11 · milestones ---------------- */
 
 export function Milestones() {
   const l = useSceneTime('milestones')
@@ -18,7 +19,7 @@ export function Milestones() {
     <div className="scrim" style={{ opacity: kHead }} />
     <div className="stage-pad" style={{ flexDirection: 'column', justifyContent: 'center' }}>
       <div style={revealStyle(kHead, 12)}>
-        <Kicker>Results · Project milestones</Kicker>
+        <Kicker>Appendix A — Project milestones</Kicker>
         <h2 className="title" style={{ marginTop: 10 }}>What we said we would build, and where it stands.</h2>
       </div>
 
@@ -131,7 +132,7 @@ export function Milestones() {
   )
 }
 
-/* ---------------- challenges and next steps ---------------- */
+/* ---------------- 12 · challenges ---------------- */
 
 export function Challenges() {
   const l = useSceneTime('challenges')
@@ -143,7 +144,7 @@ export function Challenges() {
     <div className="scrim" style={{ opacity: kHead }} />
     <div className="stage-pad" style={{ flexDirection: 'column', justifyContent: 'center' }}>
       <div style={revealStyle(kHead, 12)}>
-        <Kicker>Engineering challenges · next steps</Kicker>
+        <Kicker>Appendix B — Engineering challenges</Kicker>
         <h2 className="title" style={{ marginTop: 10 }}>What was hard, and what we did about it.</h2>
       </div>
 
