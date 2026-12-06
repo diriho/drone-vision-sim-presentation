@@ -201,7 +201,7 @@ export function Challenges() {
                   borderTop: '1px solid var(--g100)',
                 }}
               >
-                <div className="tiny" style={{ marginBottom: 4, color: accent === C.blue ? C.blue : '#765a1b' }}>
+                <div className="tiny" style={{ marginBottom: 4, color: accent === C.blue ? C.blue : C.amber }}>
                   In the repository
                 </div>
                 <p style={{ fontSize: 11, lineHeight: 1.45, color: C.g700, margin: 0 }}>{c.response}</p>

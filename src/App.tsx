@@ -57,6 +57,9 @@ function Stats() {
   }, [on])
 
   if (!on) return null
+  // Below 30 the chip flips to a solid yellow block, which reads at a glance
+  // without bringing a fourth colour into the palette.
+  const low = fps > 0 && fps < 30
   return (
     <div
       className="mono"
@@ -65,8 +68,8 @@ function Stats() {
         top: 10,
         right: 12,
         zIndex: 50,
-        background: 'rgba(47,69,88,0.88)',
-        color: fps >= 50 ? '#39d98a' : fps >= 30 ? 'var(--yellow)' : '#ff6b6b',
+        background: low ? 'var(--yellow)' : 'rgba(47,69,88,0.88)',
+        color: low ? 'var(--black)' : fps >= 50 ? 'var(--blue)' : 'var(--yellow)',
         padding: '5px 10px',
         fontSize: 11,
         fontWeight: 600,

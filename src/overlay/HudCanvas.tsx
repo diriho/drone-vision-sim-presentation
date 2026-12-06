@@ -146,13 +146,15 @@ function feedTexture(g: CanvasRenderingContext2D, r: Rect, t: number, alpha: num
   const vg = g.createRadialGradient(
     r.x + r.w / 2,
     r.y + r.h / 2,
-    Math.min(r.w, r.h) * 0.3,
+    Math.min(r.w, r.h) * 0.44,
     r.x + r.w / 2,
     r.y + r.h / 2,
-    Math.max(r.w, r.h) * 0.72,
+    Math.max(r.w, r.h) * 0.76,
   )
   vg.addColorStop(0, 'rgba(0,0,0,0)')
-  vg.addColorStop(1, 'rgba(0,0,0,0.45)')
+  // Light. The inset already sits in the composite's own vignette, and two
+  // stacked falloffs turned the small feed into a dark square.
+  vg.addColorStop(1, 'rgba(11,19,25,0.26)')
   g.fillStyle = vg
   g.fillRect(r.x, r.y, r.w, r.h)
   g.restore()
@@ -622,13 +624,19 @@ function drawExternalAnnotations(g: CanvasRenderingContext2D, t: number, d: Retu
   const mx = (dronePt.x + signPt.x) / 2
   const my = (dronePt.y + signPt.y) / 2
   label(g, mx - 46, my - 6, `SEPARATION  ${range.toFixed(2)} m`, C.blue, C.white, 10, r)
-  // honesty marker: this is scene geometry, not a sensor
-  g.globalAlpha = on * 0.8
-  g.font = `500 8px ${FONT}`
-  g.fillStyle = C.g500
-  g.textAlign = 'left'
-  g.textBaseline = 'top'
-  g.fillText('scene geometry — the mission reads no range sensor', mx - 46, my + 2)
+  // The honesty marker gets the same chip as the reading above it. At 8 px
+  // over a lit floor the bare text was unreadable, and this is the one line
+  // here that has to be read.
+  label(
+    g,
+    mx - 46,
+    my + 20,
+    'SCENE GEOMETRY · THE MISSION READS NO RANGE SENSOR',
+    'rgba(255,255,255,0.94)',
+    C.g700,
+    8,
+    r,
+  )
 
   g.restore()
 }

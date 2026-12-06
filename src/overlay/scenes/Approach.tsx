@@ -170,7 +170,7 @@ export function Approach() {
             borderRadius: 2,
           }}
         >
-          <div className="mono" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', color: '#765a1b' }}>
+          <div className="mono" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', color: C.amber }}>
             NO RANGE SENSOR IN THIS LOOP
           </div>
           <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g700, margin: '7px 0 0' }}>

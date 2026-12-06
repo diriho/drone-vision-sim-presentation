@@ -196,6 +196,30 @@ mirrors the renderer's user-level rectangles into the target's fields to keep
 them in step. It only bites once an offscreen target is in the way, which is why
 the two-viewport renderer was correct for months before post-processing arrived.
 
+### Colour
+
+One palette, four values, and nothing outside it:
+
+| | | |
+|---|---|---|
+| Sea glass | `#EEF2F3` | the page, the washes, every light surface |
+| Ocean | `#7FA7C4` | **control** — setpoints, PID, the separation line |
+| Warm stone | `#3B2A22` | headlines and body copy |
+| Deep slate | `#2F4558` | dark panels, structure, and the hue every shadow is mixed from |
+
+Two derived tokens do the work the four cannot. `C.amber` (`#7A5E24`) is the
+yellow darkened until it holds 5.4:1 on sea glass, so **perception** can be
+said in text as well as drawn; the yellow itself (`#E8C45B`) stays for fills and
+marks, where the surface behind it carries the contrast. `D.d900`–`D.d400` are
+the slate mixed down toward black, and every dark surface in the room — shells,
+lenses, motor bells, plenums, the airframe's carbon — is drawn from that ramp,
+so shadow in this room has one hue instead of five unrelated greys.
+
+Three things keep their real colours and are deliberately off-palette: the stop
+sign's red, the rubber duck's yellow and orange, and the Duckiebot's plate. The
+detector's HSV gate is written against those hues in the repository. Recolouring
+them to match the deck would make the colour-verification scene a lie.
+
 ### Camera moves happen on the way in
 
 A scene's camera move runs at the *start* of the incoming scene, never at the end
@@ -245,9 +269,9 @@ Other things the presentation is careful about:
 
 ## Performance
 
-Measured in the busiest frame — scene 8, both viewports live, the approach
-running, post chain on — under a **software rasteriser** (SwiftShader), at
-1600×900: **60 fps, worst frame 22 ms**. On a GPU there is a great deal of head
+Measured in the busiest frames — scenes 4 and 8, both viewports live, the
+approach running, post chain on — under a **software rasteriser** (SwiftShader),
+at 1600×900: **60 fps, worst frame 16.8 ms**. On a GPU there is a great deal of head
 room. Turning the post chain off with `?post=0` changes the frame time by about
 a millisecond there.
 

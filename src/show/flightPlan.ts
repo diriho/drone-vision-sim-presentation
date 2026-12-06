@@ -21,7 +21,7 @@ import { CONTROL, TARGETS } from './facts'
 import { local, sceneById } from './timeline'
 import { clamp, drift, lerp, ramp, smootherstep, wrapPi } from '../lib/math'
 
-export const SPAWN_YAW = Math.PI / 2 // facing +Y
+const SPAWN_YAW = Math.PI / 2 // facing +Y
 
 export const DUCKIE = { x: TARGETS.duckie.pos[0], y: TARGETS.duckie.pos[1], z: 0.045 }
 export const STOP_SIGN = { x: TARGETS.stopSign.pos[0], y: TARGETS.stopSign.pos[1], z: 0.16 }

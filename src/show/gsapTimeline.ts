@@ -16,7 +16,7 @@ import { SCENES, TOTAL_DURATION } from './timeline'
 
 let tl: gsap.core.Timeline | null = null
 
-export const WASH_ID = 'stage-wash'
+const WASH_ID = 'stage-wash'
 
 export function gsapTimeline(): gsap.core.Timeline {
   if (tl) return tl

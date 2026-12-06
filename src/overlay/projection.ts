@@ -98,14 +98,3 @@ export function projectPoint(
     infront: camSpace.z < -camera.near,
   }
 }
-
-/** Does the box lie inside the frame at all? */
-export function insideRect(b: Box2, r: Rect, margin = 0): boolean {
-  return (
-    b.visible &&
-    b.x + b.w > r.x - margin &&
-    b.x < r.x + r.w + margin &&
-    b.y + b.h > r.y - margin &&
-    b.y < r.y + r.h + margin
-  )
-}

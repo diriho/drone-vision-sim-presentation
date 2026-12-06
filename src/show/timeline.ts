@@ -76,14 +76,9 @@ export const SCENES: Scene[] = (() => {
     return scene
   })
 })()
-
-/** Authored span of the presentation proper, appendix excluded. */
-export const SHOW_DURATION = SCENES.filter((s) => !s.appendix).reduce((a, s) => a + s.duration, 0)
 /** Authored span of everything, including the appendix. */
 export const TOTAL_DURATION = SCENES[SCENES.length - 1].end
 export const MAIN_SCENE_COUNT = SCENES.filter((s) => !s.appendix).length
-/** Seconds of actual motion in the presentation proper, if nobody pauses. */
-export const MAIN_BEAT_SECONDS = SCENES.filter((s) => !s.appendix).reduce((a, s) => a + s.beat, 0)
 
 /* ------------------------------------------------------------------ *
  * Beat easing
@@ -115,7 +110,7 @@ const EASE_TABLE = (() => {
 })()
 
 /** Fraction of a scene's authored span reached at beat progress `p`. */
-export function beatEase(p: number): number {
+function beatEase(p: number): number {
   const N = EASE_TABLE.length - 1
   const x = clamp(p) * N
   const i = Math.min(N - 1, Math.floor(x))
@@ -143,11 +138,6 @@ export function beatEaseInv(k: number): number {
  * Lookups
  * ------------------------------------------------------------------ */
 
-export function sceneAt(t: number): Scene {
-  for (const s of SCENES) if (t < s.end) return s
-  return SCENES[SCENES.length - 1]
-}
-
 export function sceneIndexAt(t: number): number {
   for (let i = 0; i < SCENES.length; i++) if (t < SCENES[i].end) return i
   return SCENES.length - 1
@@ -157,11 +147,6 @@ export function sceneById(id: SceneId): Scene {
   const s = SCENES.find((x) => x.id === id)
   if (!s) throw new Error(`unknown scene ${id}`)
   return s
-}
-
-/** Progress through a scene's authored span, 0-1. */
-export function sceneProgress(t: number, s: Scene): number {
-  return clamp((t - s.start) / s.duration)
 }
 
 /** Authored seconds since a scene started, clamped to the scene. */

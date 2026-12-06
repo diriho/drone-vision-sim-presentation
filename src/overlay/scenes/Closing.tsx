@@ -151,7 +151,7 @@ export function Closing() {
                     fontSize: 'clamp(10px,0.95vw,13px)',
                     letterSpacing: '0.24em',
                     fontWeight: 600,
-                    color: i < 2 ? '#765a1b' : C.blue,
+                    color: i < 2 ? C.amber : C.blue,
                   }}
                 >
                   {w}

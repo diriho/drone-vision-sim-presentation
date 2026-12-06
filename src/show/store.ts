@@ -135,9 +135,6 @@ export const useShow = create<ShowState>((set, get) => ({
   toggleStats: () => set((s) => ({ stats: !s.stats })),
 }))
 
-/** Read the clock outside React without subscribing - used by the renderer. */
-export const showTime = () => useShow.getState().t
-
 // Exposed so a presenter can drive the show from the console, and so the
 // automated checks can scrub it without synthesising input events.
 declare global {

@@ -112,7 +112,7 @@ function useMaterials() {
   return useMemo(() => {
     const weave = carbonWeave()
     const carbon = new THREE.MeshPhysicalMaterial({
-      color: '#1d2228',
+      color: '#1E2832',
       roughness: 1, // the map carries the whole range
       metalness: 0.26,
       roughnessMap: weave.roughnessMap,
@@ -128,11 +128,11 @@ function useMaterials() {
       roughness: 0.3,
       metalness: 0.6,
     })
-    const dark = new THREE.MeshStandardMaterial({ color: '#0d0f12', roughness: 0.6, metalness: 0.2 })
-    const motor = new THREE.MeshStandardMaterial({ color: '#2a2e36', roughness: 0.3, metalness: 0.85 })
-    const motorBell = new THREE.MeshStandardMaterial({ color: '#3d434e', roughness: 0.22, metalness: 0.95 })
+    const dark = new THREE.MeshStandardMaterial({ color: '#0B1319', roughness: 0.6, metalness: 0.2 })
+    const motor = new THREE.MeshStandardMaterial({ color: '#273442', roughness: 0.3, metalness: 0.85 })
+    const motorBell = new THREE.MeshStandardMaterial({ color: '#36495B', roughness: 0.22, metalness: 0.95 })
     const prop = new THREE.MeshStandardMaterial({
-      color: '#1b1e24',
+      color: '#111A21',
       roughness: 0.25,
       metalness: 0.1,
       transparent: true,
@@ -140,9 +140,9 @@ function useMaterials() {
       side: THREE.DoubleSide,
     })
     const pcbGreen = new THREE.MeshStandardMaterial({ color: '#15402f', roughness: 0.55, metalness: 0.25 })
-    const pcbBlack = new THREE.MeshStandardMaterial({ color: '#101317', roughness: 0.5, metalness: 0.3 })
-    const nylon = new THREE.MeshStandardMaterial({ color: '#4a5058', roughness: 0.8, metalness: 0.05 })
-    const battery = new THREE.MeshStandardMaterial({ color: '#1a1d24', roughness: 0.65, metalness: 0.1 })
+    const pcbBlack = new THREE.MeshStandardMaterial({ color: '#111A21', roughness: 0.5, metalness: 0.3 })
+    const nylon = new THREE.MeshStandardMaterial({ color: '#4A5E70', roughness: 0.8, metalness: 0.05 })
+    const battery = new THREE.MeshStandardMaterial({ color: '#1A2630', roughness: 0.65, metalness: 0.1 })
     const yellow = new THREE.MeshStandardMaterial({
       color: C.yellow,
       roughness: 0.42,
@@ -158,14 +158,14 @@ function useMaterials() {
       emissiveIntensity: 0.3,
     })
     const lensGlass = new THREE.MeshPhysicalMaterial({
-      color: '#0a1118',
+      color: '#0B1319',
       roughness: 0.06,
       metalness: 0.1,
       clearcoat: 1,
       clearcoatRoughness: 0.03,
     })
     const red = new THREE.MeshStandardMaterial({ color: '#c0392b', roughness: 0.5, metalness: 0.2 })
-    const white = new THREE.MeshStandardMaterial({ color: '#e9ecef', roughness: 0.55, metalness: 0.05 })
+    const white = new THREE.MeshStandardMaterial({ color: '#EEF2F3', roughness: 0.55, metalness: 0.05 })
     return { carbon, carbonEdge, dark, motor, motorBell, prop, pcbGreen, pcbBlack, nylon, battery, yellow, blue, lensGlass, red, white }
   }, [])
 }
@@ -430,7 +430,11 @@ export function Duckiedrone({
           </mesh>
           <mesh position={[-0.034, 0.0032, 0.022]}>
             <boxGeometry args={[0.004, 0.0015, 0.004]} />
-            <meshStandardMaterial color="#39d98a" emissive="#39d98a" emissiveIntensity={1.2 + glow('compute') * 2} />
+            <meshStandardMaterial
+              color={C.blue}
+              emissive={new THREE.Color(C.blue)}
+              emissiveIntensity={1.2 + glow('compute') * 2}
+            />
           </mesh>
         </group>
       </group>
@@ -455,7 +459,7 @@ export function Duckiedrone({
           <mesh position={[0, 0, 0.0088]}>
             <circleGeometry args={[0.0036, 20]} />
             <meshStandardMaterial
-              color="#0b1b2a"
+              color="#0B1319"
               emissive={C.yellow}
               emissiveIntensity={0.25 + glow('camera') * 2.2}
             />
@@ -497,5 +501,3 @@ export function Duckiedrone({
     </group>
   )
 }
-
-export const DRONE_PLATE = PLATE

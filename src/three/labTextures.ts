@@ -44,15 +44,6 @@ function memo(key: string, build: () => LabMaps): LabMaps {
   return made
 }
 
-/** Frees every cached texture. Call on teardown of the whole 3D stage. */
-export function disposeLabTextures(): void {
-  for (const maps of cache.values()) {
-    // A map and an emissiveMap may be the same object; dispose() is idempotent.
-    for (const t of Object.values(maps)) t?.dispose()
-  }
-  cache.clear()
-}
-
 // ---------------------------------------------------------------------------
 // seeded noise
 // ---------------------------------------------------------------------------
@@ -239,9 +230,6 @@ function grey(out: Float32Array, v: number): void {
 // floor: sealed concrete
 // ---------------------------------------------------------------------------
 
-/** How many metres one tile of the concrete texture covers. */
-export const CONCRETE_TILE_M = 2.4
-
 /**
  * Polished sealed concrete. Two saw-cut expansion joints per axis per tile put
  * the joint grid on 1.2 m centres, which is what the floor of a lab bay looks
@@ -266,7 +254,7 @@ export function getConcrete(): LabMaps {
       g.lineCap = 'butt'
       for (const p of lines) {
         // the cut itself
-        g.strokeStyle = mode === 'colour' ? '#3c4046' : mode === 'rough' ? '#c8c8c8' : '#101010'
+        g.strokeStyle = mode === 'colour' ? '#3A4855' : mode === 'rough' ? '#c8c8c8' : '#101010'
         g.lineWidth = w
         g.beginPath(); g.moveTo(p, 0); g.lineTo(p, size); g.stroke()
         g.beginPath(); g.moveTo(0, p); g.lineTo(size, p); g.stroke()
@@ -390,7 +378,7 @@ export function getConcrete(): LabMaps {
 // ---------------------------------------------------------------------------
 
 /** The tag atlas is a 4x4 grid of distinct tags; mats index into it by UV. */
-export const TAG_ATLAS_CELLS = 4
+const TAG_ATLAS_CELLS = 4
 
 /**
  * Printed AprilTag mats. One 1024 px atlas of sixteen distinct 36h11-style
@@ -427,9 +415,9 @@ export function getTagMat(): LabMaps {
             const u = span / 10
             const tx = ox + (cell - span) / 2
             const ty = oy + (cell - span) / 2
-            g.fillStyle = '#6f747b'
+            g.fillStyle = '#6C7D8B'
             g.fillRect(tx + u, ty + u, span - 2 * u, span - 2 * u)
-            g.fillStyle = '#edeff2'
+            g.fillStyle = '#EEF2F3'
             for (let by = 0; by < 6; by++) {
               for (let bx = 0; bx < 6; bx++) {
                 if (r() > 0.5) g.fillRect(tx + (bx + 2) * u, ty + (by + 2) * u, u, u)
@@ -437,7 +425,7 @@ export function getTagMat(): LabMaps {
             }
             // a printed ident in the quiet zone: the kind of label a lab adds so
             // it can say which mat a detection came from
-            g.fillStyle = '#9ba1a9'
+            g.fillStyle = '#98A8B2'
             g.font = 'bold ' + Math.round(cell * 0.05) + 'px Helvetica, Arial, sans-serif'
             g.textAlign = 'center'
             g.textBaseline = 'alphabetic'
@@ -797,7 +785,7 @@ export function getCeilingTile(): LabMaps {
     const colour = paint(
       S,
       (_x, _y, i, out) => grey(out, 0.9 + (base[i] - 0.5) * 0.05 + (tooth[i] - 0.5) * 0.03),
-      (g, size) => fissures(g, size, '#9fa5ad'),
+      (g, size) => fissures(g, size, '#9CACB6'),
     )
     const rough = paint(
       S,
@@ -871,7 +859,7 @@ export function getBlockWall(): LabMaps {
       const cw = size / cols
       const joint = size * 0.0075 // 10 mm at 1.6 m per 512 px, near enough
       const r = seededRandom(1777)
-      g.strokeStyle = mode === 'colour' ? '#cfd3d9' : mode === 'rough' ? '#e8e8e8' : '#2a2a2a'
+      g.strokeStyle = mode === 'colour' ? '#CBD6DA' : mode === 'rough' ? '#e8e8e8' : '#2a2a2a'
       g.lineWidth = joint
       for (let row = 0; row < rows; row++) {
         const y = row * ch
@@ -1001,7 +989,7 @@ export function getWhiteboard(): LabMaps {
         // the horizontal smear of a dry eraser pushed across the board
         for (let i = 0; i < 40; i++) {
           const y = r() * size
-          g.strokeStyle = 'rgba(150,157,166,' + (0.02 + r() * 0.045).toFixed(3) + ')'
+          g.strokeStyle = 'rgba(152,168,178,' + (0.02 + r() * 0.045).toFixed(3) + ')'
           g.lineWidth = size * (0.01 + r() * 0.04)
           g.beginPath()
           g.moveTo(0, y)
@@ -1090,14 +1078,14 @@ export function getScreen(): LabMaps {
       (g, size) => {
         const r = seededRandom(2609)
         // header bar
-        g.fillStyle = '#3d434d'
+        g.fillStyle = '#3A4855'
         g.fillRect(0, 0, size, size * 0.07)
         // a left rail and a stack of rows: layout, not content
-        g.fillStyle = '#23272e'
+        g.fillStyle = '#212E38'
         g.fillRect(0, size * 0.07, size * 0.22, size)
         for (let i = 0; i < 26; i++) {
           const y = size * (0.1 + i * 0.034)
-          g.fillStyle = 'rgba(150,157,166,' + (0.1 + r() * 0.5).toFixed(2) + ')'
+          g.fillStyle = 'rgba(152,168,178,' + (0.1 + r() * 0.5).toFixed(2) + ')'
           g.fillRect(size * 0.25, y, size * (0.1 + r() * 0.6), size * 0.012)
           if (r() < 0.4) g.fillRect(size * 0.03, y, size * (0.04 + r() * 0.12), size * 0.012)
         }

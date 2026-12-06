@@ -29,7 +29,7 @@ function Duckie() {
     [],
   )
   const beak = useMemo(() => new THREE.MeshStandardMaterial({ color: '#E8700A', roughness: 0.45 }), [])
-  const eye = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.3 }), [])
+  const eye = useMemo(() => new THREE.MeshStandardMaterial({ color: '#0B1319', roughness: 0.3 }), [])
   return (
     <group position={toWorld(DUCKIE.x, DUCKIE.y, 0)} rotation={[0, -0.5, 0]}>
       {/* body */}
@@ -62,8 +62,8 @@ function StopSign() {
     () => new THREE.MeshStandardMaterial({ color: '#C0211B', roughness: 0.42, metalness: 0.05 }),
     [],
   )
-  const whiteM = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f4f5f6', roughness: 0.5 }), [])
-  const post = useMemo(() => new THREE.MeshStandardMaterial({ color: '#9aa0a8', roughness: 0.5, metalness: 0.6 }), [])
+  const whiteM = useMemo(() => new THREE.MeshStandardMaterial({ color: '#EEF2F3', roughness: 0.5 }), [])
+  const post = useMemo(() => new THREE.MeshStandardMaterial({ color: '#91A2AD', roughness: 0.5, metalness: 0.6 }), [])
 
   // The word STOP, drawn into a texture for the face.
   const faceTex = useMemo(() => {
@@ -73,7 +73,7 @@ function StopSign() {
     const g = cv.getContext('2d')!
     g.fillStyle = '#C0211B'
     g.fillRect(0, 0, S, S)
-    g.strokeStyle = '#f4f5f6'
+    g.strokeStyle = '#EEF2F3'
     g.lineWidth = 10
     g.beginPath()
     for (let i = 0; i < 8; i++) {
@@ -85,7 +85,7 @@ function StopSign() {
     }
     g.closePath()
     g.stroke()
-    g.fillStyle = '#f4f5f6'
+    g.fillStyle = '#EEF2F3'
     g.font = 'bold 74px Helvetica, Arial, sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
@@ -138,11 +138,11 @@ function StopSign() {
 /** The blue Duckiebot: present in the map, deliberately not a target. */
 function Duckiebot() {
   const blue = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#2B6FA8', roughness: 0.45, metalness: 0.1 }),
+    () => new THREE.MeshStandardMaterial({ color: '#7FA7C4', roughness: 0.45, metalness: 0.1 }),
     [],
   )
-  const dark = useMemo(() => new THREE.MeshStandardMaterial({ color: '#15181d', roughness: 0.6 }), [])
-  const plate = useMemo(() => new THREE.MeshStandardMaterial({ color: '#eceef1', roughness: 0.6 }), [])
+  const dark = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111A21', roughness: 0.6 }), [])
+  const plate = useMemo(() => new THREE.MeshStandardMaterial({ color: '#EEF2F3', roughness: 0.6 }), [])
   return (
     <group position={toWorld(DUCKIEBOT.x, DUCKIEBOT.y, 0)} rotation={[0, Math.PI, 0]}>
       <mesh castShadow material={blue} position={[0, 0.038, 0]}>

@@ -60,11 +60,8 @@ const CAGE_HZ = 2.55
 const CAGE_H = 2.45
 const EXT = 0.04 // 40 mm aluminium extrusion
 
-/** The cage's inner span in metres (x; the cage is 5.5 x 5.1). */
-export const ROOM_SIZE = CAGE_HX * 2
-
 /** Height of the suspended ceiling - the underside of the acoustic tiles. */
-export const CEILING_H = 3.15
+const CEILING_H = 3.15
 
 /**
  * World positions of the six recessed LED troffers, so the lighting rig in
@@ -351,7 +348,7 @@ function TagMats() {
       }
     })
 
-    const rubber = new THREE.MeshStandardMaterial({ color: '#43474f', roughness: 0.88, metalness: 0 })
+    const rubber = new THREE.MeshStandardMaterial({ color: '#3F4E5C', roughness: 0.88, metalness: 0 })
     const print = new THREE.MeshStandardMaterial({
       ...getTagMat(),
       color: '#ffffff',
@@ -710,7 +707,7 @@ function Walls() {
       transparent: true,
       depthWrite: false,
     })
-    const rubber = new THREE.MeshStandardMaterial({ color: '#2d3138', roughness: 0.72, metalness: 0 })
+    const rubber = new THREE.MeshStandardMaterial({ color: '#2A3845', roughness: 0.72, metalness: 0 })
 
     // grey rubber baseboard, 100 mm
     const bb: THREE.Matrix4[] = [
@@ -858,14 +855,14 @@ function Ceiling() {
       metalness: 0,
       normalScale: new THREE.Vector2(0.6, 0.6),
     })
-    const barMat = new THREE.MeshStandardMaterial({ color: '#dfe2e6', roughness: 0.55, metalness: 0.2 })
+    const barMat = new THREE.MeshStandardMaterial({ color: '#D5DFE2', roughness: 0.55, metalness: 0.2 })
     const housingMat = new THREE.MeshStandardMaterial({ color: C.g300, roughness: 0.5, metalness: 0.4 })
     // The one surface in the room that is meant to be above 1.0 and bloom. The
     // diffuser texture modulates the emissive, so the ribs survive the glow
     // instead of being flattened by it.
     const lightMat = new THREE.MeshStandardMaterial({
       ...getDiffuser(),
-      color: '#f7f9fb',
+      color: '#F4F8F9',
       emissive: new THREE.Color('#ffffff'),
       emissiveIntensity: 2.9,
       roughness: 1,
@@ -873,7 +870,7 @@ function Ceiling() {
     })
     // A flat plane above the tiles so the 10 mm gaps between them read as dark
     // joints rather than as holes into nothing.
-    const plenumMat = new THREE.MeshStandardMaterial({ color: '#15181d', roughness: 1, metalness: 0 })
+    const plenumMat = new THREE.MeshStandardMaterial({ color: '#101920', roughness: 1, metalness: 0 })
     const diffuserGeo = new THREE.PlaneGeometry(1, 1)
     diffuserGeo.rotateX(Math.PI / 2) // faces down
 
@@ -925,7 +922,7 @@ function Equipment() {
       normalScale: new THREE.Vector2(0.8, 0.8),
     })
     const hw = new THREE.MeshStandardMaterial({ color: C.g400, roughness: 0.42, metalness: 0.7 })
-    const plastic = new THREE.MeshStandardMaterial({ color: '#2b2f36', roughness: 0.56, metalness: 0 })
+    const plastic = new THREE.MeshStandardMaterial({ color: '#28353F', roughness: 0.56, metalness: 0 })
     const yellow = new THREE.MeshStandardMaterial({ color: C.yellow, roughness: 0.52, metalness: 0 })
     const lid = new THREE.MeshStandardMaterial({ color: C.g200, roughness: 0.4, metalness: 0.55 })
     const screen = new THREE.MeshPhysicalMaterial({
