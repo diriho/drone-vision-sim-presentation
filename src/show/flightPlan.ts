@@ -163,8 +163,9 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
 
   /* --- centering --------------------------------------------------------
    * Proportional yaw on the horizontal image error: delta = -Kp * error,
-   * clamped to the 0.20 rad step limit, with a 0.08 deadband. Shown as the
+   * clamped to the 0.20 rad step limit, with a 0.08 dead-band. Shown as the
    * handful of discrete steps the real node takes, not a smooth slew.
+   * 
    */
   const centerFrom = Math.max(searchTo, sControl.start)
   const centerTo = sControl.start + 16
@@ -226,7 +227,7 @@ function approachProfile(u: number): number {
 /**
  * The staircase that proportional, step-limited yaw centering actually
  * produces: each new detection contributes at most
- * CONTROL.centeringStepLimit rad, and corrections stop inside the deadband.
+ * CONTROL.centeringStepLimit rad, and corrections stop inside the dead-band.
  */
 function steppedCentering(t: number, t0: number, t1: number, from: number, to: number): number {
   const total = wrapPi(to - from)
@@ -407,7 +408,7 @@ export function telemetryAt(t: number, which: 'duckie' | 'stopSign'): Telemetry 
   const range = Math.hypot(dx, dy, dz)
   const bearing = Math.atan2(dy, dx)
   const err = wrapPi(bearing - d.yaw)
-  // Equidistant projection: r = f * theta, normalised by the half width.
+  // Equidistant projection: r = f * theta, normalized by the half width.
   const errorX = clamp((-err * 311.2) / 240, -1.2, 1.2)
   const elev = Math.atan2(dz, Math.hypot(dx, dy))
   const errorY = clamp((-elev * 311.07) / 320, -1.2, 1.2)
@@ -440,7 +441,7 @@ export function confidenceAt(t: number, which: 'duckie' | 'stopSign'): number {
   return clamp(base + drift(t, which === 'duckie' ? 7 : 8, 2.4) * 0.035, 0.04, 0.62)
 }
 
-/** Share of the ROI's middle painted in the expected colour, 0-1. */
+/** Share of the ROI's middle painted in the expected color, 0-1. */
 export function colorShareAt(t: number, which: 'duckie' | 'stopSign'): number {
   const tm = telemetryAt(t, which)
   const big = clamp(tm.area / 0.02)

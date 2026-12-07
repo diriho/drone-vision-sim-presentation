@@ -88,6 +88,7 @@ export function Help() {
     ['?', 'Show or hide this card'],
     ['S', 'Toggle the frame-rate readout'],
   ]
+  
   return (
     <div className="help" onClick={() => useShow.getState().toggleHelp()}>
       <div className="help-card" onClick={(e) => e.stopPropagation()}>
