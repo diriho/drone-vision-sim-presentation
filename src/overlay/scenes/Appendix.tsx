@@ -214,7 +214,7 @@ export function Challenges() {
                 <div className="tiny" style={{ marginBottom: 4 }}>
                   Proposal
                 </div>
-                <p style={{ fontSize: 15, lineHeight: 1.45, color: C.g500, margin: 0 }}>{c.proposal}</p>
+                <p style={{ fontSize: 17, lineHeight: 1.45, color: C.g500, margin: 0 }}>{c.proposal}</p>
               </div>
               <div
                 style={{
@@ -226,7 +226,7 @@ export function Challenges() {
                 <div className="tiny" style={{ marginBottom: 4 }}>
                   In the sim mission
                 </div>
-                <p style={{ fontSize: 15, lineHeight: 1.45, color: C.g600, margin: 0 }}>{c.sim}</p>
+                <p style={{ fontSize: 17, lineHeight: 1.45, color: C.g600, margin: 0 }}>{c.sim}</p>
               </div>
               {/* What the physical DD24-B did about it. This is the half of the
                   project that only exists on the flight-test branch, so it gets
@@ -238,10 +238,27 @@ export function Challenges() {
                   borderTop: `1px solid ${accent}`,
                 }}
               >
-                <div className="tiny" style={{ marginBottom: 4, color: accent === C.blue ? C.blue : C.amber }}>
+                <div className="tiny" style={{ marginBottom: 7, color: accent === C.blue ? C.blue : C.amber }}>
                   On birdie · the real DD24-B
                 </div>
-                <p style={{ fontSize: 15, lineHeight: 1.45, color: C.g800, margin: 0 }}>{c.hardware}</p>
+                {/* Bullets, not prose: this card is read from the back of a room
+                    by someone who has never seen the project. */}
+                <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 7 }}>
+                  {c.hardware.map((point) => (
+                    <li key={point} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
+                      <span
+                        style={{
+                          width: 5,
+                          height: 5,
+                          marginTop: 9,
+                          background: accent,
+                          flex: '0 0 auto',
+                        }}
+                      />
+                      <span style={{ fontSize: 17, lineHeight: 1.45, color: C.g800 }}>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
               <div style={{ marginTop: 9 }}>
                 <Source>{c.where}</Source>

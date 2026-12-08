@@ -194,10 +194,13 @@ export const CHALLENGES = [
   {
     key: 'fps',
     title: 'Keeping the camera feed alive',
-    proposal: 'Detection FPS below the camera’s 20 FPS on a Raspberry Pi 4.',
-    sim: 'Inference runs on every 2nd frame and OpenCV is pinned to 2 threads, so the Matrix physics loop keeps its cores.',
-    hardware:
-      'The picture stops altogether, three different ways, so each needed its own fix. A simulator left connected claims the real camera: a guard on the Pi clears that claim every second. The camera software locks up while the sensor still runs: a watchdog restarts the stream where it stands. The chip itself goes silent: only a raw capture wakes it. Birdie will not take off without a picture.',
+    proposal: 'Detection too slow for the camera on a Raspberry Pi 4.',
+    sim: 'Detect on every second frame, and leave the simulator its cores.',
+    hardware: [
+      'The picture stops dead — three different causes.',
+      'A guard and a watchdog catch it in a second and restart it.',
+      'No picture, no takeoff.',
+    ],
     where: 'what-we-know.md · the camera',
     status: 'built' as Status,
     measured: true,
@@ -206,9 +209,12 @@ export const CHALLENGES = [
     key: 'lost',
     title: 'Losing the target',
     proposal: 'Sweep, hover, land.',
-    sim: 'Translation freezes at the measured pose, one bounded 8 s yaw reacquisition runs, then it resumes or lands. It never moves forward without vision.',
-    hardware:
-      'Off-the-shelf detectors know 80 everyday objects, and a rubber duck is not one of them — ours guessed “traffic light”. So the page now runs a detector you can tell what to look for in plain words. It only answers about 3.6 times a second, so between answers the duck is followed by its colour, and a missed answer holds the last box for 0.8 s. Only a full second with nothing counts as lost: search again, or stop.',
+    sim: 'Freeze in place, turn to look again, then resume or land.',
+    hardware: [
+      'Off-the-shelf detectors have no name for a rubber duck.',
+      'We use one you can tell what to look for, in plain words.',
+      'It is slow, so colour fills the gaps. A second with nothing means lost.',
+    ],
     where: 'server.py · duck_test.py',
     status: 'built' as Status,
     measured: true,
@@ -217,9 +223,12 @@ export const CHALLENGES = [
     key: 'hover',
     title: 'Stable hover',
     proposal: 'Hold position while turning and approaching.',
-    sim: 'Not an issue',
-    hardware:
-      'No GPS, no position sensor — so birdie watches the floor through its camera to see how fast it is sliding, and leans against that. Four fixes made it hold: the camera work moved to its own thread, taking the control loop from 5 to 20 times a second; false height jumps no longer brake it into the floor; throttle now scales with pack voltage; and a measured trim cancels the frame’s lean. Ten flights to settle it.',
+    sim: 'Not an issue — the simulator holds the pose for us.',
+    hardware: [
+      'No GPS. Birdie watches the floor to see itself drift.',
+      'Four fixes: faster camera loop, sane height readings, throttle scaled by battery, measured trim.',
+      'Ten flights to settle it.',
+    ],
     where: 'velocity_hold/ · 12-03 to 12-08',
     status: 'partial' as Status,
     measured: true,
@@ -227,10 +236,13 @@ export const CHALLENGES = [
   {
     key: 'stop',
     title: 'Knowing when to stop',
-    proposal: 'Front ToF (VL53L1X, ~4 m) plus box-size growth.',
-    sim: 'Image-only: 2.5× relative box growth AND absolute area ≥ 0.02 while centred, or the target dropping below error_y 0.75.',
-    hardware:
-      'The first attempt flew into the duck: the only stop rule needed the duck to fill a third of the frame, about 8 cm from the lens. With no distance sensor in this loop, closeness has to be read from how big the duck looks. Flying it over and over set the real size, and four rules can now end the approach: big enough, the page calling it close, a distance counted off the camera, or a time limit. Then it stops dead and lands.',
+    proposal: 'A front distance sensor plus the box growing.',
+    sim: 'Stop once the box has grown 2.5× and is big enough.',
+    hardware: [
+      'The first attempt flew into the duck.',
+      'No distance sensor, so closeness is read from how big the duck looks.',
+      'Four rules can end the approach. Then it stops dead and lands.',
+    ],
     where: 'DUCK_STOP_H · duck_test defaults',
     status: 'partial' as Status,
     measured: true,
@@ -239,9 +251,12 @@ export const CHALLENGES = [
     key: 'safety',
     title: 'Safety',
     proposal: 'Minimum stop distance, kill switch, netted area.',
-    sim: 'Flight is disabled until the camera page requests it, speed is capped at 0.08 m/s, every phase has a timeout, and a stale pose or estimator fault lands it.',
-    hardware:
-      'The software is never allowed to start the motors — a person arms it, and a person can cut it with one key. However a flight ends, the drone does the same slow controlled descent: run finished, height sensor lost, climbing too high, leaning too far, or the throttle pinned at its limit. The throttle has a ceiling it cannot pass, and the dashboard KILL button is the last resort.',
+    sim: 'Flight is off until asked for, speed is capped, every phase times out.',
+    hardware: [
+      'The software never starts the motors. A person does.',
+      'Every ending, good or bad, is the same slow descent.',
+      'One key cuts the motors.',
+    ],
     where: 'altitude_test.py · the landing',
     status: 'built' as Status,
     measured: true,
