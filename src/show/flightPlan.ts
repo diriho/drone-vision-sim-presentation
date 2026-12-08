@@ -18,7 +18,7 @@
 
 import { ambient } from './ambient'
 import { CONTROL, TARGETS } from './facts'
-import { local, sceneById } from './timeline'
+import { MISSION, local, sceneById } from './timeline'
 import { clamp, drift, lerp, ramp, smootherstep, wrapPi } from '../lib/math'
 
 const SPAWN_YAW = Math.PI / 2 // facing +Y
@@ -100,7 +100,6 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
   const sSearch = sceneById('search')
   const sControl = sceneById('control')
   const sApproach = sceneById('approach')
-  const sArrival = sceneById('arrival')
 
   // --- grounded, spooling up -------------------------------------------
   if (t < sTitle.start + 6) {
@@ -186,8 +185,8 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
    * Forward along the current heading, capped at 0.08 m/s and eased down as
    * the box grows. The commanded pose keeps moving while the airframe lags.
    */
-  const apFrom = sApproach.start + 2
-  const apTo = apFrom + CONTROL.approachTimeout // the 30 s budget
+  const apFrom = MISSION.approachFrom
+  const apTo = MISSION.stopAt // the 30 s budget
   const reach = APPROACH_TRAVEL + SETPOINT_LEAD
   const u = ramp(t, apFrom, apTo)
   // Integral of a speed profile that tapers as the apparent size grows.
@@ -205,15 +204,15 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
   sp.x = Math.cos(SIGN_BEARING) * reach
   sp.y = Math.sin(SIGN_BEARING) * reach
   commanded = reach
-  if (t < sArrival.start + 5) {
+  if (t < MISSION.landFrom) {
     phase = 'hold'
     return { sp, phase, commanded, target }
   }
 
   // --- AUTO.LAND --------------------------------------------------------
-  const land = ramp(t, sArrival.start + 5, sArrival.start + 12)
+  const land = ramp(t, MISSION.landFrom, MISSION.landTo)
   sp.z = CONTROL.takeoffAlt * (1 - smootherstep(land))
-  phase = t < sArrival.start + 12 ? 'landing' : 'disarmed'
+  phase = t < MISSION.landTo ? 'landing' : 'disarmed'
   return { sp, phase, commanded, target }
 }
 
@@ -344,7 +343,7 @@ export function droneAt(t: number, amb = ambient()): DroneState {
 
   const armed = phase !== 'idle' && phase !== 'disarmed'
   const spoolUp = ramp(t, sceneById('title').start + 6, sceneById('title').start + 13)
-  const spoolDown = 1 - ramp(t, sceneById('arrival').start + 12, sceneById('arrival').start + 15)
+  const spoolDown = 1 - ramp(t, MISSION.landTo, MISSION.landTo + 2)
   const hoverRotor = 230
   const rotor =
     phase === 'idle'
@@ -463,15 +462,14 @@ const CONTROL_EVERY_N = 2
 let _baseline: number | null = null
 export function approachBaselineArea(): number {
   if (_baseline === null) {
-    _baseline = telemetryAt(sceneById('approach').start + 2.05, 'stopSign').area
+    _baseline = telemetryAt(MISSION.approachFrom + 0.05, 'stopSign').area
   }
   return _baseline
 }
 
 /** Seconds into the approach, for the 30 s budget readout. */
 export function approachElapsed(t: number): number {
-  const apFrom = sceneById('approach').start + 2
-  return clamp(t - apFrom, 0, CONTROL.approachTimeout)
+  return clamp(t - MISSION.approachFrom, 0, CONTROL.approachTimeout)
 }
 
 /** Scene-6 sweep progress in degrees turned, for the search dial. */

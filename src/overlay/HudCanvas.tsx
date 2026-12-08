@@ -15,7 +15,7 @@ import { viewState, type Rect } from '../three/viewState'
 import { projectBox, projectPoint, type Box2 } from './projection'
 import { DUCKIE, STOP_SIGN, colorShareAt, confidenceAt, droneAt } from '../show/flightPlan'
 import { toWorld } from '../three/Props'
-import { sceneById } from '../show/timeline'
+import { MISSION, sceneById } from '../show/timeline'
 import { C } from '../ui/theme'
 import { lerp, ramp, smootherstep } from '../lib/math'
 import { CONTROL, DETECTOR } from '../show/facts'
@@ -225,7 +225,6 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     search: sceneById('search'),
     control: sceneById('control'),
     approach: sceneById('approach'),
-    arrival: sceneById('arrival'),
   }
 
   /* ---- external viewport chrome (only while it is an inset) ---- */
@@ -286,7 +285,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   const ccy = onb.y + onb.h / 2
   const crossOn =
     ramp(t, S.detect.start, S.detect.start + 2) *
-    (1 - ramp(t, S.arrival.start + 9, S.arrival.start + 11))
+    (1 - ramp(t, MISSION.landTo - 3, MISSION.landTo - 1))
   if (crossOn > 0.01) {
     g.save()
     g.globalAlpha = shown * crossOn * 0.85
@@ -305,11 +304,11 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     g.stroke()
     if (big) {
       g.globalAlpha = shown * crossOn * 0.55
-      g.font = `500 12px ${FONT}`
+      g.font = `500 14px ${FONT}`
       g.textAlign = 'left'
       g.textBaseline = 'middle'
       g.fillStyle = C.white
-      g.fillText('IMAGE CENTRE', ccx + L + 6, ccy)
+      g.fillText('MIDDLE OF THE PICTURE', ccx + L + 6, ccy)
     }
     g.restore()
   }
@@ -364,7 +363,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   }
 
   /* ---- approach telemetry burnt into the feed ---- */
-  if (t > S.control.start && t < S.arrival.start + 11) {
+  if (t > S.control.start && t < MISSION.landTo - 1) {
     drawFeedTelemetry(g, onb, t, shown, big)
   }
 
@@ -478,7 +477,7 @@ function drawDetection(
     g.textAlign = 'left'
     g.textBaseline = 'top'
     if (my + mh < rect.y + rect.h - 18) {
-      g.fillText('ROI · middle 60 %', mx, my + mh + 3)
+      g.fillText('colour checked here', mx, my + mh + 3)
     }
   }
 
@@ -527,13 +526,13 @@ function drawOffset(g: CanvasRenderingContext2D, box: Box2, rect: Rect, alpha: n
   }
   g.setLineDash([])
 
-  g.font = `600 13px ${FONT}`
+  g.font = `600 15px ${FONT}`
   g.textAlign = 'center'
   g.textBaseline = 'bottom'
   g.fillStyle = C.blue
   const du = (bx - cx) / (rect.w / 2)
   const dv = (by - cy) / (rect.h / 2)
-  g.fillText(`Δu ${du >= 0 ? '+' : ''}${du.toFixed(3)}`, (cx + ux) / 2, cy - 7)
+  g.fillText(`left / right  ${du >= 0 ? '+' : ''}${du.toFixed(2)}`, (cx + ux) / 2, cy - 7)
   if (k > 0.98) {
     // Put the caption on whichever side of the vertical leg has room.
     const right = bx < rect.x + rect.w * 0.6
@@ -541,7 +540,7 @@ function drawOffset(g: CanvasRenderingContext2D, box: Box2, rect: Rect, alpha: n
     g.translate(bx + (right ? 14 : -8), (cy + by) / 2)
     g.rotate(Math.PI / 2)
     g.textAlign = 'center'
-    g.fillText(`Δv ${dv >= 0 ? '+' : ''}${dv.toFixed(3)}`, 0, 0)
+    g.fillText(`up / down  ${dv >= 0 ? '+' : ''}${dv.toFixed(2)}`, 0, 0)
     g.restore()
   }
   g.restore()
@@ -566,14 +565,14 @@ function drawFeedTelemetry(
   g.fillStyle = 'rgba(47,69,88,0.82)'
   g.fillRect(r.x, y, r.w, h)
   g.globalAlpha = alpha
-  g.font = `600 ${big ? 13 : 8}px ${FONT}`
+  g.font = `600 ${big ? 15 : 9}px ${FONT}`
   g.textBaseline = 'middle'
   const ex = box.visible ? box.errorX : NaN
   const area = box.visible ? box.area : 0
   const cells: Array<[string, string, string]> = [
-    ['err_x', Number.isNaN(ex) ? '--' : `${ex >= 0 ? '+' : ''}${ex.toFixed(3)}`, C.yellow],
-    ['area', area.toFixed(4), C.yellow],
-    ['v_cmd', `${(droneAt(t).phase === 'approach' ? CONTROL.approachSpeed : 0).toFixed(2)} m/s`, C.blue],
+    ['off-centre', Number.isNaN(ex) ? '--' : `${ex >= 0 ? '+' : ''}${ex.toFixed(2)}`, C.yellow],
+    ['size', `${(area * 100).toFixed(1)} %`, C.yellow],
+    ['speed', `${(droneAt(t).phase === 'approach' ? CONTROL.approachSpeed : 0).toFixed(2)} m/s`, C.blue],
   ]
   const cw = r.w / cells.length
   cells.forEach(([k, v, col], i) => {
@@ -595,10 +594,10 @@ function drawExternalAnnotations(g: CanvasRenderingContext2D, t: number, d: Retu
   const r = viewState.external
   if (!cam || r.w < 120 || viewState.externalShown < 0.02) return
 
-  const S = { control: sceneById('control'), approach: sceneById('approach'), arrival: sceneById('arrival') }
+  const S = { control: sceneById('control'), approach: sceneById('approach') }
   const on =
     ramp(t, S.control.start + 20, S.control.start + 23) *
-    (1 - ramp(t, S.arrival.start + 8, S.arrival.start + 10))
+    (1 - ramp(t, MISSION.landTo - 4, MISSION.landTo - 2))
   if (on < 0.02) return
 
   const dronePt = projectPoint(new THREE.Vector3(d.x, d.z, -d.y), cam, r)
@@ -631,7 +630,7 @@ function drawExternalAnnotations(g: CanvasRenderingContext2D, t: number, d: Retu
     g,
     mx - 46,
     my + 26,
-    'SCENE GEOMETRY · THE MISSION READS NO RANGE SENSOR',
+    'DRAWN FOR THE SHOW · THE DRONE NEVER MEASURES THIS',
     'rgba(255,255,255,0.94)',
     C.g700,
     11,

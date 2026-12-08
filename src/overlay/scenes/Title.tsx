@@ -4,9 +4,9 @@ import { reveal, revealStyle, useSceneTime } from '../hooks'
 import { Kicker } from '../parts'
 
 const BOOT = [
-  { at: 7.0, text: 'CAMERA ONLINE', detail: '480×640 · 30 fps · equidistant fisheye' },
-  { at: 8.3, text: 'VISION PIPELINE READY', detail: 'yolov8n.onnx · OpenCV DNN · CPU' },
-  { at: 9.6, text: 'FLIGHT CONTROL READY', detail: 'MAVROS · PX4 · setpoints disabled' },
+  { at: 7.0, text: 'CAMERA READY', detail: 'the drone\u2019s own view, pointing forward' },
+  { at: 8.3, text: 'DETECTOR READY', detail: 'looking for the object we name' },
+  { at: 9.6, text: 'FLIGHT READY', detail: 'waiting for a person to arm it' },
 ]
 
 export function Title() {
@@ -48,7 +48,7 @@ export function Title() {
           </Kicker>
           <div
             className="mono"
-            style={{ fontSize: 'clamp(16.5px, 1.4vw, 20px)', color: C.g700, letterSpacing: '0.03em' }}
+            style={{ fontSize: 'clamp(18px, 1.5vw, 23px)', color: C.g700, letterSpacing: '0.03em' }}
           >
             {TEAM.join('  ·  ')}
           </div>
@@ -58,8 +58,8 @@ export function Title() {
           <div className="tiny" style={{ marginBottom: 6 }}>
             Platform
           </div>
-          <div style={{ fontSize: 18.5, color: C.g600, lineHeight: 1.5 }}>
-            {PLATFORM.name} — {PLATFORM.frame}. {PLATFORM.fc}, {PLATFORM.compute}.
+          <div style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', color: C.g600, lineHeight: 1.45 }}>
+            {PLATFORM.name} · Raspberry Pi 4 · PX4
           </div>
         </div>
       </div>
@@ -71,7 +71,7 @@ export function Title() {
           ...revealStyle(kBoot, 14),
           alignSelf: 'flex-end',
           padding: '18px 22px 20px',
-          minWidth: 348,
+          minWidth: 392,
           marginBottom: 72,
         }}
       >
@@ -102,10 +102,10 @@ export function Title() {
                 }}
               />
               <div>
-                <div className="mono" style={{ fontSize: 14.5, fontWeight: 600, letterSpacing: '0.1em' }}>
+                <div className="mono" style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.09em' }}>
                   {b.text}
                 </div>
-                <div className="mono" style={{ fontSize: 12.5, color: C.g400, marginTop: 3 }}>
+                <div className="mono" style={{ fontSize: 15, color: C.g400, marginTop: 4 }}>
                   {b.detail}
                 </div>
               </div>
@@ -115,14 +115,14 @@ export function Title() {
         <div
           className="mono"
           style={{
-            fontSize: 12.5,
+            fontSize: 15,
             color: C.g400,
-            marginTop: 12,
-            paddingTop: 10,
+            marginTop: 14,
+            paddingTop: 12,
             borderTop: '1px solid var(--g100)',
           }}
         >
-          Flight stays disabled until the camera page requests one.
+          It does not fly until someone asks it to.
         </div>
       </div>
     </div>

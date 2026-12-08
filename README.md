@@ -28,8 +28,9 @@ show does not care.
 <kbd>Space</kbd> alone will carry the whole presentation: it plays the beat, and
 on a hold it moves to the next scene.
 
-The ten beats of the presentation proper add up to about **83 seconds** of motion.
-How long the presentation takes is up to you.
+The eight beats of the presentation proper add up to about **59 seconds** of motion.
+How long the presentation takes is up to you — it is written to be talked through
+in **five minutes or less**.
 
 ## What it is built from
 
@@ -77,8 +78,7 @@ machine that cannot carry it.
 | `End` | The final scene of the presentation proper |
 | `F` | Toggle fullscreen |
 | `Esc` | Close the help card, or leave fullscreen |
-| `1`–`9`, `0` | Jump to scenes 1–10 |
-| `Shift`+`1`, `Shift`+`2` | Jump to appendix scenes 11 and 12 |
+| `1`–`9` | Jump to a scene |
 | `?` | Show the keyboard card |
 | `S` | Toggle the frame-rate readout |
 
@@ -87,22 +87,24 @@ exposes the clock in the browser console.
 
 ## Structure
 
-Twelve scenes. Ten are the presentation; 11 and 12 are an appendix for questions.
+Nine scenes. Eight are the presentation; 8 is an appendix for questions.
 
 | # | Scene | Beat | What it shows |
 | ---: | --- | ---: | --- |
-| 1 | Title | 7 s | Titles, team, the airframe spooling up on the pad |
-| 2 | The platform | 9 s | DD24 anatomy: camera, compute, flight hardware |
-| 3 | Architecture | 8 s | The ten-stage pipeline, perception row and control row |
-| 4 | Detection | 9 s | YOLOv8n inference and the HSV colour gate |
-| 5 | Localisation | 7 s | Box centre to normalised image error; fisheye geometry |
-| 6 | Search | 10 s | The bounded in-place yaw scan, and acquisition |
-| 7 | Control | 9 s | Image error to PX4 setpoints; who owns which loop |
-| 8 | Approach | 12 s | The closed-loop visual approach |
-| 9 | Arrival | 7 s | Stop conditions, hold, AUTO.LAND |
-| 10 | Debrief | 5 s | Milestones, challenges, closing titles |
-| 11 | Appendix A | 7 s | Milestones in full |
-| 12 | Appendix B | 7 s | Challenges, and proposal vs. built |
+| 1 | Title | 6 s | Titles, team, the airframe spooling up on the pad |
+| 2 | How it works | 7 s | Eight boxes: find it, then fly to it |
+| 3 | Detection | 8 s | The detector proposes, the colour check decides |
+| 4 | Aiming | 6 s | What "off-centre" means, on a −1 … +1 scale |
+| 5 | Search | 8 s | Turning on the spot until it is seen |
+| 6 | Control | 8 s | Off-centre to a turn; and what the real drone does instead |
+| 7 | Approach | 11 s | Creeping in, the size cue, the stop and the landing |
+| 8 | Challenges | 6 s | Appendix: five hard parts, and what we did |
+| 9 | Close | 5 s | The closing line, the team, and the hand-off to the demo |
+
+The flight plays out across scenes 5 to 7: the search, the turn onto the target,
+the approach, and then the stop and the landing at the end of scene 7. Scene 9
+is a lead-in, not a full stop: it ends on **UP NEXT — THE DEMO**, and the demo
+scene goes after it.
 
 ## How it is put together
 

@@ -73,12 +73,11 @@ export function useKeyboard() {
           s.toggleStats()
           break
         default: {
-          // 1-9 then 0 jump to a scene; shift reaches 11 and 12. e.code is
-          // used rather than e.key because Shift+2 is "@" on most layouts.
-          const digit = /^Digit([0-9])$/.exec(e.code)
+          // 1-9 jump straight to a scene. There are nine of them, so no
+          // modifier is needed any more.
+          const digit = /^Digit([1-9])$/.exec(e.code)
           if (digit) {
-            const n = digit[1] === '0' ? 10 : Number(digit[1])
-            const idx = e.shiftKey ? n + 9 : n - 1
+            const idx = Number(digit[1]) - 1
             if (idx >= 0 && idx < SCENES.length) s.goto(idx)
           } else {
             handled = false

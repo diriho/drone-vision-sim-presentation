@@ -186,78 +186,41 @@ export const MILESTONES = [
 ]
 
 /**
- * Engineering challenges (source: P for the proposal, R for the sim mission,
- * B for what the physical DD24-B did about each). `sim` is the Duckiematrix
- * mission on main; `hardware` is birdie, on the flight-test branch.
+ * Engineering challenges, as they are shown on the board: the title, and what
+ * the physical DD24-B actually does about it. Everything here is the current
+ * flight-test work (branch `control/flight-tests`); the earlier flight script
+ * is not presented. Source: B.
  */
 export const CHALLENGES = [
   {
     key: 'fps',
-    title: 'Keeping the camera feed alive',
-    proposal: 'Detection too slow for the camera on a Raspberry Pi 4.',
-    sim: 'Detect on every second frame, and leave the simulator its cores.',
-    hardware: [
-      'The camera feed would stop running pre-flight or mid-flight.',
-      'A guard and a watchdog catch it in a second and restart it.',
-      'No picture, no takeoff, or kill.',
-    ],
-    where: 'what-we-know.md · the camera',
+    title: 'The camera kept stopping',
+    hardware: ['A watchdog catches it in a second and restarts it.', 'No picture, no takeoff.'],
     status: 'built' as Status,
-    measured: true,
   },
   {
     key: 'lost',
-    title: 'Losing the target',
-    proposal: 'Sweep, hover, land.',
-    sim: 'Freeze in place, turn to look again, then resume or land.',
-    hardware: [
-      'Off-the-shelf detectors have no name for a rubber duck.',
-      'We use one you can tell what to look for, in plain words.',
-      'It is slow, so color fills the gaps. A second with nothing means lost.',
-    ],
-    where: 'server.py · duck_test.py',
+    title: 'No detector knows a rubber duck',
+    hardware: ['We use one you can tell what to look for, in plain words.', 'Colour fills the gaps between its slow frames.'],
     status: 'built' as Status,
-    measured: true,
   },
   {
     key: 'hover',
-    title: 'Stable hover',
-    proposal: 'Hold position while turning and approaching.',
-    sim: 'Not an issue.',
-    hardware: [
-      'No GPS. Birdie watches the floor to see itself drift.',
-      'Four fixes: faster camera loop, sensor height readings, optical flow, measured trim.',
-    ],
-    where: 'velocity_hold/ · 12-03 to 12-08',
-    status: 'partial' as Status,
-    measured: true,
+    title: 'Holding still without GPS',
+    hardware: ['It watches the floor to see itself drift using Optical flow.', 'Height from a downward sensor, and measured trim.'],
+    status: 'built' as Status,
   },
   {
     key: 'stop',
     title: 'Knowing when to stop',
-    proposal: 'A front distance sensor plus the box growing.',
-    sim: 'Stop once the box has grown 2.5× and is big enough.',
-    hardware: [
-      'The first attempt flew into the duck.',
-      'No distance sensor, so closeness is read from how big the duck looks.',
-      'Trial and error fine-tuning to get the right stopping distance.',
-    ],
-    where: 'DUCK_STOP_H · duck_test defaults',
-    status: 'partial' as Status,
-    measured: true,
+    hardware: ['The first attempt flew into the duck.', 'Now it stops on how big the duck looks — one size per object.'],
+    status: 'built' as Status,
   },
   {
     key: 'safety',
     title: 'Safety',
-    proposal: 'Minimum stop distance, kill switch, netted area.',
-    sim: 'Flight is off until asked for, speed is capped, every phase times out.',
-    hardware: [
-      'The software never starts or stops the motors. A person does.',
-      'Every ending, good or bad, is the same, self-kill and slow descent.',
-    ],
-    where: 'altitude_test.py · the landing',
+    hardware: ['A person starts/kills the motors. The code never does.', 'Now, every ending, good or bad, is the same slow landing.'],
     status: 'built' as Status,
-    measured: true,
   },
 ]
 

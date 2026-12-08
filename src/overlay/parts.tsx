@@ -88,7 +88,7 @@ export function Node({
       style={{
         position: 'relative',
         minWidth: width ?? 0,
-        padding: '10px 12px 11px',
+        padding: '13px 14px 14px',
         background: active ? (tone === 'perception' ? 'rgba(255,200,61,0.16)' : 'rgba(23,105,170,0.1)') : 'rgba(255,255,255,0.86)',
         boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? accent : done ? 'rgba(58,63,73,0.3)' : 'rgba(216,219,224,1)'}`,
         borderRadius: 2,
@@ -111,11 +111,11 @@ export function Node({
       <div
         style={{
           fontFamily: 'var(--mono)',
-          fontSize: 14.5,
-          fontWeight: 600,
-          letterSpacing: '0.04em',
+          fontSize: 'clamp(15px, 1.25vw, 19px)',
+          fontWeight: 700,
+          letterSpacing: '0.03em',
           color: C.black,
-          lineHeight: 1.25,
+          lineHeight: 1.2,
         }}
       >
         {label}
@@ -124,9 +124,9 @@ export function Node({
         <div
           style={{
             fontFamily: 'var(--mono)',
-            fontSize: 12.5,
+            fontSize: 'clamp(13px, 1.05vw, 16px)',
             color: C.g500,
-            marginTop: 3,
+            marginTop: 4,
             letterSpacing: '0.02em',
             lineHeight: 1.3,
           }}
@@ -196,7 +196,7 @@ export function Source({ children }: { children: ReactNode }) {
     <div
       style={{
         fontFamily: 'var(--mono)',
-        fontSize: 12.5,
+        fontSize: 15,
         lineHeight: 1.45,
         color: C.g400,
         letterSpacing: '0.02em',
@@ -224,10 +224,10 @@ export function Stat({
     <div>
       <div
         className="mono"
-        style={{ fontSize: 33.5, fontWeight: 600, letterSpacing: '-0.03em', color, lineHeight: 1 }}
+        style={{ fontSize: 42, fontWeight: 700, letterSpacing: '-0.03em', color, lineHeight: 1 }}
       >
         {value}
-        {unit && <span style={{ fontSize: 17.5, marginLeft: 3, color: C.g500 }}>{unit}</span>}
+        {unit && <span style={{ fontSize: 21, marginLeft: 4, color: C.g500 }}>{unit}</span>}
       </div>
       <div className="tiny" style={{ marginTop: 6 }}>
         {label}

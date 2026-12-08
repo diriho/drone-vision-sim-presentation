@@ -15,7 +15,7 @@
 import * as THREE from 'three'
 import { ambient } from '../show/ambient'
 import { droneAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
-import { sceneById } from '../show/timeline'
+import { MISSION, sceneById } from '../show/timeline'
 import { clamp, drift, lerp, ramp, smootherstep } from '../lib/math'
 import { toWorld } from './Props'
 
@@ -72,16 +72,14 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
 
   const S = {
     title: sceneById('title'),
-    platform: sceneById('platform'),
     arch: sceneById('architecture'),
     detect: sceneById('detect'),
     localize: sceneById('localize'),
     search: sceneById('search'),
     control: sceneById('control'),
     approach: sceneById('approach'),
-    arrival: sceneById('arrival'),
+    challenges: sceneById('challenges'),
     closing: sceneById('closing'),
-    milestones: sceneById('milestones'),
   }
 
   /* --- 1. opening: a slow low orbit of the grounded airframe ----------- */
@@ -95,30 +93,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 2. the platform: travel across the airframe, part by part ------- */
-  const shotPlatform: CamShot = (() => {
-    const l = t - S.platform.start
-    const legs: Array<[number, CamShot]> = [
-      // [start second, shot]
-      [0, { pos: v(0.56, 0.3, 0.5), look: v(0, 0.03, 0.02), fov: 30 }],
-      [5, { pos: v(-0.33, 0.14, 0.42), look: v(0, 0.0, 0.11), fov: 28 }], // camera mount
-      [10, { pos: v(-0.3, 0.33, -0.34), look: v(0, 0.05, -0.01), fov: 30 }], // Pi + HUT
-      [15, { pos: v(0.46, 0.16, -0.38), look: v(0.02, -0.01, -0.02), fov: 31 }], // battery + ToF
-      // Pull out to a complete three-quarter view for the hold. A detail shot
-      // is the wrong frame to leave a presenter talking over, and the look
-      // point sits left of the airframe so the text column stays clear of it.
-      [18.4, { pos: v(0.82, 0.44, 0.68), look: v(-0.1, 0.055, 0.03), fov: 30 }],
-      [20, { pos: v(0.82, 0.44, 0.68), look: v(-0.1, 0.055, 0.03), fov: 30 }],
-    ]
-    for (let i = 0; i < legs.length - 1; i++) {
-      const [t0, a] = legs[i]
-      const [t1, b] = legs[i + 1]
-      if (l < t1) return blend(a, b, ramp(l, t0 + 0.6, t1))
-    }
-    return legs[legs.length - 1][1]
-  })()
-
-  /* --- 3. architecture: wide, airframe low in frame, then the climb ---- */
+  /* --- 2. architecture: wide, airframe low in frame, then the climb ---- */
   const shotArch: CamShot = (() => {
     const k = ramp(t, S.arch.start, S.arch.start + 6)
     const climb = ramp(t, S.arch.start + 13, S.arch.end + 2)
@@ -135,7 +110,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 4-5. perception: the external camera is the inset, held steady -- */
+  /* --- 3-4. perception: the external camera is the inset, held steady -- */
   const shotPerception: CamShot = (() => {
     const k = ramp(t, S.detect.start, S.localize.end)
     const a = 0.55 + k * 0.9
@@ -146,7 +121,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 6. search: high three-quarter view so the yaw sweep reads ------- */
+  /* --- 5. search: high three-quarter view so the yaw sweep reads ------- */
   const shotSearch: CamShot = (() => {
     const k = ramp(t, S.search.start, S.search.end)
     return {
@@ -160,7 +135,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 7. control: side-on, drone and sign both in frame --------------- */
+  /* --- 6. control: side-on, drone and sign both in frame --------------- */
   const shotControl: CamShot = (() => {
     const k = ramp(t, S.control.start, S.control.end)
     const mid = dronePos.clone().lerp(signPos, 0.35)
@@ -171,7 +146,8 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 8. approach: a tracking camera that leads the drone in ---------- */
+  /* --- 7. approach: a tracking camera that leads the drone in, then
+   *        settles while the drone stops and lands --------------------- */
   const shotApproach: CamShot = (() => {
     const k = ramp(t, S.approach.start, S.approach.end)
     // Start wide and to the side, end close over the shoulder.
@@ -199,22 +175,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 9. arrival: settle, then look along the standoff ---------------- */
-  const shotArrival: CamShot = (() => {
-    const k = ramp(t, S.arrival.start, S.arrival.end)
-    const mid = dronePos.clone().lerp(signPos, 0.5)
-    const side = v(Math.cos(SIGN_BEARING + Math.PI / 2), 0, -Math.sin(SIGN_BEARING + Math.PI / 2))
-    return {
-      pos: mid
-        .clone()
-        .add(side.multiplyScalar(lerp(1.35, 1.6, smootherstep(k))))
-        .add(v(0, lerp(0.5, 0.68, smootherstep(k)), 0)),
-      look: mid.add(v(0, -0.02, 0)),
-      fov: 32,
-    }
-  })()
-
-  /* --- 10. closing: a slow orbit of the finished scene ----------------- */
+  /* --- 8. closing: a slow orbit of the finished scene ----------------- */
   const shotClosing: CamShot = (() => {
     const k = ramp(t, S.closing.start, S.closing.end + 2)
     const mid = dronePos.clone().lerp(signPos, 0.5)
@@ -235,14 +196,12 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
   // One leg per scene, in order. The incoming leg owns the move.
   const legs: Array<{ start: number; shot: CamShot }> = [
     { start: S.title.start, shot: shotTitle },
-    { start: S.platform.start, shot: shotPlatform },
     { start: S.arch.start, shot: shotArch },
     { start: S.detect.start, shot: shotPerception },
     { start: S.search.start, shot: shotSearch },
     { start: S.control.start, shot: shotControl },
     { start: S.approach.start, shot: shotApproach },
-    { start: S.arrival.start, shot: shotArrival },
-    { start: S.milestones.start, shot: shotAppendix },
+    { start: S.challenges.start, shot: shotAppendix },
     { start: S.closing.start, shot: shotClosing },
   ]
 
@@ -295,7 +254,6 @@ export interface Layout {
 export function layoutAt(t: number): Layout {
   const detect = sceneById('detect').start
   const search = sceneById('search').start
-  const arrival = sceneById('arrival').start
   const closing = sceneById('closing').start
 
   // Every one of these windows opens *after* its scene boundary, never across
@@ -306,7 +264,7 @@ export function layoutAt(t: number): Layout {
   // It hands the stage back to the external camera for the search.
   const hand = ramp(t, search + 0.3, search + 3.4)
   // It leaves once the drone has landed.
-  const leave = ramp(t, arrival + 11, arrival + 13.5)
+  const leave = ramp(t, MISSION.landTo - 1, MISSION.landTo + 1.5)
   const gone = ramp(t, closing + 0.2, closing + 1.8)
 
   const onboardWeight = clamp(smootherstep(appear) * (1 - smootherstep(hand)))

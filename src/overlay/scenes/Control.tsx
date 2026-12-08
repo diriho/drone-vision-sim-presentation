@@ -1,19 +1,18 @@
 /**
- * Scene 7 — how an image error becomes motion.
+ * Scene 6 - how a picture becomes motion.
  *
- * The honest content of this scene: the outer loop is proportional, not a
- * full PID, and it commands a *pose*, not a velocity. PX4 owns position,
- * attitude and rate control. The project does contain a real PID — the
- * optical-flow velocity hold for the physical drone — and it is shown as
- * what it is: a separate, untuned track.
+ * Off-centre to the right, turn right - a little at a time, so a narrow sign
+ * is never yawed out of frame before the next picture arrives. The right-hand
+ * slot carries one panel at a time: who flies what in the simulator, then
+ * what the physical drone has to do instead.
  */
 
-import { CONTROL, PID } from '../../show/facts'
+import { CONTROL } from '../../show/facts'
 import { C } from '../../ui/theme'
 import { clamp } from '../../lib/math'
 import { droneAt, telemetryAt } from '../../show/flightPlan'
 import { reveal, revealStyle, useLive, useSceneTime } from '../hooks'
-import { Chip, Kicker, Readout, Source } from '../parts'
+import { Kicker, Readout } from '../parts'
 
 export function Control() {
   const l = useSceneTime('control')
@@ -23,335 +22,172 @@ export function Control() {
 
   const kHead = reveal(l, 0.3, 0.7)
   const kLaw = reveal(l, 3.0, 0.7)
-  // The right-hand slot carries one panel at a time: who owns which loop,
-  // then where the project's real PID lives. Sharing the slot keeps both
-  // clear of the onboard feed in the corner.
-  const kSplit = reveal(l, 10.0, 0.7, 18.4, 0.7)
-  const kPid = reveal(l, 19.4, 0.7)
+  const kSplit = reveal(l, 9.0, 0.7, 17.4, 0.7)
+  const kReal = reveal(l, 18.4, 0.7)
 
-  // The step the law would command right now.
   const raw = -CONTROL.centeringKp * tm.errorX
   const inDeadband = Math.abs(tm.errorX) <= CONTROL.centeringDeadband
-  const step = inDeadband
-    ? 0
-    : clamp(raw, -CONTROL.centeringStepLimit, CONTROL.centeringStepLimit)
-  const clipped = !inDeadband && Math.abs(raw) > CONTROL.centeringStepLimit
+  const step = inDeadband ? 0 : clamp(raw, -CONTROL.centeringStepLimit, CONTROL.centeringStepLimit)
 
   return (
     <>
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 396 }}>
-          <Kicker tone="control">07 — Group 2 · Control & Navigation</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
-            Perception moves a pose. PX4 flies to it.
-          </h2>
-          <p className="lead" style={{ fontSize: 19 }}>
-            Our node publishes one <span className="mono">PoseStamped</span> at 20 Hz. Every
-            manoeuvre in this flight — the turn, the approach, the stop — is a change to that
-            single pose.
-          </p>
+        <div className="scene-head" style={revealStyle(kHead, 12)}>
+          <Kicker tone="control">06 — Control</Kicker>
+          <h2 className="title">Off to the right? Turn right.</h2>
+          <p className="lead">A little step at a time.</p>
         </div>
       </div>
 
-      {/* the control law */}
+      {/* the turn */}
       <div
         className="panel"
         style={{
           ...revealStyle(kLaw, 14),
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
-          top: '38%',
-          width: 424,
-          padding: '18px 20px',
+          top: '40%',
+          width: 'min(500px, 38vw)',
+          padding: '22px 26px 24px',
           borderLeft: `3px solid ${C.blue}`,
           borderTopLeftRadius: 0,
           borderBottomLeftRadius: 0,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Kicker tone="control">Yaw centring law</Kicker>
-          <Chip status="built" />
-        </div>
-
-        <div
-          className="mono"
-          style={{
-            marginTop: 12,
-            fontSize: 16.5,
-            background: C.g100,
-            padding: '12px 13px',
-            borderRadius: 2,
-            lineHeight: 1.75,
-          }}
-        >
-          Δψ = clamp( −K<sub>p</sub> · error_x , ±{CONTROL.centeringStepLimit} )
-          <br />
-          <span style={{ color: C.g500, fontSize: 14.5 }}>
-            applied only when |error_x| &gt; {CONTROL.centeringDeadband}
-          </span>
-        </div>
-
-        <div style={{ marginTop: 14 }}>
-          <Readout
-            rows={[
-              ['Kp', `${CONTROL.centeringKp} rad / unit`],
-              ['Deadband', `${CONTROL.centeringDeadband}`],
-              ['Step limit', `±${CONTROL.centeringStepLimit} rad`],
-              ['Offset limit', `±${CONTROL.centeringMaxOffset} rad`],
-              ['Hold to pass', `${CONTROL.centeringHold} s centred`],
-            ]}
-          />
-        </div>
-
-        <div style={{ marginTop: 14, paddingTop: 13, borderTop: '1px solid var(--g200)' }}>
-          <div className="tiny" style={{ marginBottom: 8 }}>
-            Live
-          </div>
-          <StepBar errorX={tm.errorX} raw={raw} step={step} clipped={clipped} inDeadband={inDeadband} />
-        </div>
-
-        <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g600, margin: '13px 0 0' }}>
-          Proportional only. No integral, no derivative — a half-radian step would yaw a narrow
-          sign out of frame before the next detection could correct it.
+        <Kicker tone="control">The turn it commands</Kicker>
+        <StepBar errorX={tm.errorX} step={step} inDeadband={inDeadband} />
+        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '20px 0 0' }}>
+          Small steps on purpose. One big turn would swing a narrow sign out of frame before the
+          next picture arrives.
         </p>
-        <div style={{ marginTop: 10 }}>
-          <Source>safe_hover._steer</Source>
-        </div>
       </div>
 
-      {/* who owns which loop */}
+      {/* in the simulator */}
       <div
         className="panel"
         style={{
           ...revealStyle(kSplit, 14),
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
-          top: '14%',
-          width: 418,
-          padding: '17px 20px 18px',
+          top: '15%',
+          width: 'min(460px, 35vw)',
+          padding: '22px 26px 24px',
         }}
       >
-        <Kicker tone="control">Who owns which loop</Kicker>
-
-        <div style={{ marginTop: 14 }}>
-          <LoopRow
-            owner="safe_hover.py"
-            rate="20 Hz"
-            items={['target pose x, y, z', 'yaw from image error', 'phase and timeouts']}
-            tone="outer"
-          />
-          <Arrow label="/mavros/setpoint_position/local" />
-          <LoopRow
-            owner="PX4"
-            rate="inner loops"
-            items={['position controller', 'attitude controller', 'rate controller + mixer']}
-            tone="inner"
-          />
+        <Kicker tone="control">In the simulator</Kicker>
+        <div style={{ marginTop: 16 }}>
+          <Side owner="Us" items={['where to be', 'where to look']} tone="outer" />
+          <Arrow />
+          <Side owner="PX4" items={['keeps it in the air', 'flies to the spot']} tone="inner" />
         </div>
-
-        <div
-          style={{
-            marginTop: 14,
-            padding: '11px 13px',
-            background: 'rgba(23,105,170,0.07)',
-            boxShadow: 'inset 0 0 0 1px rgba(23,105,170,0.22)',
-            borderRadius: 2,
-            fontSize: 15.5,
-            lineHeight: 1.5,
-            color: C.g700,
-          }}
-        >
-          Our controller does not replace PX4's stabilisation. It sits outside it and only decides
-          where the vehicle should be.
-        </div>
-
-        <div style={{ marginTop: 13 }}>
+        <div style={{ marginTop: 18 }}>
           <Readout
             rows={[
-              ['Mode now', d.mode, C.blue],
-              ['Phase', d.phase, C.blue],
-              ['Setpoint z', `${d.sp.z.toFixed(2)} m`],
-              ['Modes used', CONTROL.modes.join(' · ')],
+              ['Doing', d.phase, C.blue],
+              ['Height', `${Math.max(0, d.sp.z).toFixed(2)} m`],
             ]}
           />
         </div>
       </div>
 
-      {/* the PID that does exist */}
+      {/* on the real drone */}
       <div
         className="panel"
         style={{
-          ...revealStyle(kPid, 14),
+          ...revealStyle(kReal, 14),
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
-          top: '14%',
-          width: 418,
-          padding: '17px 20px 18px',
+          top: '15%',
+          width: 'min(460px, 35vw)',
+          padding: '22px 26px 24px',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
           borderBottomLeftRadius: 0,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Kicker>Where the PID actually lives</Kicker>
-          <Chip status="partial" />
-        </div>
-        <p style={{ fontSize: 16.5, lineHeight: 1.5, color: C.g600, margin: '10px 0 0' }}>
-          {PID.purpose}. The approach mission above does not use it.
+        <Kicker tone="perception">On the real drone, birdie</Kicker>
+        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '14px 0 0' }}>
+          No GPS, so nothing knows where it is. It has to fly itself.
         </p>
-        <div
-          className="mono"
-          style={{
-            marginTop: 11,
-            fontSize: 15,
-            background: C.g100,
-            padding: '9px 12px',
-            borderRadius: 2,
-          }}
-        >
-          {PID.law}
-        </div>
-        <div style={{ display: 'flex', gap: 18, marginTop: 13 }}>
-          <PidTerm label="P" value={PID.velocity.Kp} active />
-          <PidTerm label="I" value={PID.velocity.Ki} active={PID.velocity.Ki > 0} />
-          <PidTerm label="D" value={PID.velocity.Kd} active={false} />
-          <div style={{ flex: 1 }}>
-            <div className="tiny" style={{ marginBottom: 5 }}>
-              Output
-            </div>
-            <div className="mono" style={{ fontSize: 15, fontWeight: 600 }}>
-              {PID.velocity.out}
-            </div>
-          </div>
-        </div>
-        <div style={{ marginTop: 12 }}>
-          <Source>
-            {PID.where} — {PID.note}
-          </Source>
-        </div>
+        <ul style={{ margin: '16px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 13 }}>
+          {[
+            'It watches the floor to see itself drift.',
+            'Height comes from a sensor pointing down.',
+            'A person arms it. The code never does.',
+          ].map((line) => (
+            <li key={line} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <span style={{ width: 7, height: 7, marginTop: 11, background: C.yellow, flex: '0 0 auto' }} />
+              <span style={{ fontSize: 'clamp(18px, 1.45vw, 23px)', lineHeight: 1.4, color: C.g800 }}>{line}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </>
   )
 }
 
+/** Where the target is, and the turn that comes out of it. */
 function StepBar({
   errorX,
-  raw,
   step,
-  clipped,
   inDeadband,
 }: {
   errorX: number
-  raw: number
   step: number
-  clipped: boolean
   inDeadband: boolean
 }) {
   const span = 0.6
   const pos = (v: number) => 50 + (clamp(v, -span, span) / span) * 50
   return (
-    <div>
-      <div style={{ position: 'relative', height: 22 }}>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 10, height: 2, background: C.g200 }} />
-        {/* step limit band */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `${pos(-CONTROL.centeringStepLimit)}%`,
-            width: `${pos(CONTROL.centeringStepLimit) - pos(-CONTROL.centeringStepLimit)}%`,
-            top: 6,
-            height: 10,
-            background: 'rgba(23,105,170,0.12)',
-          }}
-        />
-        {/* raw proportional demand */}
-        <div
-          style={{
-            position: 'absolute',
-            left: `${pos(raw)}%`,
-            top: 3,
-            bottom: 3,
-            width: 1.5,
-            background: C.g400,
-          }}
-        />
-        {/* what is actually commanded */}
+    <div style={{ marginTop: 18 }}>
+      <div style={{ position: 'relative', height: 30 }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 14, height: 3, background: C.g200 }} />
         <div
           style={{
             position: 'absolute',
             left: `${pos(step)}%`,
             top: 0,
             bottom: 0,
-            width: 3,
+            width: 4,
             background: inDeadband ? C.g300 : C.blue,
-            transform: 'translateX(-1.5px)',
+            transform: 'translateX(-2px)',
           }}
         />
-        <div style={{ position: 'absolute', left: '50%', top: 4, bottom: 4, width: 1, background: C.g300 }} />
+        <div style={{ position: 'absolute', left: '50%', top: 4, bottom: 4, width: 2, background: C.g300 }} />
       </div>
       <div
         className="mono"
-        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginTop: 4 }}
+        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 18, marginTop: 6 }}
       >
         <span style={{ color: C.g500 }}>
-          error_x {errorX >= 0 ? '+' : ''}
-          {errorX.toFixed(3)}
+          off-centre {errorX >= 0 ? '+' : ''}
+          {errorX.toFixed(2)}
         </span>
-        <span style={{ color: inDeadband ? C.g400 : C.blue, fontWeight: 600 }}>
-          Δψ {step >= 0 ? '+' : ''}
-          {step.toFixed(3)} rad
-          {clipped ? ' · clipped' : inDeadband ? ' · deadband' : ''}
+        <span style={{ color: inDeadband ? C.g400 : C.blue, fontWeight: 700 }}>
+          {inDeadband ? 'centred — no turn' : step > 0 ? 'turning left' : 'turning right'}
         </span>
       </div>
     </div>
   )
 }
 
-function PidTerm({ label, value, active }: { label: string; value: number; active: boolean }) {
-  return (
-    <div style={{ opacity: active ? 1 : 0.42 }}>
-      <div className="tiny" style={{ marginBottom: 5 }}>
-        {label}
-      </div>
-      <div className="mono" style={{ fontSize: 20, fontWeight: 600, color: active ? C.blue : C.g500 }}>
-        {value.toFixed(2)}
-      </div>
-    </div>
-  )
-}
-
-function LoopRow({
-  owner,
-  rate,
-  items,
-  tone,
-}: {
-  owner: string
-  rate: string
-  items: string[]
-  tone: 'outer' | 'inner'
-}) {
+function Side({ owner, items, tone }: { owner: string; items: string[]; tone: 'outer' | 'inner' }) {
   const accent = tone === 'outer' ? C.blue : C.g600
   return (
     <div
       style={{
-        padding: '11px 13px',
-        background: tone === 'outer' ? 'rgba(23,105,170,0.06)' : C.g100,
-        boxShadow: `inset 0 0 0 1px ${tone === 'outer' ? 'rgba(23,105,170,0.25)' : 'var(--g200)'}`,
+        padding: '14px 16px',
+        background: tone === 'outer' ? 'rgba(127,167,196,0.12)' : C.g100,
+        boxShadow: `inset 0 0 0 1px ${tone === 'outer' ? 'rgba(127,167,196,0.4)' : 'var(--g200)'}`,
         borderRadius: 2,
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <span className="mono" style={{ fontSize: 15.5, fontWeight: 700, color: accent, letterSpacing: '0.02em' }}>
-          {owner}
-        </span>
-        <span className="mono" style={{ fontSize: 12.5, color: C.g500, letterSpacing: '0.08em' }}>
-          {rate}
-        </span>
+      <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: accent }}>
+        {owner}
       </div>
-      <div style={{ marginTop: 7, display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
+      <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: '4px 18px' }}>
         {items.map((i) => (
-          <span key={i} className="mono" style={{ fontSize: 14, color: C.g600 }}>
+          <span key={i} className="mono" style={{ fontSize: 17, color: C.g600 }}>
             · {i}
           </span>
         ))}
@@ -360,14 +196,10 @@ function LoopRow({
   )
 }
 
-function Arrow({ label }: { label: string }) {
+function Arrow() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '7px 0 7px 13px' }}>
-      <span style={{ color: C.blue, fontSize: 17.5, lineHeight: 1 }}>↓</span>
-      <span className="mono" style={{ fontSize: 13, color: C.blue, letterSpacing: '0.03em' }}>
-        {label}
-      </span>
+    <div style={{ display: 'flex', alignItems: 'center', padding: '8px 0 8px 16px' }}>
+      <span style={{ color: C.blue, fontSize: 22, lineHeight: 1 }}>↓</span>
     </div>
   )
 }
-

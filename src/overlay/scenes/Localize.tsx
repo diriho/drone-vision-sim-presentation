@@ -1,18 +1,17 @@
 /**
- * Scene 5 — turning a box into a steering signal.
+ * Scene 4 - what "image error" means.
  *
- * The camera is an equidistant fisheye, so pixels and angles are related by
- * r = f·θ, not by a tangent. That matters: the brief asked for the geometry
- * not to be glossed over, and the undistort the camera page applies
- * (balance 0.7) is what makes the straight frame usable at all.
+ * The whole flight is steered by one number, and this is the slide that says
+ * what it is: how far off-centre the target looks, with the edge of the
+ * picture as 1. No pixels, no focal lengths, no fisheye algebra - the
+ * geometry is in the repository and in the FAQ for anyone who asks.
  */
 
-import { CAMERA } from '../../show/facts'
 import { C } from '../../ui/theme'
 import { clamp } from '../../lib/math'
 import { telemetryAt } from '../../show/flightPlan'
 import { reveal, revealStyle, useLive, useSceneTime } from '../hooks'
-import { Chip, Kicker, Readout, Source } from '../parts'
+import { Kicker } from '../parts'
 
 export function Localize() {
   const l = useSceneTime('localize')
@@ -20,185 +19,113 @@ export function Localize() {
   const tm = telemetryAt(t, 'duckie')
 
   const kHead = reveal(l, 0.3, 0.7)
-  const kMath = reveal(l, 8.0, 0.7)
-  const kGeom = reveal(l, 14.0, 0.7)
-
-  // Pixel offset implied by the normalised error.
-  const du = tm.errorX * ((CAMERA.width - 1) / 2)
-  const dv = tm.errorY * ((CAMERA.height - 1) / 2)
-  // Equidistant: theta = r / f.
-  const thetaU = (du / CAMERA.fx) * (180 / Math.PI)
-  const thetaV = (dv / CAMERA.fy) * (180 / Math.PI)
+  const kScale = reveal(l, 6.0, 0.7)
+  const kWhy = reveal(l, 14.0, 0.7)
 
   return (
     <>
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 384 }}>
-          <Kicker tone="perception">05 — Localisation</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
-            Where is it, relative to where I am pointing?
-          </h2>
-          <p className="lead" style={{ fontSize: 19 }}>
-            The detector never reports metres. It reports how far the box centre sits from the
-            image centre, normalised so that the frame edge is 1.0.
+        <div className="scene-head" style={revealStyle(kHead, 12)}>
+          <Kicker tone="perception">04 — Aiming</Kicker>
+          <h2 className="title">One number steers the whole flight.</h2>
+          <p className="lead">
+            Not metres. How far off-centre the target <em>looks</em>.
           </p>
         </div>
       </div>
 
-      {/* the arithmetic, left */}
+      {/* the scale */}
       <div
         className="panel"
         style={{
-          ...revealStyle(kMath, 14),
+          ...revealStyle(kScale, 14),
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
-          top: '40%',
-          width: 440,
-          padding: '18px 20px',
+          top: '42%',
+          width: 'min(560px, 42vw)',
+          padding: '24px 26px 26px',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
           borderBottomLeftRadius: 0,
         }}
       >
-        <Kicker tone="perception">Normalised image error</Kicker>
+        <Kicker tone="perception">Off-centre, right now</Kicker>
         <div
           className="mono"
-          style={{
-            marginTop: 13,
-            fontSize: 15,
-            lineHeight: 1.9,
-            background: C.g100,
-            padding: '11px 13px',
-            borderRadius: 2,
-            color: C.g800,
-          }}
+          style={{ fontSize: 56, fontWeight: 700, letterSpacing: '-0.03em', color: C.amber, marginTop: 10 }}
         >
-          error_x = (u<sub>box</sub> − (W−1)/2) / ((W−1)/2)
-          <br />
-          error_y = (v<sub>box</sub> − (H−1)/2) / ((H−1)/2)
-          <br />
-          area&nbsp;&nbsp;&nbsp;&nbsp;= (w · h) / (W · H)
+          {tm.errorX >= 0 ? '+' : ''}
+          {tm.errorX.toFixed(2)}
         </div>
-        <div style={{ marginTop: 14 }}>
-          <Readout
-            rows={[
-              ['W × H', `${CAMERA.width} × ${CAMERA.height}`],
-              ['Δu', `${du >= 0 ? '+' : ''}${du.toFixed(1)} px`],
-              ['Δv', `${dv >= 0 ? '+' : ''}${dv.toFixed(1)} px`],
-              ['error_x', `${tm.errorX >= 0 ? '+' : ''}${tm.errorX.toFixed(3)}`, C.amber],
-              ['error_y', `${tm.errorY >= 0 ? '+' : ''}${tm.errorY.toFixed(3)}`, C.amber],
-            ]}
-          />
-        </div>
-        <div style={{ marginTop: 12 }}>
-          <Source>yolo_detector._row</Source>
-        </div>
+        <Scale value={tm.errorX} />
+        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '20px 0 0' }}>
+          Middle of the picture is <strong>0</strong>. The left edge is <strong>−1</strong>, the right
+          edge is <strong>+1</strong>.
+        </p>
       </div>
 
-      {/* fisheye geometry, right */}
+      {/* why it is enough */}
       <div
         className="panel"
         style={{
-          ...revealStyle(kGeom, 14),
+          ...revealStyle(kWhy, 14),
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
-          top: '22%',
-          width: 408,
-          padding: '18px 20px',
+          top: '20%',
+          width: 'min(470px, 36vw)',
+          padding: '22px 26px 24px',
           borderLeft: `3px solid ${C.blue}`,
           borderTopLeftRadius: 0,
           borderBottomLeftRadius: 0,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Kicker tone="control">Pixels are not degrees</Kicker>
-          <Chip status="built" />
-        </div>
-
-        <p style={{ fontSize: 17, lineHeight: 1.55, color: C.g600, margin: '11px 0 0' }}>
-          This lens is <strong>equidistant</strong>, not a pinhole. Radius on the sensor grows with
-          the angle itself, so the usual <span className="mono">tan</span> relation does not hold.
-        </p>
-
-        <div
-          className="mono"
-          style={{
-            marginTop: 12,
-            fontSize: 15.5,
-            lineHeight: 1.9,
-            background: C.g100,
-            padding: '11px 13px',
-            borderRadius: 2,
-          }}
-        >
-          equidistant&nbsp;&nbsp;r = f · θ<br />
-          pinhole&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r = f · tan θ
-        </div>
-
-        <FisheyeChart />
-
-        <div style={{ marginTop: 13 }}>
-          <Readout
-            rows={[
-              ['fx, fy', `${CAMERA.fx}, ${CAMERA.fy}`],
-              ['cx, cy', `${CAMERA.cx}, ${CAMERA.cy}`],
-              ['θ from Δu', `${thetaU >= 0 ? '+' : ''}${thetaU.toFixed(1)}°`, C.blue],
-              ['θ from Δv', `${thetaV >= 0 ? '+' : ''}${thetaV.toFixed(1)}°`, C.blue],
-              ['Undistort balance', `${CAMERA.undistortBalance}`],
-            ]}
-          />
-        </div>
-
-        <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g600, margin: '12px 0 0' }}>
-          The controller never converts error into degrees. It feeds the normalised error straight
-          into a proportional yaw step — which is why the gain is in radians per unit error, and
-          why the step is clamped.
-        </p>
-        <div style={{ marginTop: 11 }}>
-          <Source>vision_lib · maps/tag_sandbox/cameras.yaml</Source>
-        </div>
+        <Kicker tone="control">Why that is enough</Kicker>
+        <ul style={{ margin: '16px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 14 }}>
+          {[
+            'Positive means it is to the right, so turn right.',
+            'Zero means the nose is already on it.',
+            'Bigger box means it is getting closer.',
+          ].map((line) => (
+            <li key={line} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <span style={{ width: 7, height: 7, marginTop: 11, background: C.blue, flex: '0 0 auto' }} />
+              <span style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.4, color: C.g800 }}>{line}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </>
   )
 }
 
-/** Angle against radius for both models, so the divergence is visible. */
-function FisheyeChart() {
-  const W = 296
-  const H = 76
-  const maxTheta = 1.22 // ~70 deg
-  const f = 311.2
-  const scale = H / (f * Math.tan(maxTheta) * 0.42)
-
-  const pts = (fn: (th: number) => number) => {
-    const out: string[] = []
-    for (let i = 0; i <= 40; i++) {
-      const th = (i / 40) * maxTheta
-      const r = fn(th) * scale
-      const x = (i / 40) * W
-      const y = H - clamp(r / H) * H
-      out.push(`${x.toFixed(1)},${y.toFixed(1)}`)
-    }
-    return out.join(' ')
-  }
-
+/** The -1 … 0 … +1 ruler, with a marker where the target currently sits. */
+function Scale({ value }: { value: number }) {
+  const pos = 50 + clamp(value, -1, 1) * 50
   return (
-    <svg width="100%" viewBox={`0 -30 ${W} ${H + 44}`} style={{ marginTop: 12, display: 'block' }}>
-      <line x1="0" y1={H} x2={W} y2={H} stroke={C.g200} strokeWidth="1" />
-      <polyline points={pts((th) => f * Math.tan(th))} fill="none" stroke={C.g400} strokeWidth="1.5" strokeDasharray="4 3" />
-      <polyline points={pts((th) => f * th)} fill="none" stroke={C.blue} strokeWidth="2" />
-      <text x="4" y={H + 11} fontSize="11" fill={C.g400} fontFamily="var(--mono)">
-        0°
-      </text>
-      <text x={W - 22} y={H + 11} fontSize="11" fill={C.g400} fontFamily="var(--mono)">
-        70°
-      </text>
-      <text x="4" y="-18" fontSize="12" fill={C.g400} fontFamily="var(--mono)">
-        ·  ·  pinhole r = f·tanθ
-      </text>
-      <text x="4" y="-4" fontSize="12" fill={C.blue} fontFamily="var(--mono)" fontWeight="600">
-        —— equidistant r = f·θ
-      </text>
-    </svg>
+    <div style={{ marginTop: 22 }}>
+      <div style={{ position: 'relative', height: 34 }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 16, height: 3, background: C.g200 }} />
+        <div style={{ position: 'absolute', left: '50%', top: 4, bottom: 4, width: 2, background: C.g300 }} />
+        <div
+          style={{
+            position: 'absolute',
+            left: `${pos}%`,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            background: C.amber,
+            transform: 'translateX(-2px)',
+            transition: 'left 0.2s linear',
+          }}
+        />
+      </div>
+      <div
+        className="mono"
+        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 17, color: C.g500, marginTop: 2 }}
+      >
+        <span>−1 left edge</span>
+        <span>0 middle</span>
+        <span>+1 right edge</span>
+      </div>
+    </div>
   )
 }

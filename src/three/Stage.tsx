@@ -24,7 +24,7 @@ import { cameraAt, layoutAt, onboardPose } from './cameraPlan'
 import { DUCKIE, droneAt, dronePlanAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
 import { ambient } from '../show/ambient'
 import { useShow } from '../show/store'
-import { sceneById } from '../show/timeline'
+import { MISSION, sceneById } from '../show/timeline'
 import { C } from '../ui/theme'
 import { lerp, ramp, smootherstep } from '../lib/math'
 import { viewState } from './viewState'
@@ -37,19 +37,6 @@ const BACKDROP = '#EEF2F3'
 /** An escape hatch: ?post=0 renders straight to the canvas, no grade, no bloom. */
 const POST_ENABLED =
   typeof window === 'undefined' || new URLSearchParams(window.location.search).get('post') !== '0'
-
-/** Which part of the airframe the anatomy scene is pointing at. */
-function highlightAt(t: number): string | null {
-  const s = sceneById('platform')
-  const l = t - s.start
-  if (l < 0 || l > s.duration) return null
-  // The last band runs to the end of the scene, so the frame the presenter
-  // holds on always has a part called out rather than nothing at all.
-  if (l < 3.5) return null
-  if (l < 9) return 'camera'
-  if (l < 14.5) return 'compute'
-  return 'tof'
-}
 
 /** The commanded pose, drawn as a ghost so the lag is visible. */
 function SetpointGhost() {
@@ -116,7 +103,7 @@ function ApproachPath() {
     const t = useShow.getState().t
     const on =
       ramp(t, sceneById('control').start + 18, sceneById('control').start + 21) *
-      (1 - ramp(t, sceneById('arrival').start + 4, sceneById('arrival').start + 7))
+      (1 - ramp(t, MISSION.stopAt + 2, MISSION.stopAt + 5))
     if (matPath.current) matPath.current.opacity = 0.55 * on
     if (ringRef.current) {
       const m = ringRef.current.material as THREE.MeshBasicMaterial
@@ -274,15 +261,9 @@ function DroneRig() {
     g.rotateZ(d.roll)
   })
 
-  // The anatomy highlight changes a handful of times in one scene, so it is
-  // the one thing here that goes through React rather than the frame loop.
-  const highlight = useShow((s) =>
-    s.scene.id === 'platform' ? highlightAt(Math.floor(s.t * 2) / 2) : null,
-  )
-
   return (
     <group ref={group}>
-      <Duckiedrone speedRef={speed} highlight={highlight} />
+      <Duckiedrone speedRef={speed} />
     </group>
   )
 }

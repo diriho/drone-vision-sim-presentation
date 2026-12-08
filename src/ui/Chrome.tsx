@@ -83,8 +83,7 @@ export function Help() {
     ['End', 'The final scene'],
     ['F', 'Toggle fullscreen'],
     ['Esc', 'Exit fullscreen'],
-    ['0 – 9', 'Jump to a scene'],
-    ['⇧1, ⇧2', 'Jump to scenes 11 and 12'],
+    ['1 – 9', 'Jump to a scene'],
     ['?', 'Show or hide this card'],
     ['S', 'Toggle the frame-rate readout'],
   ]
@@ -111,9 +110,9 @@ export function Help() {
           its own — it plays the beat, and on a hold it moves to the next scene.
         </p>
         <p style={{ fontSize: 17, color: 'var(--g600)', lineHeight: 1.55, margin: '10px 0 0' }}>
-          Scenes {APPENDIX_NUMBERS.join(' and ')} are an appendix for questions — the full milestone
-          and challenge boards. The debrief closes the show after them. Everything on screen is a
-          function of the clock, so stepping backwards and forwards is always safe.
+          Scene {APPENDIX_NUMBERS.join(' and ')} is an appendix for questions — the challenge board.
+          The debrief closes the show after it. Everything on screen is a function of the clock, so
+          stepping backwards and forwards is always safe.
         </p>
       </div>
     </div>

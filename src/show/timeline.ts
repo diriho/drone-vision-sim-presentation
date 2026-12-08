@@ -26,17 +26,14 @@ import { clamp, lerp, smoothstep } from '../lib/math'
 
 export type SceneId =
   | 'title'
-  | 'platform'
   | 'architecture'
   | 'detect'
   | 'localize'
   | 'search'
   | 'control'
   | 'approach'
-  | 'arrival'
-  | 'closing'
-  | 'milestones'
   | 'challenges'
+  | 'closing'
 
 export interface Scene {
   id: SceneId
@@ -54,18 +51,18 @@ export interface Scene {
 }
 
 const RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
-  { id: 'title', title: 'Seek-and-Fly', subtitle: 'Opening and system initialisation', duration: 15, beat: 7 },
-  { id: 'platform', title: 'The platform', subtitle: 'Duckiedrone DD24 and the mission', duration: 20, beat: 9 },
-  { id: 'architecture', title: 'Architecture', subtitle: 'Perception and control as one loop', duration: 20, beat: 8 },
-  { id: 'detect', title: 'Detection', subtitle: 'YOLOv8n inference and HSV colour verification', duration: 35, beat: 9 },
-  { id: 'localize', title: 'Localisation', subtitle: 'Bounding box to normalised image error', duration: 25, beat: 7 },
-  { id: 'search', title: 'Search', subtitle: 'Bounded in-place yaw scan', duration: 30, beat: 10 },
-  { id: 'control', title: 'Control', subtitle: 'Image error to PX4 setpoints', duration: 30, beat: 9 },
-  { id: 'approach', title: 'Approach', subtitle: 'Closed-loop visual approach', duration: 40, beat: 12 },
-  { id: 'arrival', title: 'Arrival', subtitle: 'Visual arrival cue and landing', duration: 15, beat: 7 },
-  { id: 'milestones', title: 'Milestones', subtitle: 'Appendix - project progression', duration: 26, beat: 7, appendix: true },
-  { id: 'challenges', title: 'Challenges', subtitle: 'Appendix - proposal vs. built', duration: 30, beat: 7, appendix: true },
-  { id: 'closing', title: 'Debrief', subtitle: 'Challenges, milestones, conclusion', duration: 10, beat: 5 },
+  { id: 'title', title: 'Seek-and-Fly', subtitle: 'Opening', duration: 15, beat: 6 },
+  { id: 'architecture', title: 'How it works', subtitle: 'See it, then fly to it', duration: 20, beat: 7 },
+  { id: 'detect', title: 'Detection', subtitle: 'What counts as the target', duration: 35, beat: 8 },
+  { id: 'localize', title: 'Aiming', subtitle: 'How far off-centre it looks', duration: 25, beat: 6 },
+  { id: 'search', title: 'Search', subtitle: 'Turning until it is seen', duration: 30, beat: 8 },
+  { id: 'control', title: 'Control', subtitle: 'From a picture to motion', duration: 30, beat: 8 },
+  // The approach now carries the stop, the hold and the landing too.
+  { id: 'approach', title: 'Approach', subtitle: 'Creep in, stop, land', duration: 44, beat: 11 },
+  { id: 'challenges', title: 'Challenges', subtitle: 'Appendix - what was hard', duration: 30, beat: 6, appendix: true },
+  // The close hands over to the demo. A 'demo' scene goes after this one:
+  // add it to SceneId, to this table, and to Overlay.tsx.
+  { id: 'closing', title: 'Close', subtitle: 'Up next - the demo', duration: 10, beat: 5 },
 ]
 
 export const SCENES: Scene[] = (() => {
@@ -81,6 +78,26 @@ export const TOTAL_DURATION = SCENES[SCENES.length - 1].end
 export const MAIN_SCENE_COUNT = SCENES.filter((s) => !s.appendix).length
 /** Scene numbers of the appendix, for the help card. */
 export const APPENDIX_NUMBERS = SCENES.filter((s) => s.appendix).map((s) => s.n)
+
+/**
+ * Mission anchors, in mission seconds. The stop, the hold and the landing had
+ * a scene of their own; they now close out the approach, so everything that
+ * used to key off that scene keys off these instead.
+ */
+export const MISSION = (() => {
+  const a = SCENES.find((s) => s.id === 'approach')
+  const start = a ? a.start : 0
+  return {
+    /** Forward motion begins. */
+    approachFrom: start + 2,
+    /** The size cue is met: stop advancing. */
+    stopAt: start + 32,
+    /** Held still long enough; the descent begins. */
+    landFrom: start + 35,
+    /** On the ground, disarmed. */
+    landTo: start + 42,
+  }
+})()
 
 /* ------------------------------------------------------------------ *
  * Beat easing
