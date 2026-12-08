@@ -252,9 +252,8 @@ export const CHALLENGES = [
     proposal: 'Minimum stop distance, kill switch, netted area.',
     sim: 'Flight is off until asked for, speed is capped, every phase times out.',
     hardware: [
-      'The software never starts the motors. A person does.',
-      'Every ending, good or bad, is the same slow descent.',
-      'One key cuts the motors.',
+      'The software never starts or stops the motors. A person does.',
+      'Every ending, good or bad, is the same, self-kill and slow descent.',
     ],
     where: 'altitude_test.py · the landing',
     status: 'built' as Status,
