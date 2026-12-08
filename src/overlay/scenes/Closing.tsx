@@ -98,6 +98,19 @@ export function Closing() {
           >
             {TEAM.join('  ·  ')}
           </div>
+
+          {/* Where the code lives. */}
+          <div
+            className="mono"
+            style={{
+              fontSize: 'clamp(17px, 1.35vw, 21px)',
+              color: C.g500,
+              letterSpacing: '0.05em',
+              marginTop: 18,
+            }}
+          >
+            github.com/kenichi-maeda/drone-vision-sim
+          </div>
         </div>
 
         {/* The hand-off. The demo scene follows this one. */}

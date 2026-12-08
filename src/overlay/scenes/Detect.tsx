@@ -7,7 +7,6 @@
  */
 
 import { C } from '../../ui/theme'
-import { clamp, ramp } from '../../lib/math'
 import { colorShareAt, confidenceAt } from '../../show/flightPlan'
 import { reveal, revealStyle, useLive, useSceneTime } from '../hooks'
 import { Chip, Kicker, Meter } from '../parts'
@@ -18,7 +17,6 @@ export function Detect() {
 
   const kHead = reveal(l, 0.3, 0.7)
   const kYolo = reveal(l, 4.0, 0.7)
-  const kHsv = reveal(l, 15.0, 0.7)
   const kVerdict = reveal(l, 25.0, 0.7)
 
   const conf = confidenceAt(t, 'duckie')
@@ -73,45 +71,6 @@ export function Detect() {
         </div>
       </div>
 
-      {/* the colour check
-      <div
-        className="panel"
-        style={{
-          ...revealStyle(kHsv, 14),
-          position: 'absolute',
-          right: 'clamp(34px,5vw,92px)',
-          top: '12%',
-          width: 'min(440px, 34vw)',
-          padding: '22px 26px 24px',
-          borderLeft: `3px solid ${C.yellow}`,
-          borderTopLeftRadius: 0,
-          borderBottomLeftRadius: 0,
-        }}
-      >
-        <Kicker tone="perception">The colour check</Kicker>
-        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '14px 0 0' }}>
-          Only the middle of the box is sampled, so the floor around a small prop cannot out-vote
-          the prop.
-        </p>
-
-        <HueBand l={l} />
-
-        <div style={{ marginTop: 20 }}>
-          <div className="tiny" style={{ marginBottom: 8 }}>
-            Expected colour inside the box
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span style={{ width: 18, height: 18, background: C.yellow, flex: '0 0 auto' }} />
-            <div style={{ flex: 1 }}>
-              <Meter value={share} threshold={0.08} />
-            </div>
-            <span className="mono" style={{ fontSize: 26, fontWeight: 700, minWidth: 74, textAlign: 'right' }}>
-              {share.toFixed(2)}
-            </span>
-          </div>
-        </div>
-      </div> */}
-
       {/* the verdict */}
       <div
         className="panel dark"
@@ -149,44 +108,3 @@ function Row({ ok, label }: { ok: boolean; label: string }) {
   )
 }
 
-/** The colour wheel laid flat, with the two colours this project looks for. */
-function HueBand({ l }: { l: number }) {
-  const k = clamp(ramp(l, 17.5, 20))
-  const stops = Array.from({ length: 24 }, (_, i) => {
-    const h = (i / 23) * 179
-    return `hsl(${(h / 179) * 360} 85% 52%) ${(i / 23) * 100}%`
-  }).join(', ')
-  const pos = (28 / 179) * 100
-
-  return (
-    <div style={{ marginTop: 20 }}>
-      <div className="tiny" style={{ marginBottom: 8 }}>
-        Yellow duckie · red stop sign
-      </div>
-      <div style={{ position: 'relative', height: 22, background: `linear-gradient(90deg, ${stops})` }}>
-        <Band from={21} to={35} k={k} />
-        <Band from={0} to={8} k={k} />
-        <Band from={170} to={179} k={k} />
-        <div style={{ position: 'absolute', left: `${pos}%`, top: -5, bottom: -5, opacity: k }}>
-          <div className="pulse-line" style={{ width: 3, height: '100%', background: C.black }} />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function Band({ from, to, k }: { from: number; to: number; k: number }) {
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: `${(from / 179) * 100}%`,
-        width: `${((to - from) / 179) * 100}%`,
-        top: -3,
-        bottom: -3,
-        boxShadow: `inset 0 0 0 2px ${C.black}`,
-        opacity: k,
-      }}
-    />
-  )
-}
