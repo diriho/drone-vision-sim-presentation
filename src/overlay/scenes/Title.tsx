@@ -22,14 +22,14 @@ export function Title() {
     <div className="stage-pad" style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
       <div style={{ maxWidth: '62%' }}>
         <div style={revealStyle(kTitle, 18)}>
-          <Kicker style={{ marginBottom: 14 }}>Brown University · Autonomous Robotics</Kicker>
+          <Kicker style={{ marginBottom: 14 }}>Brown University · CS1951R Introduction to Robotics Fall 2026</Kicker>
           <h1 className="display">
             SEEK<span style={{ color: C.yellow }}>-</span>AND<span style={{ color: C.blue }}>-</span>FLY
           </h1>
         </div>
 
         <div style={{ ...revealStyle(kSub, 14), marginTop: 18 }}>
-          <h3 className="sub" style={{ fontSize: 'clamp(16px,1.7vw,26px)', color: C.g700 }}>
+          <h3 className="sub" style={{ fontSize: 'clamp(21.5px, 2.125vw, 32.5px)', color: C.g700 }}>
             YOLO-Guided Autonomous Approach
           </h3>
           <div
@@ -48,17 +48,17 @@ export function Title() {
           </Kicker>
           <div
             className="mono"
-            style={{ fontSize: 'clamp(12px,1.05vw,15px)', color: C.g700, letterSpacing: '0.03em' }}
+            style={{ fontSize: 'clamp(16.5px, 1.4vw, 20px)', color: C.g700, letterSpacing: '0.03em' }}
           >
             {TEAM.join('  ·  ')}
           </div>
         </div>
 
-        <div style={{ ...revealStyle(kPlat, 10), marginTop: 30, maxWidth: 420 }}>
+        <div style={{ ...revealStyle(kPlat, 10), marginTop: 30, maxWidth: 504 }}>
           <div className="tiny" style={{ marginBottom: 6 }}>
             Platform
           </div>
-          <div style={{ fontSize: 13.5, color: C.g600, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 18.5, color: C.g600, lineHeight: 1.5 }}>
             {PLATFORM.name} — {PLATFORM.frame}. {PLATFORM.fc}, {PLATFORM.compute}.
           </div>
         </div>
@@ -71,7 +71,7 @@ export function Title() {
           ...revealStyle(kBoot, 14),
           alignSelf: 'flex-end',
           padding: '18px 22px 20px',
-          minWidth: 290,
+          minWidth: 348,
           marginBottom: 72,
         }}
       >
@@ -102,10 +102,10 @@ export function Title() {
                 }}
               />
               <div>
-                <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.1em' }}>
+                <div className="mono" style={{ fontSize: 14.5, fontWeight: 600, letterSpacing: '0.1em' }}>
                   {b.text}
                 </div>
-                <div className="mono" style={{ fontSize: 9, color: C.g400, marginTop: 3 }}>
+                <div className="mono" style={{ fontSize: 12.5, color: C.g400, marginTop: 3 }}>
                   {b.detail}
                 </div>
               </div>
@@ -115,7 +115,7 @@ export function Title() {
         <div
           className="mono"
           style={{
-            fontSize: 9,
+            fontSize: 12.5,
             color: C.g400,
             marginTop: 12,
             paddingTop: 10,

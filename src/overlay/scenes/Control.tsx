@@ -40,12 +40,12 @@ export function Control() {
   return (
     <>
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 330 }}>
+        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 396 }}>
           <Kicker tone="control">07 — Group 2 · Control & Navigation</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(22px,2.5vw,38px)' }}>
+          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
             Perception moves a pose. PX4 flies to it.
           </h2>
-          <p className="lead" style={{ fontSize: 14 }}>
+          <p className="lead" style={{ fontSize: 19 }}>
             Our node publishes one <span className="mono">PoseStamped</span> at 20 Hz. Every
             manoeuvre in this flight — the turn, the approach, the stop — is a change to that
             single pose.
@@ -61,7 +61,7 @@ export function Control() {
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
           top: '38%',
-          width: 334,
+          width: 424,
           padding: '18px 20px',
           borderLeft: `3px solid ${C.blue}`,
           borderTopLeftRadius: 0,
@@ -77,7 +77,7 @@ export function Control() {
           className="mono"
           style={{
             marginTop: 12,
-            fontSize: 12,
+            fontSize: 16.5,
             background: C.g100,
             padding: '12px 13px',
             borderRadius: 2,
@@ -86,7 +86,7 @@ export function Control() {
         >
           Δψ = clamp( −K<sub>p</sub> · error_x , ±{CONTROL.centeringStepLimit} )
           <br />
-          <span style={{ color: C.g500, fontSize: 10.5 }}>
+          <span style={{ color: C.g500, fontSize: 14.5 }}>
             applied only when |error_x| &gt; {CONTROL.centeringDeadband}
           </span>
         </div>
@@ -110,7 +110,7 @@ export function Control() {
           <StepBar errorX={tm.errorX} raw={raw} step={step} clipped={clipped} inDeadband={inDeadband} />
         </div>
 
-        <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g600, margin: '13px 0 0' }}>
+        <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g600, margin: '13px 0 0' }}>
           Proportional only. No integral, no derivative — a half-radian step would yaw a narrow
           sign out of frame before the next detection could correct it.
         </p>
@@ -127,7 +127,7 @@ export function Control() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           top: '14%',
-          width: 348,
+          width: 418,
           padding: '17px 20px 18px',
         }}
       >
@@ -156,7 +156,7 @@ export function Control() {
             background: 'rgba(23,105,170,0.07)',
             boxShadow: 'inset 0 0 0 1px rgba(23,105,170,0.22)',
             borderRadius: 2,
-            fontSize: 11.5,
+            fontSize: 15.5,
             lineHeight: 1.5,
             color: C.g700,
           }}
@@ -185,7 +185,7 @@ export function Control() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           top: '14%',
-          width: 348,
+          width: 418,
           padding: '17px 20px 18px',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
@@ -196,14 +196,14 @@ export function Control() {
           <Kicker>Where the PID actually lives</Kicker>
           <Chip status="partial" />
         </div>
-        <p style={{ fontSize: 12, lineHeight: 1.5, color: C.g600, margin: '10px 0 0' }}>
+        <p style={{ fontSize: 16.5, lineHeight: 1.5, color: C.g600, margin: '10px 0 0' }}>
           {PID.purpose}. The approach mission above does not use it.
         </p>
         <div
           className="mono"
           style={{
             marginTop: 11,
-            fontSize: 11,
+            fontSize: 15,
             background: C.g100,
             padding: '9px 12px',
             borderRadius: 2,
@@ -213,21 +213,20 @@ export function Control() {
         </div>
         <div style={{ display: 'flex', gap: 18, marginTop: 13 }}>
           <PidTerm label="P" value={PID.velocity.Kp} active />
-          <PidTerm label="I" value={PID.velocity.Ki} active={false} />
+          <PidTerm label="I" value={PID.velocity.Ki} active={PID.velocity.Ki > 0} />
           <PidTerm label="D" value={PID.velocity.Kd} active={false} />
           <div style={{ flex: 1 }}>
             <div className="tiny" style={{ marginBottom: 5 }}>
               Output
             </div>
-            <div className="mono" style={{ fontSize: 11, fontWeight: 600 }}>
+            <div className="mono" style={{ fontSize: 15, fontWeight: 600 }}>
               {PID.velocity.out}
             </div>
           </div>
         </div>
         <div style={{ marginTop: 12 }}>
           <Source>
-            {PID.where} — gains are starting guesses, not tuned. P-only leaves about 0.03 m/s of
-            creep in the sim.
+            {PID.where} — {PID.note}
           </Source>
         </div>
       </div>
@@ -292,7 +291,7 @@ function StepBar({
       </div>
       <div
         className="mono"
-        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9.5, marginTop: 4 }}
+        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginTop: 4 }}
       >
         <span style={{ color: C.g500 }}>
           error_x {errorX >= 0 ? '+' : ''}
@@ -314,7 +313,7 @@ function PidTerm({ label, value, active }: { label: string; value: number; activ
       <div className="tiny" style={{ marginBottom: 5 }}>
         {label}
       </div>
-      <div className="mono" style={{ fontSize: 15, fontWeight: 600, color: active ? C.blue : C.g500 }}>
+      <div className="mono" style={{ fontSize: 20, fontWeight: 600, color: active ? C.blue : C.g500 }}>
         {value.toFixed(2)}
       </div>
     </div>
@@ -343,16 +342,16 @@ function LoopRow({
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <span className="mono" style={{ fontSize: 11.5, fontWeight: 700, color: accent, letterSpacing: '0.02em' }}>
+        <span className="mono" style={{ fontSize: 15.5, fontWeight: 700, color: accent, letterSpacing: '0.02em' }}>
           {owner}
         </span>
-        <span className="mono" style={{ fontSize: 9, color: C.g500, letterSpacing: '0.08em' }}>
+        <span className="mono" style={{ fontSize: 12.5, color: C.g500, letterSpacing: '0.08em' }}>
           {rate}
         </span>
       </div>
       <div style={{ marginTop: 7, display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
         {items.map((i) => (
-          <span key={i} className="mono" style={{ fontSize: 10, color: C.g600 }}>
+          <span key={i} className="mono" style={{ fontSize: 14, color: C.g600 }}>
             · {i}
           </span>
         ))}
@@ -364,8 +363,8 @@ function LoopRow({
 function Arrow({ label }: { label: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '7px 0 7px 13px' }}>
-      <span style={{ color: C.blue, fontSize: 13, lineHeight: 1 }}>↓</span>
-      <span className="mono" style={{ fontSize: 9.5, color: C.blue, letterSpacing: '0.03em' }}>
+      <span style={{ color: C.blue, fontSize: 17.5, lineHeight: 1 }}>↓</span>
+      <span className="mono" style={{ fontSize: 13, color: C.blue, letterSpacing: '0.03em' }}>
         {label}
       </span>
     </div>

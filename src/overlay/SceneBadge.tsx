@@ -25,14 +25,14 @@ export function SceneBadge() {
     >
       <div
         className="mono"
-        style={{ fontSize: 10, letterSpacing: '0.18em', color: dim, fontWeight: 600 }}
+        style={{ fontSize: 14, letterSpacing: '0.18em', color: dim, fontWeight: 600 }}
       >
         {String(scene.n).padStart(2, '0')} / {String(SCENES.length).padStart(2, '0')}
         {scene.appendix && <span style={{ color: C.yellow, marginLeft: 8 }}>APPENDIX</span>}
       </div>
       <div
         className="mono"
-        style={{ fontSize: 9.5, letterSpacing: '0.1em', color: dim, marginTop: 4, textTransform: 'uppercase' }}
+        style={{ fontSize: 13, letterSpacing: '0.1em', color: dim, marginTop: 4, textTransform: 'uppercase' }}
       >
         {scene.subtitle}
       </div>
@@ -46,7 +46,7 @@ export function SceneBadge() {
           opacity: 0.8,
         }}
       />
-      <div className="mono" style={{ fontSize: 9, color: dim, marginTop: 10, opacity: 0.75 }}>
+      <div className="mono" style={{ fontSize: 12.5, color: dim, marginTop: 10, opacity: 0.75 }}>
         SEEK-AND-FLY · <span style={{ color: fg }}>TEAM BIRDIE</span>
       </div>
     </div>

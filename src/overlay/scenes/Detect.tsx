@@ -39,12 +39,12 @@ export function Detect() {
     <>
       {/* heading, top left */}
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 330 }}>
+        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 396 }}>
           <Kicker tone="perception">04 — Group 1 · Perception</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(22px,2.5vw,38px)' }}>
+          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
             What counts as a target.
           </h2>
-          <p className="lead" style={{ fontSize: 13.5 }}>
+          <p className="lead" style={{ fontSize: 18.5 }}>
             YOLO proposes. The colour gate disposes.
           </p>
         </div>
@@ -58,7 +58,7 @@ export function Detect() {
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
           top: '20%',
-          width: 310,
+          width: 372,
           padding: '16px 20px 17px',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
@@ -88,7 +88,7 @@ export function Detect() {
               >
                 <span
                   className="mono"
-                  style={{ fontSize: 9, color: C.g400, width: 14, flex: '0 0 auto', paddingTop: 2 }}
+                  style={{ fontSize: 12.5, color: C.g400, width: 18, flex: '0 0 auto', paddingTop: 2 }}
                 >
                   {i + 1}
                 </span>
@@ -96,7 +96,7 @@ export function Detect() {
                   <div
                     className="mono"
                     style={{
-                      fontSize: 10,
+                      fontSize: 14,
                       fontWeight: 600,
                       letterSpacing: '0.06em',
                       color: live ? C.amber : C.black,
@@ -104,7 +104,7 @@ export function Detect() {
                   >
                     {s.label}
                   </div>
-                  <div className="mono" style={{ fontSize: 9, color: C.g400, marginTop: 2 }}>
+                  <div className="mono" style={{ fontSize: 12.5, color: C.g400, marginTop: 2 }}>
                     {s.detail}
                   </div>
                 </div>
@@ -146,7 +146,7 @@ export function Detect() {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span className="tiny">Confidence</span>
-            <span className="mono" style={{ fontSize: 16, fontWeight: 600, color: C.amber }}>
+            <span className="mono" style={{ fontSize: 21.5, fontWeight: 600, color: C.amber }}>
               {conf.toFixed(3)}
             </span>
           </div>
@@ -155,12 +155,12 @@ export function Detect() {
           </div>
           <div
             className="mono"
-            style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: C.g400, marginTop: 4 }}
+            style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: C.g400, marginTop: 4 }}
           >
             <span>floor {DETECTOR.confidenceFloor}</span>
             <span>0.80</span>
           </div>
-          <p style={{ fontSize: 11, lineHeight: 1.45, color: C.g600, margin: '9px 0 0' }}>
+          <p style={{ fontSize: 15, lineHeight: 1.45, color: C.g600, margin: '9px 0 0' }}>
             The proposal asked for a <strong>70 %</strong> gate. Stock YOLOv8n never scores these
             props near it, so the repository's floor is <strong>0.08</strong> and the colour check
             carries the rest.
@@ -184,7 +184,7 @@ export function Detect() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           top: '16%',
-          width: 318,
+          width: 382,
           padding: '18px 20px 18px',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
@@ -220,11 +220,11 @@ export function Detect() {
             <div style={{ flex: 1 }}>
               <Meter value={share} threshold={HSV.minShare} />
             </div>
-            <span className="mono" style={{ fontSize: 12, fontWeight: 600, minWidth: 34, textAlign: 'right' }}>
+            <span className="mono" style={{ fontSize: 16.5, fontWeight: 600, minWidth: 44, textAlign: 'right' }}>
               {share.toFixed(2)}
             </span>
           </div>
-          <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g600, margin: '11px 0 0' }}>
+          <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g600, margin: '11px 0 0' }}>
             Only the middle of the box is sampled, so grass around a small prop cannot out-vote the
             prop itself.
           </p>
@@ -242,14 +242,14 @@ export function Detect() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           bottom: 'clamp(70px,9vh,104px)',
-          width: 318,
+          width: 382,
           padding: '15px 20px 16px',
         }}
       >
         <Kicker tone="perception" style={{ color: C.yellow }}>
           Gate
         </Kicker>
-        <div className="mono" style={{ fontSize: 11.5, lineHeight: 1.8, marginTop: 10 }}>
+        <div className="mono" style={{ fontSize: 15.5, lineHeight: 1.8, marginTop: 10 }}>
           <Row ok={conf >= DETECTOR.confidenceFloor} label={`confidence ≥ ${DETECTOR.confidenceFloor}`} />
           <Row ok label="class_id == requested" />
           <Row ok={share >= HSV.minShare} label="colour == expected" />
@@ -261,14 +261,14 @@ export function Detect() {
             paddingTop: 12,
             borderTop: '1px solid rgba(255,255,255,0.14)',
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            flexDirection: 'column',
+            gap: 3,
           }}
         >
-          <span className="mono" style={{ fontSize: 10, letterSpacing: '0.1em', color: C.g400 }}>
+          <span className="mono" style={{ fontSize: 14, letterSpacing: '0.1em', color: C.g400 }}>
             PUBLISHED TO
           </span>
-          <span className="mono" style={{ fontSize: 10, color: C.yellow }}>
+          <span className="mono" style={{ fontSize: 14, color: C.yellow }}>
             /drone_vision/yolo_detection
           </span>
         </div>
@@ -280,7 +280,7 @@ export function Detect() {
 function Row({ ok, label }: { ok: boolean; label: string }) {
   return (
     <div style={{ display: 'flex', gap: 9, alignItems: 'center' }}>
-      <span style={{ color: ok ? C.yellow : C.g500, width: 11 }}>{ok ? '✓' : '·'}</span>
+      <span style={{ color: ok ? C.yellow : C.g500, width: 14 }}>{ok ? '✓' : '·'}</span>
       <span style={{ color: ok ? C.white : C.g400 }}>{label}</span>
     </div>
   )
@@ -317,7 +317,7 @@ function HsvBand({ l }: { l: number }) {
       </div>
       <div
         className="mono"
-        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: C.g400, marginTop: 4 }}
+        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: C.g400, marginTop: 4 }}
       >
         <span>0</span>
         <span>90</span>
@@ -364,7 +364,7 @@ function Band({
             position: 'absolute',
             top: -13,
             [align]: 0,
-            fontSize: 8.5,
+            fontSize: 12,
             fontWeight: 600,
             letterSpacing: '0.06em',
             whiteSpace: 'nowrap',
@@ -380,7 +380,7 @@ function Band({
 function SV({ label, from, to }: { label: string; from: number; to: number }) {
   return (
     <div style={{ flex: 1 }}>
-      <div className="mono" style={{ fontSize: 9, color: C.g500, marginBottom: 4 }}>
+      <div className="mono" style={{ fontSize: 12.5, color: C.g500, marginBottom: 4 }}>
         {label} {from}–{to}
       </div>
       <div style={{ position: 'relative', height: 5, background: C.g100 }}>

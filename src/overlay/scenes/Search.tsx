@@ -33,19 +33,19 @@ export function Search() {
   return (
     <>
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 330 }}>
+        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 396 }}>
           <Kicker tone="control">06 — Autonomous search</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(22px,2.5vw,38px)' }}>
+          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
             Nobody tells it where to look.
           </h2>
-          <p className="lead" style={{ fontSize: 14 }}>
+          <p className="lead" style={{ fontSize: 19 }}>
             The target may not be in frame at spawn. The drone holds its position and turns on the
             spot, running the detector on every second frame, until the class it was asked for
             appears.
           </p>
           <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
             <Chip status="built" />
-            <span className="mono" style={{ fontSize: 9.5, color: C.g400, alignSelf: 'center' }}>
+            <span className="mono" style={{ fontSize: 13, color: C.g400, alignSelf: 'center' }}>
               safe_hover._search
             </span>
           </div>
@@ -60,13 +60,13 @@ export function Search() {
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
           bottom: 'clamp(70px,9vh,104px)',
-          width: 300,
+          width: 360,
           padding: '18px 20px 18px',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Kicker style={{ color: C.yellow }}>360° yaw scan</Kicker>
-          <span className="mono" style={{ fontSize: 9.5, color: C.g400 }}>
+          <span className="mono" style={{ fontSize: 13, color: C.g400 }}>
             {acquired ? 'STOPPED' : 'ACTIVE'}
           </span>
         </div>
@@ -91,7 +91,7 @@ export function Search() {
             marginTop: 14,
             paddingTop: 12,
             borderTop: '1px solid rgba(255,255,255,0.14)',
-            fontSize: 11.5,
+            fontSize: 15.5,
             lineHeight: 1.5,
             color: C.g300,
           }}
@@ -109,7 +109,7 @@ export function Search() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           top: '24%',
-          width: 300,
+          width: 360,
           padding: '16px 20px',
           borderLeft: `3px solid ${C.g400}`,
           borderTopLeftRadius: 0,
@@ -117,15 +117,15 @@ export function Search() {
         }}
       >
         <Kicker>Candidate rejected</Kicker>
-        <div className="mono" style={{ fontSize: 13, fontWeight: 600, marginTop: 9 }}>
+        <div className="mono" style={{ fontSize: 17.5, fontWeight: 600, marginTop: 9 }}>
           sports_ball · #32
         </div>
-        <div className="mono" style={{ fontSize: 11, lineHeight: 1.8, marginTop: 10, color: C.g600 }}>
+        <div className="mono" style={{ fontSize: 15, lineHeight: 1.8, marginTop: 10, color: C.g600 }}>
           <div>colour&nbsp;&nbsp;&nbsp;&nbsp;yellow ✓</div>
           <div>detected&nbsp;&nbsp;yes ✓</div>
           <div style={{ color: C.black, fontWeight: 600 }}>requested&nbsp;stop_sign ✗</div>
         </div>
-        <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g600, margin: '11px 0 0' }}>
+        <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g600, margin: '11px 0 0' }}>
           The duckie is a perfectly good detection. It is not the class this flight asked for, so
           the sweep carries on past it.
         </p>
@@ -140,7 +140,7 @@ export function Search() {
             position: 'absolute',
             right: 'clamp(34px,5vw,92px)',
             top: '22%',
-            width: 320,
+            width: 384,
             padding: '20px 22px 20px',
             borderLeft: `3px solid ${C.yellow}`,
             borderTopLeftRadius: 0,
@@ -150,7 +150,7 @@ export function Search() {
           <Kicker style={{ color: C.yellow }}>Target acquired</Kicker>
           <div
             style={{
-              fontSize: 25,
+              fontSize: 31.5,
               fontWeight: 700,
               letterSpacing: '-0.025em',
               marginTop: 8,
@@ -176,7 +176,7 @@ export function Search() {
               marginTop: 14,
               paddingTop: 12,
               borderTop: '1px solid rgba(255,255,255,0.14)',
-              fontSize: 11.5,
+              fontSize: 15.5,
               lineHeight: 1.5,
               color: C.g300,
             }}
@@ -209,7 +209,7 @@ function Dial({ degrees, acquired, targetAt }: { degrees: number; acquired: bool
   }
   const swept = clamp(degrees, 0, 359.9)
   return (
-    <svg width={S} height={S} style={{ flex: '0 0 auto' }}>
+    <svg width={S} height={S + 18} style={{ flex: '0 0 auto' }}>
       <circle cx={c} cy={c} r={R} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="2" />
       {swept > 0.5 && (
         <path d={arc(0, swept, R)} fill="none" stroke={C.yellow} strokeWidth="3" strokeLinecap="round" />
@@ -236,7 +236,7 @@ function Dial({ degrees, acquired, targetAt }: { degrees: number; acquired: bool
       <text
         x={c}
         y={c + R + 13}
-        fontSize="8"
+        fontSize="11"
         fill={C.g400}
         fontFamily="var(--mono)"
         textAnchor="middle"
@@ -271,7 +271,7 @@ function PhaseStrip({ phase, l }: { phase: string; l: number }) {
           key={p}
           className="mono"
           style={{
-            fontSize: 9,
+            fontSize: 12.5,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
             padding: '5px 11px',

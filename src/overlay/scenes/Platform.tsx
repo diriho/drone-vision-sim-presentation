@@ -74,7 +74,7 @@ export function Platform() {
         </div>
       </div>
 
-      <div style={{ position: 'relative', width: 330, alignSelf: 'center' }}>
+      <div style={{ position: 'relative', width: 396, alignSelf: 'center' }}>
         {CALLOUTS.map((c) => {
           const k = reveal(l, c.at, 0.55, c.until, 0.45)
           if (k < 0.01) return null
@@ -88,7 +88,7 @@ export function Platform() {
                 position: 'absolute',
                 right: 0,
                 top: 0,
-                width: 330,
+                width: 396,
                 padding: '18px 22px 18px',
                 borderLeft: `3px solid ${accent}`,
                 borderTopLeftRadius: 0,
@@ -96,7 +96,7 @@ export function Platform() {
               }}
             >
               <Kicker tone={c.tone}>{c.kicker}</Kicker>
-              <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em', marginTop: 8 }}>
+              <div style={{ fontSize: 25, fontWeight: 700, letterSpacing: '-0.02em', marginTop: 8 }}>
                 {c.title}
               </div>
               <div style={{ marginTop: 14, display: 'grid', gap: 5 }}>
@@ -108,7 +108,7 @@ export function Platform() {
                       display: 'flex',
                       justifyContent: 'space-between',
                       gap: 14,
-                      fontSize: 10.5,
+                      fontSize: 14.5,
                       paddingBottom: 5,
                       borderBottom: '1px solid var(--g100)',
                     }}
@@ -118,7 +118,7 @@ export function Platform() {
                   </div>
                 ))}
               </div>
-              <p style={{ fontSize: 12, lineHeight: 1.5, color: C.g600, margin: '13px 0 0' }}>{c.note}</p>
+              <p style={{ fontSize: 16.5, lineHeight: 1.5, color: C.g600, margin: '13px 0 0' }}>{c.note}</p>
               <div style={{ marginTop: 11 }}>
                 <Source>docs.duckietown.com/ente/opmanual-dd24</Source>
               </div>

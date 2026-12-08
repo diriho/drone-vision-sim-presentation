@@ -3,7 +3,9 @@
  * presenter steps into them with the arrow keys, typically for questions.
  */
 
-import { CHALLENGES, DELTAS, MILESTONES, RECORDED_RUN } from '../../show/facts'
+import { Fragment } from 'react'
+
+import { CHALLENGES, DELTAS, FLIGHT_TESTS, MILESTONES, RECORDED_RUN } from '../../show/facts'
 import { C } from '../../ui/theme'
 import { reveal, revealStyle, useSceneTime } from '../hooks'
 import { Chip, Kicker, Source } from '../parts'
@@ -59,7 +61,7 @@ export function Milestones() {
                     borderRadius: 18,
                     display: 'grid',
                     placeItems: 'center',
-                    fontSize: 14,
+                    fontSize: 19,
                     fontWeight: 700,
                     background: m.status === 'built' ? C.blue : C.yellow,
                     color: m.status === 'built' ? C.white : C.black,
@@ -73,7 +75,7 @@ export function Milestones() {
                 </div>
                 <div
                   style={{
-                    fontSize: 'clamp(14px,1.25vw,18px)',
+                    fontSize: 'clamp(19px, 1.632vw, 23.5px)',
                     fontWeight: 700,
                     letterSpacing: '-0.018em',
                     marginTop: 11,
@@ -82,7 +84,7 @@ export function Milestones() {
                 >
                   {m.title}
                 </div>
-                <p style={{ fontSize: 12.5, lineHeight: 1.55, color: C.g600, margin: '9px 0 0' }}>{m.detail}</p>
+                <p style={{ fontSize: 17, lineHeight: 1.55, color: C.g600, margin: '9px 0 0' }}>{m.detail}</p>
               </div>
             )
           })}
@@ -103,14 +105,14 @@ export function Milestones() {
           style={{
             padding: '16px 20px',
             flex: '0 0 auto',
-            maxWidth: 420,
+            maxWidth: 504,
             borderLeft: `3px solid ${C.blue}`,
             borderTopLeftRadius: 0,
             borderBottomLeftRadius: 0,
           }}
         >
           <Kicker tone="control">Evidence</Kicker>
-          <p style={{ fontSize: 12.5, lineHeight: 1.55, color: C.g600, margin: '9px 0 0' }}>
+          <p style={{ fontSize: 17, lineHeight: 1.55, color: C.g600, margin: '9px 0 0' }}>
             The {RECORDED_RUN.date} {RECORDED_RUN.target} run is recorded in{' '}
             <span className="mono">{RECORDED_RUN.video}</span>: the left pane is the Matrix view,
             the right is the drone camera with the detector box. A duckie run from the same page
@@ -118,13 +120,33 @@ export function Milestones() {
           </p>
         </div>
 
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: '0 1 auto', maxWidth: '44ch' }}>
           <Kicker>A note on milestone 4</Kicker>
-          <p style={{ fontSize: 13, lineHeight: 1.55, color: C.g600, margin: '9px 0 0', maxWidth: '52ch' }}>
-            It is complete <strong>in simulation</strong>. The physical DD24 has not flown this
-            mission. The optical-flow velocity hold written for the real drone is in the
-            repository, tested handheld and in the sim, and is not yet tuned.
+          <p style={{ fontSize: 17.5, lineHeight: 1.55, color: C.g600, margin: '9px 0 0' }}>
+            It is complete <strong>in simulation</strong>. On the physical DD24-B the same
+            flight is being flown one piece at a time — altitude, then optical-flow velocity
+            hold, then a slow turn, then the duck — on the flight-test branch. The thresholds
+            that end the approach now come from those runs.
           </p>
+        </div>
+
+        {/* The ladder of real-drone tests. Each is the one above it plus a
+            single new behaviour, which is the whole method. */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Kicker tone="control">Flown on birdie, one piece at a time</Kicker>
+          <div style={{ marginTop: 11, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '7px 14px' }}>
+            {FLIGHT_TESTS.map((t) => (
+              <Fragment key={t.name}>
+                <span
+                  className="mono"
+                  style={{ fontSize: 15, fontWeight: 600, color: C.blue, whiteSpace: 'nowrap' }}
+                >
+                  {t.name}
+                </span>
+                <span style={{ fontSize: 16, lineHeight: 1.4, color: C.g600 }}>{t.adds}</span>
+              </Fragment>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -172,14 +194,14 @@ export function Challenges() {
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                <span className="mono" style={{ fontSize: 9, color: C.g400, letterSpacing: '0.12em' }}>
+                <span className="mono" style={{ fontSize: 12.5, color: C.g400, letterSpacing: '0.12em' }}>
                   0{i + 1}
                 </span>
                 <Chip status={c.status} />
               </div>
               <div
                 style={{
-                  fontSize: 'clamp(13px,1.05vw,15px)',
+                  fontSize: 'clamp(17.5px, 1.4vw, 20px)',
                   fontWeight: 700,
                   letterSpacing: '-0.015em',
                   marginTop: 8,
@@ -192,22 +214,40 @@ export function Challenges() {
                 <div className="tiny" style={{ marginBottom: 4 }}>
                   Proposal
                 </div>
-                <p style={{ fontSize: 11, lineHeight: 1.45, color: C.g500, margin: 0 }}>{c.proposal}</p>
+                <p style={{ fontSize: 15, lineHeight: 1.45, color: C.g500, margin: 0 }}>{c.proposal}</p>
               </div>
               <div
                 style={{
-                  marginTop: 'clamp(8px,1.1vh,11px)',
-                  paddingTop: 'clamp(8px,1.1vh,11px)',
+                  marginTop: 'clamp(7px,1vh,10px)',
+                  paddingTop: 'clamp(7px,1vh,10px)',
                   borderTop: '1px solid var(--g100)',
                 }}
               >
-                <div className="tiny" style={{ marginBottom: 4, color: accent === C.blue ? C.blue : C.amber }}>
-                  In the repository
+                <div className="tiny" style={{ marginBottom: 4 }}>
+                  In the sim mission
                 </div>
-                <p style={{ fontSize: 11, lineHeight: 1.45, color: C.g700, margin: 0 }}>{c.response}</p>
+                <p style={{ fontSize: 15, lineHeight: 1.45, color: C.g600, margin: 0 }}>{c.sim}</p>
+              </div>
+              {/* What the physical DD24-B did about it. This is the half of the
+                  project that only exists on the flight-test branch, so it gets
+                  the accent and the strongest text on the card. */}
+              <div
+                style={{
+                  marginTop: 'clamp(7px,1vh,10px)',
+                  paddingTop: 'clamp(7px,1vh,10px)',
+                  borderTop: `1px solid ${accent}`,
+                }}
+              >
+                <div className="tiny" style={{ marginBottom: 4, color: accent === C.blue ? C.blue : C.amber }}>
+                  On birdie · the real DD24-B
+                </div>
+                <p style={{ fontSize: 15, lineHeight: 1.45, color: C.g800, margin: 0 }}>{c.hardware}</p>
+              </div>
+              <div style={{ marginTop: 9 }}>
+                <Source>{c.where}</Source>
               </div>
               {!c.measured && (
-                <div style={{ marginTop: 10 }}>
+                <div style={{ marginTop: 8 }}>
                   <Source>no measured figure has been published for this</Source>
                 </div>
               )}
@@ -225,7 +265,7 @@ export function Challenges() {
             display: 'grid',
             gridTemplateColumns: 'minmax(104px,0.62fr) 1fr 1.08fr',
             gap: '0 clamp(14px,2vw,34px)',
-            fontSize: 12,
+            fontSize: 16.5,
           }}
         >
           <HeadCell>Topic</HeadCell>
@@ -239,7 +279,7 @@ export function Challenges() {
             <Row key={d.topic} first={i === 0} topic={d.topic} proposed={d.proposed} built={d.built} />
           ))}
         </div>
-        <div style={{ marginTop: 14 }}>
+        <div style={{ marginTop: 10 }}>
           <Source>
             None of these are failures. Each is a decision the implementation forced, and each is
             documented in the repository's README and operations notes.
@@ -277,11 +317,11 @@ function Row({
   }
   return (
     <>
-      <div className="mono" style={{ ...cell, fontSize: 11, fontWeight: 600 }}>
+      <div className="mono" style={{ ...cell, fontSize: 15, fontWeight: 600 }}>
         {topic}
       </div>
-      <div style={{ ...cell, color: C.g500, fontSize: 12 }}>{proposed}</div>
-      <div style={{ ...cell, color: C.g800, fontSize: 12 }}>{built}</div>
+      <div style={{ ...cell, color: C.g500, fontSize: 16.5 }}>{proposed}</div>
+      <div style={{ ...cell, color: C.g800, fontSize: 16.5 }}>{built}</div>
     </>
   )
 }

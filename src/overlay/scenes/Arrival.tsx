@@ -33,12 +33,12 @@ export function Arrival() {
   return (
     <>
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 330 }}>
+        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 396 }}>
           <Kicker tone="control">09 — Safe stop</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(22px,2.5vw,38px)' }}>
+          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
             Stop first. Confirm. Then land.
           </h2>
-          <p className="lead" style={{ fontSize: 14 }}>
+          <p className="lead" style={{ fontSize: 19 }}>
             Once the size cue is met the controller stops advancing — and holds. A single frame is
             not enough to end a flight.
           </p>
@@ -53,7 +53,7 @@ export function Arrival() {
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
           top: '36%',
-          width: 328,
+          width: 394,
           padding: '18px 20px 18px',
         }}
       >
@@ -77,7 +77,7 @@ export function Arrival() {
             marginTop: 13,
             paddingTop: 12,
             borderTop: '1px solid rgba(255,255,255,0.14)',
-            fontSize: 11.5,
+            fontSize: 15.5,
             lineHeight: 1.55,
             color: C.g300,
           }}
@@ -98,7 +98,7 @@ export function Arrival() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           top: '13%',
-          width: 330,
+          width: 396,
           padding: '16px 20px 17px',
         }}
       >
@@ -150,13 +150,13 @@ export function Arrival() {
         >
           <div style={{ display: 'flex', gap: 7, marginBottom: 7 }}>
             <Chip status="proposed">PROPOSED</Chip>
-            <span className="mono" style={{ fontSize: 10, color: C.g600, alignSelf: 'center' }}>
+            <span className="mono" style={{ fontSize: 14, color: C.g600, alignSelf: 'center' }}>
               hover indefinitely at a standoff
             </span>
           </div>
           <div style={{ display: 'flex', gap: 7 }}>
             <Chip status="built">BUILT</Chip>
-            <span className="mono" style={{ fontSize: 10, color: C.g600, alignSelf: 'center' }}>
+            <span className="mono" style={{ fontSize: 14, color: C.g600, alignSelf: 'center' }}>
               hold, confirm, then AUTO.LAND
             </span>
           </div>
@@ -191,7 +191,7 @@ function Check({ ok, label, value }: { ok: boolean; label: string; value: string
           borderRadius: 2,
           display: 'grid',
           placeItems: 'center',
-          fontSize: 10,
+          fontSize: 14,
           flex: '0 0 auto',
           background: ok ? C.yellow : 'transparent',
           boxShadow: ok ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,0.3)',
@@ -201,12 +201,12 @@ function Check({ ok, label, value }: { ok: boolean; label: string; value: string
       >
         {ok ? '✓' : ''}
       </span>
-      <span className="mono" style={{ fontSize: 11, flex: 1, color: ok ? C.white : C.g400 }}>
+      <span className="mono" style={{ fontSize: 15, flex: 1, color: ok ? C.white : C.g400 }}>
         {label}
       </span>
       <span
         className="mono"
-        style={{ fontSize: 11, fontWeight: 600, color: ok ? C.yellow : C.g400, fontVariantNumeric: 'tabular-nums' }}
+        style={{ fontSize: 15, fontWeight: 600, color: ok ? C.yellow : C.g400, fontVariantNumeric: 'tabular-nums' }}
       >
         {value}
       </span>
@@ -247,7 +247,7 @@ function Phase({
           flex: '0 0 auto',
           display: 'grid',
           placeItems: 'center',
-          fontSize: 9.5,
+          fontSize: 13,
           fontWeight: 700,
           background: active ? C.blue : done ? C.g200 : 'transparent',
           color: active ? C.white : C.g600,
@@ -257,10 +257,10 @@ function Phase({
         {done ? '✓' : n}
       </span>
       <div>
-        <div className="mono" style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em' }}>
+        <div className="mono" style={{ fontSize: 15, fontWeight: 700, letterSpacing: '0.06em' }}>
           {title}
         </div>
-        <div style={{ fontSize: 11.5, lineHeight: 1.45, color: C.g600, marginTop: 3 }}>{body}</div>
+        <div style={{ fontSize: 15.5, lineHeight: 1.45, color: C.g600, marginTop: 3 }}>{body}</div>
       </div>
     </div>
   )
@@ -294,7 +294,7 @@ function Banner({ l }: { l: number }) {
             className="mono"
             style={{
               ...revealStyle(k, 8),
-              fontSize: final ? 11 : 10,
+              fontSize: final ? 15 : 14,
               letterSpacing: '0.15em',
               fontWeight: 700,
               padding: '7px 14px',

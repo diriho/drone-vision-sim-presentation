@@ -33,12 +33,12 @@ export function Localize() {
   return (
     <>
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 320 }}>
+        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 384 }}>
           <Kicker tone="perception">05 — Localisation</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(22px,2.5vw,38px)' }}>
+          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
             Where is it, relative to where I am pointing?
           </h2>
-          <p className="lead" style={{ fontSize: 14 }}>
+          <p className="lead" style={{ fontSize: 19 }}>
             The detector never reports metres. It reports how far the box centre sits from the
             image centre, normalised so that the frame edge is 1.0.
           </p>
@@ -53,7 +53,7 @@ export function Localize() {
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
           top: '40%',
-          width: 318,
+          width: 440,
           padding: '18px 20px',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
@@ -65,7 +65,7 @@ export function Localize() {
           className="mono"
           style={{
             marginTop: 13,
-            fontSize: 11,
+            fontSize: 15,
             lineHeight: 1.9,
             background: C.g100,
             padding: '11px 13px',
@@ -103,7 +103,7 @@ export function Localize() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           top: '22%',
-          width: 340,
+          width: 408,
           padding: '18px 20px',
           borderLeft: `3px solid ${C.blue}`,
           borderTopLeftRadius: 0,
@@ -115,7 +115,7 @@ export function Localize() {
           <Chip status="built" />
         </div>
 
-        <p style={{ fontSize: 12.5, lineHeight: 1.55, color: C.g600, margin: '11px 0 0' }}>
+        <p style={{ fontSize: 17, lineHeight: 1.55, color: C.g600, margin: '11px 0 0' }}>
           This lens is <strong>equidistant</strong>, not a pinhole. Radius on the sensor grows with
           the angle itself, so the usual <span className="mono">tan</span> relation does not hold.
         </p>
@@ -124,7 +124,7 @@ export function Localize() {
           className="mono"
           style={{
             marginTop: 12,
-            fontSize: 11.5,
+            fontSize: 15.5,
             lineHeight: 1.9,
             background: C.g100,
             padding: '11px 13px',
@@ -149,7 +149,7 @@ export function Localize() {
           />
         </div>
 
-        <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g600, margin: '12px 0 0' }}>
+        <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g600, margin: '12px 0 0' }}>
           The controller never converts error into degrees. It feeds the normalised error straight
           into a proportional yaw step — which is why the gain is in radians per unit error, and
           why the step is clamped.
@@ -183,20 +183,20 @@ function FisheyeChart() {
   }
 
   return (
-    <svg width="100%" viewBox={`0 0 ${W} ${H + 14}`} style={{ marginTop: 12, display: 'block' }}>
+    <svg width="100%" viewBox={`0 -30 ${W} ${H + 44}`} style={{ marginTop: 12, display: 'block' }}>
       <line x1="0" y1={H} x2={W} y2={H} stroke={C.g200} strokeWidth="1" />
       <polyline points={pts((th) => f * Math.tan(th))} fill="none" stroke={C.g400} strokeWidth="1.5" strokeDasharray="4 3" />
       <polyline points={pts((th) => f * th)} fill="none" stroke={C.blue} strokeWidth="2" />
-      <text x="4" y={H + 11} fontSize="8" fill={C.g400} fontFamily="var(--mono)">
+      <text x="4" y={H + 11} fontSize="11" fill={C.g400} fontFamily="var(--mono)">
         0°
       </text>
-      <text x={W - 22} y={H + 11} fontSize="8" fill={C.g400} fontFamily="var(--mono)">
+      <text x={W - 22} y={H + 11} fontSize="11" fill={C.g400} fontFamily="var(--mono)">
         70°
       </text>
-      <text x="4" y="12" fontSize="8.5" fill={C.g400} fontFamily="var(--mono)">
+      <text x="4" y="-18" fontSize="12" fill={C.g400} fontFamily="var(--mono)">
         ·  ·  pinhole r = f·tanθ
       </text>
-      <text x="4" y="24" fontSize="8.5" fill={C.blue} fontFamily="var(--mono)" fontWeight="600">
+      <text x="4" y="-4" fontSize="12" fill={C.blue} fontFamily="var(--mono)" fontWeight="600">
         —— equidistant r = f·θ
       </text>
     </svg>

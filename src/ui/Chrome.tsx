@@ -93,7 +93,7 @@ export function Help() {
     <div className="help" onClick={() => useShow.getState().toggleHelp()}>
       <div className="help-card" onClick={(e) => e.stopPropagation()}>
         <div className="kicker">Presenter controls</div>
-        <h2 className="title" style={{ fontSize: 26, marginTop: 8 }}>
+        <h2 className="title" style={{ fontSize: 32.5, marginTop: 8 }}>
           Keyboard
         </h2>
         <div className="help-grid">
@@ -105,12 +105,12 @@ export function Help() {
           ))}
         </div>
         <hr className="rule" style={{ margin: '22px 0 14px' }} />
-        <p style={{ fontSize: 12.5, color: 'var(--g600)', lineHeight: 1.55, margin: 0 }}>
+        <p style={{ fontSize: 17, color: 'var(--g600)', lineHeight: 1.55, margin: 0 }}>
           Each scene plays a few seconds of animation and then holds, for as long as you like. There
           is no clock: nothing advances until you press on. <kbd>Space</kbd> does the whole show on
           its own — it plays the beat, and on a hold it moves to the next scene.
         </p>
-        <p style={{ fontSize: 12.5, color: 'var(--g600)', lineHeight: 1.55, margin: '10px 0 0' }}>
+        <p style={{ fontSize: 17, color: 'var(--g600)', lineHeight: 1.55, margin: '10px 0 0' }}>
           Scenes {MAIN_SCENE_COUNT + 1} and {MAIN_SCENE_COUNT + 2} are an appendix for questions —
           the full milestone and challenge boards. Everything on screen is a function of the clock,
           so stepping backwards and forwards is always safe.

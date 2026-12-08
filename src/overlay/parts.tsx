@@ -111,7 +111,7 @@ export function Node({
       <div
         style={{
           fontFamily: 'var(--mono)',
-          fontSize: 10.5,
+          fontSize: 14.5,
           fontWeight: 600,
           letterSpacing: '0.04em',
           color: C.black,
@@ -124,7 +124,7 @@ export function Node({
         <div
           style={{
             fontFamily: 'var(--mono)',
-            fontSize: 9,
+            fontSize: 12.5,
             color: C.g500,
             marginTop: 3,
             letterSpacing: '0.02em',
@@ -196,7 +196,7 @@ export function Source({ children }: { children: ReactNode }) {
     <div
       style={{
         fontFamily: 'var(--mono)',
-        fontSize: 9,
+        fontSize: 12.5,
         lineHeight: 1.45,
         color: C.g400,
         letterSpacing: '0.02em',
@@ -224,10 +224,10 @@ export function Stat({
     <div>
       <div
         className="mono"
-        style={{ fontSize: 27, fontWeight: 600, letterSpacing: '-0.03em', color, lineHeight: 1 }}
+        style={{ fontSize: 33.5, fontWeight: 600, letterSpacing: '-0.03em', color, lineHeight: 1 }}
       >
         {value}
-        {unit && <span style={{ fontSize: 13, marginLeft: 3, color: C.g500 }}>{unit}</span>}
+        {unit && <span style={{ fontSize: 17.5, marginLeft: 3, color: C.g500 }}>{unit}</span>}
       </div>
       <div className="tiny" style={{ marginTop: 6 }}>
         {label}

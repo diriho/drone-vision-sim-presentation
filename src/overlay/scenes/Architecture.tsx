@@ -166,14 +166,14 @@ export function Architecture() {
                   <div style={{ ...revealStyle(reveal(l, stage.at - 0.6, 0.5), 8), flex: 1 }}>
                     <div
                       className="mono"
-                      style={{ fontSize: 9, color: C.g400, marginBottom: 5, letterSpacing: '0.1em' }}
+                      style={{ fontSize: 12.5, color: C.g400, marginBottom: 5, letterSpacing: '0.1em' }}
                     >
                       {String(stage.n).padStart(2, '0')}
                     </div>
                     <Node label={stage.label} sub={stage.sub} tone={stage.tone} state={stateOf(stage)} />
                   </div>
                   {i < row.length - 1 && (
-                    <div style={{ display: 'flex', alignItems: 'center', paddingTop: 14, width: 26 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', paddingTop: 14, width: 32 }}>
                       <Flow
                         progress={clamp(ramp(l, stage.at + 0.9, stage.at + 1.5))}
                         tone={row[i + 1].tone}
@@ -194,7 +194,7 @@ export function Architecture() {
           className="panel"
           style={{
             padding: '15px 20px 16px',
-            minWidth: 380,
+            minWidth: 456,
             minHeight: 96,
             borderLeft: `3px solid ${active ? (active.tone === 'perception' ? C.yellow : C.blue) : C.g200}`,
             borderTopLeftRadius: 0,
@@ -219,7 +219,7 @@ export function Architecture() {
           )}
         </div>
 
-        <div style={{ ...revealStyle(kLoop, 10), flex: 1, maxWidth: 440 }}>
+        <div style={{ ...revealStyle(kLoop, 10), flex: 1, maxWidth: 528 }}>
           <div
             style={{
               display: 'flex',
@@ -231,14 +231,14 @@ export function Architecture() {
               borderRadius: 2,
             }}
           >
-            <span className="mono" style={{ fontSize: 15, color: C.blue }}>
+            <span className="mono" style={{ fontSize: 20, color: C.blue }}>
               ↻
             </span>
             <div>
-              <div className="mono" style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.08em', color: C.blue }}>
+              <div className="mono" style={{ fontSize: 14.5, fontWeight: 600, letterSpacing: '0.08em', color: C.blue }}>
                 CLOSED LOOP
               </div>
-              <div style={{ fontSize: 12, color: C.g600, marginTop: 3, lineHeight: 1.45 }}>
+              <div style={{ fontSize: 16.5, color: C.g600, marginTop: 3, lineHeight: 1.45 }}>
                 Stage 10 changes what stage 01 sees. Perception and control are not two features
                 bolted together — they are the same loop, measured in image space.
               </div>
@@ -246,7 +246,7 @@ export function Architecture() {
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
             <Chip status="built" />
-            <span className="mono" style={{ fontSize: 9.5, color: C.g400, alignSelf: 'center' }}>
+            <span className="mono" style={{ fontSize: 13, color: C.g400, alignSelf: 'center' }}>
               every stage above exists in the repository
             </span>
           </div>
@@ -263,7 +263,7 @@ function IO({ label, value }: { label: string; value: string }) {
       <div className="tiny" style={{ marginBottom: 4 }}>
         {label}
       </div>
-      <div className="mono" style={{ fontSize: 11.5, fontWeight: 500 }}>
+      <div className="mono" style={{ fontSize: 15.5, fontWeight: 500 }}>
         {value}
       </div>
     </div>
@@ -275,10 +275,10 @@ function Legend({ color, label, sub }: { color: string; label: string; sub: stri
     <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
       <span style={{ width: 11, height: 11, background: color, marginTop: 2, flex: '0 0 auto' }} />
       <div>
-        <div className="mono" style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.07em' }}>
+        <div className="mono" style={{ fontSize: 14, fontWeight: 600, letterSpacing: '0.07em' }}>
           {label}
         </div>
-        <div className="mono" style={{ fontSize: 9, color: C.g400, marginTop: 2 }}>
+        <div className="mono" style={{ fontSize: 12.5, color: C.g400, marginTop: 2 }}>
           {sub}
         </div>
       </div>

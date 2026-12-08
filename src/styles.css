@@ -99,7 +99,7 @@ canvas {
 
 .kicker {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -114,7 +114,7 @@ canvas {
 }
 
 h1.display {
-  font-size: clamp(42px, 6.4vw, 104px);
+  font-size: clamp(46.5px, 6.708vw, 109px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 0.94;
@@ -122,7 +122,7 @@ h1.display {
 }
 
 h2.title {
-  font-size: clamp(26px, 3.1vw, 48px);
+  font-size: clamp(32.5px, 3.261vw, 50.5px);
   font-weight: 700;
   letter-spacing: -0.028em;
   line-height: 1.03;
@@ -130,7 +130,7 @@ h2.title {
 }
 
 h3.sub {
-  font-size: clamp(15px, 1.35vw, 21px);
+  font-size: clamp(20px, 1.736vw, 27px);
   font-weight: 500;
   letter-spacing: -0.012em;
   line-height: 1.3;
@@ -144,7 +144,7 @@ h3.sub {
 }
 
 .lead {
-  font-size: clamp(14px, 1.15vw, 18px);
+  font-size: clamp(19px, 1.501vw, 23.5px);
   line-height: 1.5;
   color: var(--g700);
   font-weight: 400;
@@ -152,7 +152,7 @@ h3.sub {
 
 .tiny {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   color: var(--g400);
   text-transform: uppercase;
@@ -176,7 +176,7 @@ h3.sub {
   align-items: center;
   gap: 6px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -410,14 +410,14 @@ h3.sub {
 }
 
 .seg-n {
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--g300);
   flex: 0 0 auto;
 }
 
 .seg-label {
-  font-size: 8.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--g400);
@@ -446,13 +446,13 @@ h3.sub {
 }
 
 .state {
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 3px 7px;
   border-radius: 2px;
-  min-width: 56px;
+  min-width: 72px;
   text-align: center;
   user-select: none;
   background: var(--g100);
@@ -472,7 +472,7 @@ h3.sub {
 .chrome button {
   pointer-events: auto;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   background: transparent;
@@ -493,18 +493,18 @@ h3.sub {
 
 
 .chrome .clock {
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  min-width: 96px;
+  min-width: 124px;
   user-select: none;
 }
 
 .chrome .scene-no {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--g500);
-  min-width: 74px;
+  min-width: 96px;
   user-select: none;
 }
 
@@ -526,7 +526,7 @@ h3.sub {
   background: var(--white);
   padding: 34px 40px;
   border-radius: 4px;
-  max-width: 620px;
+  max-width: 700px;
   width: calc(100% - 64px);
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6);
 }
@@ -541,7 +541,7 @@ h3.sub {
 
 kbd {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 14.5px;
   font-weight: 600;
   background: var(--g100);
   border: 1px solid var(--g200);
@@ -553,7 +553,7 @@ kbd {
 }
 
 .help-grid span {
-  font-size: 12.5px;
+  font-size: 17px;
   color: var(--g600);
 }
 
@@ -610,14 +610,14 @@ kbd {
   grid-template-columns: 1fr auto;
   gap: 2px 14px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 15px;
   align-items: baseline;
 }
 
 .readout dt {
   color: var(--g500);
   letter-spacing: 0.06em;
-  font-size: 10px;
+  font-size: 14px;
   text-transform: uppercase;
   white-space: nowrap;
 }

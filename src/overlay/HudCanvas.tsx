@@ -104,7 +104,7 @@ function label(
   text: string,
   bg: string,
   fg: string,
-  size = 11,
+  size = 14,
   /** Keeps the chip inside a viewport instead of letting it run off the edge. */
   bounds?: Rect,
 ) {
@@ -235,7 +235,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     g.strokeStyle = C.g600
     g.lineWidth = 1
     g.strokeRect(ext.x + 0.5, ext.y + 0.5, ext.w - 1, ext.h - 1)
-    label(g, ext.x, ext.y, 'EXTERNAL VIEW', C.black, C.white, 9, ext)
+    label(g, ext.x, ext.y, 'EXTERNAL VIEW', C.black, C.white, 12, ext)
     g.restore()
   }
 
@@ -257,7 +257,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   frameCorners(g, onb, C.yellow, Math.min(20, onb.w * 0.08), 0.85)
 
   const big = weight > 0.45
-  const fs = big ? 11 : 9
+  const fs = big ? 14 : 9
 
   // top strip: what the feed is
   g.save()
@@ -277,7 +277,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   g.globalAlpha = shown * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(amb * 4)))
   g.fillStyle = C.yellow
   g.beginPath()
-  g.arc(onb.x + onb.w - 16 - g.measureText(res).width, onb.y + 13.5, 3, 0, Math.PI * 2)
+  g.arc(onb.x + onb.w - 20 - g.measureText(res).width, onb.y + 13.5, 3, 0, Math.PI * 2)
   g.fill()
   g.restore()
 
@@ -305,7 +305,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     g.stroke()
     if (big) {
       g.globalAlpha = shown * crossOn * 0.55
-      g.font = `500 9px ${FONT}`
+      g.font = `500 12px ${FONT}`
       g.textAlign = 'left'
       g.textBaseline = 'middle'
       g.fillStyle = C.white
@@ -422,13 +422,13 @@ function drawDetection(
   }
 
   if (big || box.w > 44) {
-    const size = big ? 11 : 9
+    const size = big ? 14 : 9
     const text = accepted
       ? `${prop.coco} ${conf.toFixed(2)} · ${prop.color} ${share.toFixed(2)}`
       : `${prop.coco} ${conf.toFixed(2)} · not requested`
-    const ly = box.y > rect.y + 22 ? box.y - 3 : box.y + box.h + size + 12
+    const ly = box.y > rect.y + 26 ? box.y - 3 : box.y + box.h + size + 12
     const chipRoom: Rect = accepted && big
-      ? { x: rect.x, y: rect.y, w: rect.w - 38, h: rect.h }
+      ? { x: rect.x, y: rect.y, w: rect.w - 46, h: rect.h }
       : rect
     const { w, x: lx } = label(
       g,
@@ -444,12 +444,12 @@ function drawDetection(
     if (accepted && big) {
       g.font = `600 ${size}px ${FONT}`
       g.fillStyle = C.yellow
-      roundRect(g, lx + w + 4, ly - (size + 9), 34, size + 9, 3)
+      roundRect(g, lx + w + 4, ly - (size + 9), 42, size + 9, 3)
       g.fill()
       g.fillStyle = C.black
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      g.fillText(`#${prop.cocoId}`, lx + w + 21, ly - (size + 9) / 2 + 0.5)
+      g.fillText(`#${prop.cocoId}`, lx + w + 25, ly - (size + 9) / 2 + 0.5)
     }
   }
 
@@ -473,11 +473,11 @@ function drawDetection(
     g.globalAlpha = alpha * hsvOn * 0.14
     g.fillRect(mx, my, mw, mh)
     g.globalAlpha = alpha * hsvOn
-    g.font = `500 9px ${FONT}`
+    g.font = `500 12px ${FONT}`
     g.fillStyle = prop.swatch
     g.textAlign = 'left'
     g.textBaseline = 'top'
-    if (my + mh < rect.y + rect.h - 14) {
+    if (my + mh < rect.y + rect.h - 18) {
       g.fillText('ROI · middle 60 %', mx, my + mh + 3)
     }
   }
@@ -527,7 +527,7 @@ function drawOffset(g: CanvasRenderingContext2D, box: Box2, rect: Rect, alpha: n
   }
   g.setLineDash([])
 
-  g.font = `600 10px ${FONT}`
+  g.font = `600 13px ${FONT}`
   g.textAlign = 'center'
   g.textBaseline = 'bottom'
   g.fillStyle = C.blue
@@ -558,7 +558,7 @@ function drawFeedTelemetry(
   const cam = viewState.onboardCamera
   if (!cam) return
   const box = projectBox(PROPS[1].center, PROPS[1].half, cam, r)
-  const h = big ? 30 : 22
+  const h = big ? 36 : 22
   const y = r.y + r.h - h
   g.save()
   clipRect(g, r)
@@ -566,7 +566,7 @@ function drawFeedTelemetry(
   g.fillStyle = 'rgba(47,69,88,0.82)'
   g.fillRect(r.x, y, r.w, h)
   g.globalAlpha = alpha
-  g.font = `600 ${big ? 10 : 8}px ${FONT}`
+  g.font = `600 ${big ? 13 : 8}px ${FONT}`
   g.textBaseline = 'middle'
   const ex = box.visible ? box.errorX : NaN
   const area = box.visible ? box.area : 0
@@ -582,7 +582,7 @@ function drawFeedTelemetry(
     g.textAlign = 'left'
     g.fillText(k, x, y + h / 2)
     g.fillStyle = col
-    g.fillText(v, x + (big ? 38 : 30), y + h / 2)
+    g.fillText(v, x + (big ? 48 : 30), y + h / 2)
   })
   g.restore()
 }
@@ -623,18 +623,18 @@ function drawExternalAnnotations(g: CanvasRenderingContext2D, t: number, d: Retu
 
   const mx = (dronePt.x + signPt.x) / 2
   const my = (dronePt.y + signPt.y) / 2
-  label(g, mx - 46, my - 6, `SEPARATION  ${range.toFixed(2)} m`, C.blue, C.white, 10, r)
-  // The honesty marker gets the same chip as the reading above it. At 8 px
-  // over a lit floor the bare text was unreadable, and this is the one line
+  label(g, mx - 46, my - 6, `SEPARATION  ${range.toFixed(2)} m`, C.blue, C.white, 13, r)
+  // The honesty marker gets the same chip as the reading above it. Bare text
+  // over a lit floor was unreadable at any size, and this is the one line
   // here that has to be read.
   label(
     g,
     mx - 46,
-    my + 20,
+    my + 26,
     'SCENE GEOMETRY · THE MISSION READS NO RANGE SENSOR',
     'rgba(255,255,255,0.94)',
     C.g700,
-    8,
+    11,
     r,
   )
 

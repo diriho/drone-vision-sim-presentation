@@ -21,14 +21,14 @@ export function Closing() {
       {kBoard > 0.01 && (
         <div className="stage-pad" style={{ alignItems: 'center' }}>
           <div style={{ ...revealStyle(kBoard, 14), width: '100%', display: 'flex', gap: 'clamp(28px,4vw,64px)' }}>
-            <div style={{ flex: '0 0 auto', maxWidth: 240 }}>
+            <div style={{ flex: '0 0 auto', maxWidth: 288 }}>
               <Kicker>10 — Debrief</Kicker>
-              <h2 className="title" style={{ fontSize: 'clamp(20px,2.1vw,30px)', marginTop: 10 }}>
+              <h2 className="title" style={{ fontSize: 'clamp(26px, 2.52vw, 36px)', marginTop: 10 }}>
                 Four milestones.
                 <br />
                 Five hard parts.
               </h2>
-              <p className="lead" style={{ fontSize: 12.5, marginTop: 10 }}>
+              <p className="lead" style={{ fontSize: 17, marginTop: 10 }}>
                 Full boards are in the appendix — press → twice.
               </p>
             </div>
@@ -52,7 +52,7 @@ export function Closing() {
                               borderRadius: 10,
                               display: 'grid',
                               placeItems: 'center',
-                              fontSize: 10,
+                              fontSize: 14,
                               fontWeight: 700,
                               background: m.status === 'built' ? C.blue : C.yellow,
                               color: m.status === 'built' ? C.white : C.black,
@@ -67,7 +67,7 @@ export function Closing() {
                         </div>
                         <div
                           className="mono"
-                          style={{ fontSize: 10, fontWeight: 600, marginTop: 9, paddingRight: 14, lineHeight: 1.35 }}
+                          style={{ fontSize: 14, fontWeight: 600, marginTop: 9, paddingRight: 14, lineHeight: 1.35 }}
                         >
                           {m.title}
                         </div>
@@ -95,7 +95,7 @@ export function Closing() {
                         borderLeft: `3px solid ${c.status === 'built' ? C.blue : C.yellow}`,
                       }}
                     >
-                      <div className="mono" style={{ fontSize: 10.5, fontWeight: 600 }}>
+                      <div className="mono" style={{ fontSize: 14.5, fontWeight: 600 }}>
                         {c.title}
                       </div>
                     </div>
@@ -123,7 +123,7 @@ export function Closing() {
           <div style={{ textAlign: 'center', ...revealStyle(kClose, 18) }}>
             <div
               style={{
-                fontSize: 'clamp(26px,3.6vw,56px)',
+                fontSize: 'clamp(32.5px, 3.793vw, 59px)',
                 fontWeight: 800,
                 letterSpacing: '-0.035em',
                 lineHeight: 1.04,
@@ -148,7 +148,7 @@ export function Closing() {
                   key={w}
                   className="mono"
                   style={{
-                    fontSize: 'clamp(10px,0.95vw,13px)',
+                    fontSize: 'clamp(14px, 1.279vw, 17.5px)',
                     letterSpacing: '0.24em',
                     fontWeight: 600,
                     color: i < 2 ? C.amber : C.blue,
@@ -172,19 +172,19 @@ export function Closing() {
             <div style={{ ...revealStyle(reveal(l, 7.6, 0.7), 10), marginTop: 26 }}>
               <div
                 className="mono"
-                style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.22em' }}
+                style={{ fontSize: 17.5, fontWeight: 700, letterSpacing: '0.22em' }}
               >
                 TEAM BIRDIE
               </div>
               <div
                 className="mono"
-                style={{ fontSize: 10.5, color: C.g500, letterSpacing: '0.07em', marginTop: 9 }}
+                style={{ fontSize: 14.5, color: C.g500, letterSpacing: '0.07em', marginTop: 9 }}
               >
                 {TEAM.join('  ·  ')}
               </div>
               <div
                 className="mono"
-                style={{ fontSize: 9, color: C.g400, letterSpacing: '0.06em', marginTop: 18 }}
+                style={{ fontSize: 12.5, color: C.g400, letterSpacing: '0.06em', marginTop: 18 }}
               >
                 github.com/kenichi-maeda/drone-vision-sim
               </div>

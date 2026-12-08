@@ -71,7 +71,7 @@ function Stats() {
         background: low ? 'var(--yellow)' : 'rgba(47,69,88,0.88)',
         color: low ? 'var(--black)' : fps >= 50 ? 'var(--blue)' : 'var(--yellow)',
         padding: '5px 10px',
-        fontSize: 11,
+        fontSize: 15,
         fontWeight: 600,
         borderRadius: 2,
       }}
@@ -93,7 +93,7 @@ function Boot() {
         <div className="kicker">Team Birdie</div>
         <div
           style={{
-            fontSize: 30,
+            fontSize: 36,
             fontWeight: 800,
             letterSpacing: '-0.035em',
             marginTop: 10,

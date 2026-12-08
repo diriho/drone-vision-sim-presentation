@@ -44,12 +44,12 @@ export function Approach() {
   return (
     <>
       <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
-        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 320 }}>
+        <div className="scene-head" style={{ ...revealStyle(kHead, 12), maxWidth: 384 }}>
           <Kicker tone="control">08 — Autonomous approach</Kicker>
-          <h2 className="title" style={{ fontSize: 'clamp(22px,2.5vw,38px)' }}>
+          <h2 className="title" style={{ fontSize: 'clamp(28px, 2.829vw, 43px)' }}>
             Closing on something it can only see.
           </h2>
-          <p className="lead" style={{ fontSize: 13.5 }}>
+          <p className="lead" style={{ fontSize: 18.5 }}>
             The target pose steps forward along the current heading while the yaw keeps
             correcting. Nothing in this loop knows the distance to the sign.
           </p>
@@ -68,13 +68,13 @@ export function Approach() {
           position: 'absolute',
           left: 'clamp(34px,5vw,92px)',
           top: '41%',
-          width: 320,
+          width: 384,
           padding: '18px 20px 18px',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Kicker style={{ color: C.yellow }}>Approach telemetry</Kicker>
-          <span className="mono" style={{ fontSize: 9.5, color: C.g400 }}>
+          <span className="mono" style={{ fontSize: 13, color: C.g400 }}>
             {elapsed.toFixed(1)} / {CONTROL.approachTimeout} s
           </span>
         </div>
@@ -98,7 +98,7 @@ export function Approach() {
             className="mono"
             style={{
               marginTop: 11,
-              fontSize: 10.5,
+              fontSize: 14.5,
               color: C.g300,
               display: 'flex',
               justifyContent: 'space-between',
@@ -116,7 +116,7 @@ export function Approach() {
             marginTop: 13,
             paddingTop: 12,
             borderTop: '1px solid rgba(255,255,255,0.14)',
-            fontSize: 11.5,
+            fontSize: 15.5,
             lineHeight: 1.5,
             color: C.g300,
           }}
@@ -133,7 +133,7 @@ export function Approach() {
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
           top: '15%',
-          width: 336,
+          width: 404,
           padding: '18px 20px',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
@@ -170,10 +170,10 @@ export function Approach() {
             borderRadius: 2,
           }}
         >
-          <div className="mono" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', color: C.amber }}>
+          <div className="mono" style={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.1em', color: C.amber }}>
             NO RANGE SENSOR IN THIS LOOP
           </div>
-          <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g700, margin: '7px 0 0' }}>
+          <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g700, margin: '7px 0 0' }}>
             The proposal planned to use the front VL53L1X at about 4 m. The flown mission does not
             read it. Stopping is decided entirely from how big the box has become.
           </p>
@@ -204,7 +204,7 @@ export function Approach() {
       >
         <div style={{ flex: '0 0 auto' }}>
           <Kicker>Recorded run</Kicker>
-          <div className="mono" style={{ fontSize: 10, color: C.g500, marginTop: 5 }}>
+          <div className="mono" style={{ fontSize: 14, color: C.g500, marginTop: 5 }}>
             {RECORDED_RUN.date}
           </div>
           <div style={{ marginTop: 7 }}>
@@ -216,7 +216,7 @@ export function Approach() {
           <Stat value={`${RECORDED_RUN.boxGrowth}×`} label="box growth reached" tone="perception" />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 11.5, lineHeight: 1.5, color: C.g600, margin: 0 }}>
+          <p style={{ fontSize: 15.5, lineHeight: 1.5, color: C.g600, margin: 0 }}>
             The stop-sign run {RECORDED_RUN.ending}. Commanded travel exceeds the real separation
             because the pose runs ahead of the airframe — the blue ring in the scene is that gap.
           </p>
@@ -254,7 +254,7 @@ function Pill({ on, label }: { on: boolean; label: string }) {
     <span
       className="mono"
       style={{
-        fontSize: 9,
+        fontSize: 12.5,
         letterSpacing: '0.12em',
         padding: '5px 12px',
         color: on ? C.black : C.g400,
@@ -273,13 +273,13 @@ function Factor({ label, sub, value }: { label: string; sub: string; value: numb
     <div style={{ marginBottom: 9 }}>
       <div
         className="mono"
-        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, marginBottom: 4 }}
+        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 4 }}
       >
         <span style={{ color: C.g300 }}>{label}</span>
         <span style={{ fontWeight: 600, color: C.white }}>{value.toFixed(2)}</span>
       </div>
       <Meter value={value} tone="control" />
-      <div className="mono" style={{ fontSize: 8.5, color: C.g500, marginTop: 3 }}>
+      <div className="mono" style={{ fontSize: 12, color: C.g500, marginTop: 3 }}>
         {sub}
       </div>
     </div>
