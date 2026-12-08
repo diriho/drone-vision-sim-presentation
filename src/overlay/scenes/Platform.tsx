@@ -70,7 +70,7 @@ export function Platform() {
         </p>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <Chip status="built">Flown in sim</Chip>
-          <Chip status="partial">Not yet on hardware</Chip>
+          <Chip status="partial">Also deployed on hardware</Chip>
         </div>
       </div>
 

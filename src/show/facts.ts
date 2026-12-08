@@ -197,9 +197,9 @@ export const CHALLENGES = [
     proposal: 'Detection too slow for the camera on a Raspberry Pi 4.',
     sim: 'Detect on every second frame, and leave the simulator its cores.',
     hardware: [
-      'The picture stops dead — three different causes.',
+      'The camera feed would stop running pre-flight or mid-flight.',
       'A guard and a watchdog catch it in a second and restart it.',
-      'No picture, no takeoff.',
+      'No picture, no takeoff, or kill.',
     ],
     where: 'what-we-know.md · the camera',
     status: 'built' as Status,
@@ -213,7 +213,7 @@ export const CHALLENGES = [
     hardware: [
       'Off-the-shelf detectors have no name for a rubber duck.',
       'We use one you can tell what to look for, in plain words.',
-      'It is slow, so colour fills the gaps. A second with nothing means lost.',
+      'It is slow, so color fills the gaps. A second with nothing means lost.',
     ],
     where: 'server.py · duck_test.py',
     status: 'built' as Status,
@@ -223,11 +223,10 @@ export const CHALLENGES = [
     key: 'hover',
     title: 'Stable hover',
     proposal: 'Hold position while turning and approaching.',
-    sim: 'Not an issue — the simulator holds the pose for us.',
+    sim: 'Not an issue.',
     hardware: [
       'No GPS. Birdie watches the floor to see itself drift.',
-      'Four fixes: faster camera loop, sane height readings, throttle scaled by battery, measured trim.',
-      'Ten flights to settle it.',
+      'Four fixes: faster camera loop, sensor height readings, optical flow, measured trim.',
     ],
     where: 'velocity_hold/ · 12-03 to 12-08',
     status: 'partial' as Status,
@@ -241,7 +240,7 @@ export const CHALLENGES = [
     hardware: [
       'The first attempt flew into the duck.',
       'No distance sensor, so closeness is read from how big the duck looks.',
-      'Four rules can end the approach. Then it stops dead and lands.',
+      'Trial and error fine-tuning to get the right stopping distance.',
     ],
     where: 'DUCK_STOP_H · duck_test defaults',
     status: 'partial' as Status,

@@ -1,16 +1,18 @@
 /**
- * Scene 10 — the debrief and the close, in the ten seconds the brief gives
- * it. The detailed milestone and challenge boards are the two appendix
- * scenes, which the presenter steps into for questions.
+ * The debrief and the close. It is the last scene: the two appendix boards
+ * (milestones and challenges) sit before it, so the show always ends on the
+ * conclusion whether or not the presenter stepped through them.
  */
 
 import { CHALLENGES, MILESTONES, TEAM } from '../../show/facts'
 import { C } from '../../ui/theme'
+import { sceneById } from '../../show/timeline'
 import { reveal, revealStyle, useSceneTime } from '../hooks'
 import { Kicker } from '../parts'
 
 export function Closing() {
   const l = useSceneTime('closing')
+  const n = sceneById('closing').n
 
   const kBoard = reveal(l, 0.2, 0.6, 5.0, 0.7)
   const kClose = reveal(l, 5.4, 0.8)
@@ -21,15 +23,15 @@ export function Closing() {
       {kBoard > 0.01 && (
         <div className="stage-pad" style={{ alignItems: 'center' }}>
           <div style={{ ...revealStyle(kBoard, 14), width: '100%', display: 'flex', gap: 'clamp(28px,4vw,64px)' }}>
-            <div style={{ flex: '0 0 auto', maxWidth: 288 }}>
-              <Kicker>10 — Debrief</Kicker>
-              <h2 className="title" style={{ fontSize: 'clamp(26px, 2.52vw, 36px)', marginTop: 10 }}>
+            <div style={{ flex: '0 0 auto', maxWidth: 344 }}>
+              <Kicker>{n} — Debrief</Kicker>
+              <h2 className="title" style={{ fontSize: 'clamp(32px, 3.1vw, 44px)', marginTop: 10 }}>
                 Four milestones.
                 <br />
                 Five hard parts.
               </h2>
-              <p className="lead" style={{ fontSize: 17, marginTop: 10 }}>
-                Full boards are in the appendix — press → twice.
+              <p className="lead" style={{ fontSize: 20, marginTop: 12 }}>
+                Full boards are the two scenes before this — press ← twice.
               </p>
             </div>
 
@@ -47,12 +49,12 @@ export function Closing() {
                           <span
                             className="mono"
                             style={{
-                              width: 20,
-                              height: 20,
-                              borderRadius: 10,
+                              width: 25,
+                              height: 25,
+                              borderRadius: 13,
                               display: 'grid',
                               placeItems: 'center',
-                              fontSize: 14,
+                              fontSize: 17,
                               fontWeight: 700,
                               background: m.status === 'built' ? C.blue : C.yellow,
                               color: m.status === 'built' ? C.white : C.black,
@@ -67,7 +69,7 @@ export function Closing() {
                         </div>
                         <div
                           className="mono"
-                          style={{ fontSize: 14, fontWeight: 600, marginTop: 9, paddingRight: 14, lineHeight: 1.35 }}
+                          style={{ fontSize: 17, fontWeight: 600, marginTop: 10, paddingRight: 14, lineHeight: 1.35 }}
                         >
                           {m.title}
                         </div>
@@ -88,14 +90,14 @@ export function Closing() {
                       key={c.key}
                       style={{
                         ...revealStyle(k, 8),
-                        padding: '9px 13px',
+                        padding: '10px 15px',
                         background: 'rgba(255,255,255,0.9)',
                         boxShadow: `inset 0 0 0 1px ${c.status === 'built' ? 'rgba(23,105,170,0.3)' : 'rgba(176,125,11,0.4)'}`,
                         borderRadius: 2,
                         borderLeft: `3px solid ${c.status === 'built' ? C.blue : C.yellow}`,
                       }}
                     >
-                      <div className="mono" style={{ fontSize: 14.5, fontWeight: 600 }}>
+                      <div className="mono" style={{ fontSize: 17.5, fontWeight: 600 }}>
                         {c.title}
                       </div>
                     </div>
@@ -123,7 +125,7 @@ export function Closing() {
           <div style={{ textAlign: 'center', ...revealStyle(kClose, 18) }}>
             <div
               style={{
-                fontSize: 'clamp(32.5px, 3.793vw, 59px)',
+                fontSize: 'clamp(38px, 4.4vw, 68px)',
                 fontWeight: 800,
                 letterSpacing: '-0.035em',
                 lineHeight: 1.04,
@@ -148,7 +150,7 @@ export function Closing() {
                   key={w}
                   className="mono"
                   style={{
-                    fontSize: 'clamp(14px, 1.279vw, 17.5px)',
+                    fontSize: 'clamp(17px, 1.55vw, 21px)',
                     letterSpacing: '0.24em',
                     fontWeight: 600,
                     color: i < 2 ? C.amber : C.blue,
@@ -172,19 +174,19 @@ export function Closing() {
             <div style={{ ...revealStyle(reveal(l, 7.6, 0.7), 10), marginTop: 26 }}>
               <div
                 className="mono"
-                style={{ fontSize: 17.5, fontWeight: 700, letterSpacing: '0.22em' }}
+                style={{ fontSize: 21, fontWeight: 700, letterSpacing: '0.22em' }}
               >
                 TEAM BIRDIE
               </div>
               <div
                 className="mono"
-                style={{ fontSize: 14.5, color: C.g500, letterSpacing: '0.07em', marginTop: 9 }}
+                style={{ fontSize: 17.5, color: C.g500, letterSpacing: '0.07em', marginTop: 10 }}
               >
                 {TEAM.join('  ·  ')}
               </div>
               <div
                 className="mono"
-                style={{ fontSize: 12.5, color: C.g400, letterSpacing: '0.06em', marginTop: 18 }}
+                style={{ fontSize: 15, color: C.g400, letterSpacing: '0.06em', marginTop: 20 }}
               >
                 github.com/kenichi-maeda/drone-vision-sim
               </div>

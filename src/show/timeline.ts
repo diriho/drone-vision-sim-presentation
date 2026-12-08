@@ -63,9 +63,9 @@ const RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
   { id: 'control', title: 'Control', subtitle: 'Image error to PX4 setpoints', duration: 30, beat: 9 },
   { id: 'approach', title: 'Approach', subtitle: 'Closed-loop visual approach', duration: 40, beat: 12 },
   { id: 'arrival', title: 'Arrival', subtitle: 'Visual arrival cue and landing', duration: 15, beat: 7 },
-  { id: 'closing', title: 'Debrief', subtitle: 'Challenges, milestones, conclusion', duration: 10, beat: 5 },
   { id: 'milestones', title: 'Milestones', subtitle: 'Appendix - project progression', duration: 26, beat: 7, appendix: true },
   { id: 'challenges', title: 'Challenges', subtitle: 'Appendix - proposal vs. built', duration: 30, beat: 7, appendix: true },
+  { id: 'closing', title: 'Debrief', subtitle: 'Challenges, milestones, conclusion', duration: 10, beat: 5 },
 ]
 
 export const SCENES: Scene[] = (() => {
@@ -79,6 +79,8 @@ export const SCENES: Scene[] = (() => {
 /** Authored span of everything, including the appendix. */
 export const TOTAL_DURATION = SCENES[SCENES.length - 1].end
 export const MAIN_SCENE_COUNT = SCENES.filter((s) => !s.appendix).length
+/** Scene numbers of the appendix, for the help card. */
+export const APPENDIX_NUMBERS = SCENES.filter((s) => s.appendix).map((s) => s.n)
 
 /* ------------------------------------------------------------------ *
  * Beat easing

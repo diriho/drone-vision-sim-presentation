@@ -242,8 +242,8 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     { start: S.control.start, shot: shotControl },
     { start: S.approach.start, shot: shotApproach },
     { start: S.arrival.start, shot: shotArrival },
-    { start: S.closing.start, shot: shotClosing },
     { start: S.milestones.start, shot: shotAppendix },
+    { start: S.closing.start, shot: shotClosing },
   ]
 
   // Authored seconds the move takes. The beat's velocity profile is slowest at

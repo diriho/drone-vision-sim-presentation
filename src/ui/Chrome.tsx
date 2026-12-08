@@ -7,7 +7,7 @@
  */
 
 import { useShow } from '../show/store'
-import { MAIN_SCENE_COUNT, SCENES } from '../show/timeline'
+import { APPENDIX_NUMBERS, SCENES } from '../show/timeline'
 
 export function Chrome() {
   const index = useShow((s) => s.index)
@@ -84,7 +84,7 @@ export function Help() {
     ['F', 'Toggle fullscreen'],
     ['Esc', 'Exit fullscreen'],
     ['0 – 9', 'Jump to a scene'],
-    ['⇧1, ⇧2', 'Jump to appendix 11, 12'],
+    ['⇧1, ⇧2', 'Jump to scenes 11 and 12'],
     ['?', 'Show or hide this card'],
     ['S', 'Toggle the frame-rate readout'],
   ]
@@ -111,9 +111,9 @@ export function Help() {
           its own — it plays the beat, and on a hold it moves to the next scene.
         </p>
         <p style={{ fontSize: 17, color: 'var(--g600)', lineHeight: 1.55, margin: '10px 0 0' }}>
-          Scenes {MAIN_SCENE_COUNT + 1} and {MAIN_SCENE_COUNT + 2} are an appendix for questions —
-          the full milestone and challenge boards. Everything on screen is a function of the clock,
-          so stepping backwards and forwards is always safe.
+          Scenes {APPENDIX_NUMBERS.join(' and ')} are an appendix for questions — the full milestone
+          and challenge boards. The debrief closes the show after them. Everything on screen is a
+          function of the clock, so stepping backwards and forwards is always safe.
         </p>
       </div>
     </div>
