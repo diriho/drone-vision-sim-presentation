@@ -333,7 +333,9 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     const accepted = isActive && conf >= DETECTOR.confidenceFloor && share >= 0.08
 
     let a = inferenceOn
-    if (p.key === 'stopSign') a *= ramp(t, S.search.start + 6, S.search.start + 8)
+    // The stop sign is the detection scene's subject, then hidden again until
+    // the search finds it.
+    if (p.key === 'stopSign' && t >= S.detect.end) a *= ramp(t, S.search.start + 6, S.search.start + 8)
     if (p.key === 'duckie' && t > S.search.start + 4) a *= 1 - ramp(t, S.search.start + 4, S.search.start + 8)
     if (a < 0.02) continue
 

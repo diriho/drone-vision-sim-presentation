@@ -124,8 +124,12 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
   sp.z = CONTROL.takeoffAlt
 
   // --- OFFBOARD handoff, then hover while perception is explained -------
-  if (t < sDetect.start + 3) {
-    phase = 'handoff'
+  // Detection is shown on the stop sign, so the drone turns to face it as the
+  // scene opens; it turns back to the spawn heading for the aiming scene.
+  if (t < sDetect.end) {
+    sp.yaw = SIGN_BEARING
+    phase = t < sDetect.start + 3 ? 'handoff' : 'hover'
+    target = phase === 'hover' ? 'stopSign' : null
     return { sp, phase, commanded, target }
   }
   if (t < sSearch.start + 2) {

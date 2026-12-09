@@ -19,8 +19,8 @@ export function Detect() {
   const kYolo = reveal(l, 4.0, 0.7)
   const kVerdict = reveal(l, 25.0, 0.7)
 
-  const conf = confidenceAt(t, 'duckie')
-  const share = colorShareAt(t, 'duckie')
+  const conf = confidenceAt(t, 'stopSign')
+  const share = colorShareAt(t, 'stopSign')
 
   return (
     <>

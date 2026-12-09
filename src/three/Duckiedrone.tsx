@@ -13,10 +13,22 @@
  * Geometry is built once with useMemo and shared across the two viewports.
  */
 
-import { useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { C } from '../ui/theme'
+
+/**
+ * The airframe is Duckietown's DD24-B CAD model (public/models/dd24.glb),
+ * extracted from the interactive assembly guide in the DD24 operation manual
+ * and reduced to ~55k triangles. `?drone=old` on the URL falls back to the
+ * hand-built airframe below.
+ */
+const REAL_MODEL =
+  typeof window === 'undefined' || new URLSearchParams(window.location.search).get('drone') !== 'old'
+const MODEL_URL = '/models/dd24.glb'
+const REAL_PROP_R = 0.0508
 
 const PLATE = 0.272
 const PLATE_T = 0.0025
@@ -282,6 +294,74 @@ function ToF({
   )
 }
 
+/**
+ * The DD24-B CAD model. It is baked to this file's body frame (camera side
+ * +Z, Y up, bottom plate at y = 0, metres), so it drops in without a
+ * transform. Its four propellers are separate nodes pivoted on their hubs.
+ */
+function RealDrone({ speedRef }: { speedRef: React.MutableRefObject<number> }) {
+  const { scene } = useGLTF(MODEL_URL)
+
+  const model = useMemo(() => {
+    const root = scene.clone(true)
+    const props: Array<{ obj: THREE.Object3D; cw: boolean }> = []
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (mesh.isMesh) {
+        mesh.castShadow = true
+        mesh.receiveShadow = true
+        // The CAD's triangle winding is not consistent; draw both sides.
+        const mat = (mesh.material as THREE.MeshStandardMaterial).clone()
+        mat.side = THREE.DoubleSide
+        mesh.material = mat
+      }
+      if (o.name.startsWith('prop_')) props.push({ obj: o, cw: o.name.startsWith('prop_cw') })
+    })
+    return { root, props }
+  }, [scene])
+
+  const diskGeom = useMemo(() => new THREE.RingGeometry(REAL_PROP_R * 0.18, REAL_PROP_R, 48), [])
+  const diskMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: '#2a2f38',
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    [],
+  )
+  const discs = useRef<THREE.Group>(null)
+
+  useFrame((_, dt) => {
+    const s = speedRef.current
+    for (const p of model.props) p.obj.rotation.y += (p.cw ? -1 : 1) * s * Math.min(dt, 0.05)
+    // Past a few hundred rad/s a real prop is a disc, not three blades.
+    const t = Math.min(1, Math.max(0, (s - 60) / 170))
+    diskMat.opacity = 0.3 * t
+    if (discs.current) discs.current.visible = t > 0.01
+    for (const p of model.props) p.obj.visible = t < 0.98
+  })
+
+  return (
+    <group>
+      <primitive object={model.root} />
+      <group ref={discs}>
+        {model.props.map((p, i) => (
+          <mesh
+            key={i}
+            geometry={diskGeom}
+            material={diskMat}
+            position={[p.obj.position.x, p.obj.position.y, p.obj.position.z]}
+            rotation={[-Math.PI / 2, 0, 0]}
+          />
+        ))}
+      </group>
+    </group>
+  )
+}
+
 export function Duckiedrone({
   speedRef,
   highlight,
@@ -291,6 +371,14 @@ export function Duckiedrone({
   highlight?: string | null
 }) {
   const m = useMaterials()
+
+  if (REAL_MODEL) {
+    return (
+      <Suspense fallback={null}>
+        <RealDrone speedRef={speedRef} />
+      </Suspense>
+    )
+  }
 
   // Corner positions in an X layout; the camera looks along +Y in body space.
   const corners: Array<{ p: [number, number, number]; cw: boolean }> = useMemo(

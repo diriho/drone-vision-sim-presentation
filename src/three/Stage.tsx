@@ -255,8 +255,11 @@ function DroneRig() {
     const g = group.current
     if (!g) return
     g.position.set(d.x, d.z, -d.y)
-    // Yaw: map heading to three.js Y rotation. Map +Y (yaw = pi/2) is world -Z.
-    g.rotation.set(0, -d.yaw + Math.PI / 2, 0, 'YXZ')
+    // Yaw: map heading to three.js Y rotation. Map +Y (yaw = pi/2) is world -Z,
+    // so heading yaw points along world (cos yaw, 0, -sin yaw). The airframe's
+    // nose (camera side) is body +Z, and rotating +Z by (yaw + pi/2) about Y
+    // lands exactly there. (It was -yaw + pi/2, which flew the drone tail-first.)
+    g.rotation.set(0, d.yaw + Math.PI / 2, 0, 'YXZ')
     g.rotateX(d.pitch)
     g.rotateZ(d.roll)
   })
