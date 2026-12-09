@@ -83,7 +83,10 @@ export function Help() {
     ['End', 'The final scene'],
     ['F', 'Toggle fullscreen'],
     ['Esc', 'Exit fullscreen'],
-    ['1 – 9', 'Jump to a scene'],
+    ['1 – 9, 0', 'Jump to a scene (0 is scene 10)'],
+    ['P', 'Video scenes: pause or play the video'],
+    ['M', 'Video scenes: sound on or off'],
+    ['[  ]', 'Side-by-side videos: shift one by 0.1 s'],
     ['?', 'Show or hide this card'],
     ['S', 'Toggle the frame-rate readout'],
   ]
@@ -111,8 +114,9 @@ export function Help() {
         </p>
         <p style={{ fontSize: 17, color: 'var(--g600)', lineHeight: 1.55, margin: '10px 0 0' }}>
           Scene {APPENDIX_NUMBERS.join(' and ')} is an appendix for questions — the challenge board.
-          The debrief closes the show after it. Everything on screen is a function of the clock, so
-          stepping backwards and forwards is always safe.
+          The videos close the show after it: each starts on its own, muted, and loops until you move
+          on. Everything else on screen is a function of the clock, so stepping backwards and
+          forwards is always safe.
         </p>
       </div>
     </div>

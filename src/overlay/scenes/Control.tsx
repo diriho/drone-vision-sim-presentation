@@ -31,35 +31,34 @@ export function Control() {
 
   return (
     <>
-      <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
+      {/* The turn panel sits in the heading's column, so it opens below the text. */}
+      <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         <div className="scene-head" style={revealStyle(kHead, 12)}>
           <Kicker tone="control">06 — Control</Kicker>
           <h2 className="title">Off to the right? Turn right.</h2>
           <p className="lead">A little step at a time.</p>
         </div>
-      </div>
 
-      {/* the turn */}
-      <div
-        className="panel"
-        style={{
-          ...revealStyle(kLaw, 14),
-          position: 'absolute',
-          left: 'clamp(34px,5vw,92px)',
-          top: '40%',
-          width: 'min(500px, 38vw)',
-          padding: '22px 26px 24px',
-          borderLeft: `3px solid ${C.blue}`,
-          borderTopLeftRadius: 0,
-          borderBottomLeftRadius: 0,
-        }}
-      >
-        <Kicker tone="control">The turn it commands</Kicker>
-        <StepBar errorX={tm.errorX} step={step} inDeadband={inDeadband} />
-        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '20px 0 0' }}>
-          Small steps on purpose. One big turn would swing a narrow sign out of frame before the
-          next picture arrives.
-        </p>
+        {/* the turn */}
+        <div
+          className="panel"
+          style={{
+            ...revealStyle(kLaw, 14),
+            marginTop: 'clamp(14px, 2.6vh, 30px)',
+            width: 'min(500px, 38vw)',
+            padding: '22px 26px 24px',
+            borderLeft: `3px solid ${C.blue}`,
+            borderTopLeftRadius: 0,
+            borderBottomLeftRadius: 0,
+          }}
+        >
+          <Kicker tone="control">The turn it commands</Kicker>
+          <StepBar errorX={tm.errorX} step={step} inDeadband={inDeadband} />
+          <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '20px 0 0' }}>
+            Small steps on purpose. One big turn would swing a narrow sign out of frame before the
+            next picture arrives.
+          </p>
+        </div>
       </div>
 
       {/* in the simulator */}
@@ -69,7 +68,7 @@ export function Control() {
           ...revealStyle(kSplit, 14),
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
-          top: '15%',
+          top: 'max(15%, 122px)',
           width: 'min(460px, 35vw)',
           padding: '22px 26px 24px',
         }}
@@ -97,19 +96,19 @@ export function Control() {
           ...revealStyle(kReal, 14),
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
-          top: '15%',
+          top: 'max(15%, 122px)',
           width: 'min(460px, 35vw)',
-          padding: '22px 26px 24px',
+          padding: 'clamp(16px, 2.6vh, 22px) 26px clamp(18px, 2.8vh, 24px)',
           borderLeft: `3px solid ${C.yellow}`,
           borderTopLeftRadius: 0,
           borderBottomLeftRadius: 0,
         }}
       >
         <Kicker tone="perception">On the real drone, birdie</Kicker>
-        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '14px 0 0' }}>
+        <p style={{ fontSize: 'clamp(17px, min(1.5vw, 2.9vh), 24px)', lineHeight: 1.4, color: C.g700, margin: '10px 0 0' }}>
           No GPS, so nothing knows where it is. It has to fly itself.
         </p>
-        <ul style={{ margin: '16px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 13 }}>
+        <ul style={{ margin: 'clamp(10px, 1.6vh, 16px) 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 'clamp(8px, 1.2vh, 13px)' }}>
           {[
             'It watches the floor to see itself drift.',
             'Height comes from a sensor pointing down.',
@@ -117,7 +116,7 @@ export function Control() {
           ].map((line) => (
             <li key={line} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
               <span style={{ width: 7, height: 7, marginTop: 11, background: C.yellow, flex: '0 0 auto' }} />
-              <span style={{ fontSize: 'clamp(18px, 1.45vw, 23px)', lineHeight: 1.4, color: C.g800 }}>{line}</span>
+              <span style={{ fontSize: 'clamp(17px, min(1.45vw, 2.8vh), 23px)', lineHeight: 1.35, color: C.g800 }}>{line}</span>
             </li>
           ))}
         </ul>

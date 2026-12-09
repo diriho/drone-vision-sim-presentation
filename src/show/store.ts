@@ -124,7 +124,7 @@ export const useShow = create<ShowState>((set, get) => ({
   settle: () => set((s) => frame(s.index, 1, false)),
 
   home: () => set(frame(0, 0, true)),
-  // The debrief closes the show, past the appendix.
+  // The footage closes the show, past the appendix.
   end: () => set(frame(SCENES.length - 1, 1, false)),
 
   goto: (i) => set(frame(i, 0, true)),

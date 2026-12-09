@@ -21,7 +21,7 @@ export function Approach() {
   const tm = telemetryAt(t, 'stopSign')
 
   const kHead = reveal(l, 0.3, 0.7)
-  const kTel = reveal(l, 3.0, 0.7)
+  const kTel = reveal(l, 3.0, 0.7, 29.4, 0.6)
   const kDepth = reveal(l, 10.0, 0.7)
   const kEnd = reveal(l, 30.0, 0.7)
 
@@ -32,42 +32,43 @@ export function Approach() {
 
   return (
     <>
-      <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
+      {/* The live readout sits in the heading's column, so it opens below the
+          text. It steps aside when the ending panel arrives: by then the drone
+          has stopped, and the two would otherwise overlap. */}
+      <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         <div className="scene-head" style={revealStyle(kHead, 12)}>
           <Kicker tone="control">07 — Approach</Kicker>
           <h2 className="title">Closing in on something it can only see.</h2>
           <p className="lead">It creeps forward and keeps turning to stay on target.</p>
         </div>
-      </div>
 
-      {/* what it is doing */}
-      <div
-        className="panel dark"
-        style={{
-          ...revealStyle(kTel, 14),
-          position: 'absolute',
-          left: 'clamp(34px,5vw,92px)',
-          top: '42%',
-          width: 'min(430px, 33vw)',
-          padding: '22px 26px 24px',
-        }}
-      >
-        <Kicker style={{ color: C.yellow }}>Right now</Kicker>
-        <div style={{ display: 'flex', gap: 28, marginTop: 18 }}>
-          <Stat value={speed.toFixed(2)} unit="m/s" label="creeping at" tone="control" />
-          <Stat value={d.commanded.toFixed(2)} unit="m" label="moved so far" tone="control" />
-        </div>
+        {/* what it is doing */}
         <div
+          className="panel dark"
           style={{
-            marginTop: 20,
-            paddingTop: 16,
-            borderTop: '1px solid rgba(255,255,255,0.14)',
-            fontSize: 'clamp(18px, 1.4vw, 22px)',
-            lineHeight: 1.45,
-            color: C.g300,
+            ...revealStyle(kTel, 14),
+            marginTop: 'clamp(14px, 2.6vh, 30px)',
+            width: 'min(430px, 33vw)',
+            padding: '22px 26px 24px',
           }}
         >
-          Off-centre, it stops moving and only turns. It never goes forward blind.
+          <Kicker style={{ color: C.yellow }}>Right now</Kicker>
+          <div style={{ display: 'flex', gap: 28, marginTop: 18 }}>
+            <Stat value={speed.toFixed(2)} unit="m/s" label="creeping at" tone="control" />
+            <Stat value={d.commanded.toFixed(2)} unit="m" label="moved so far" tone="control" />
+          </div>
+          <div
+            style={{
+              marginTop: 20,
+              paddingTop: 16,
+              borderTop: '1px solid rgba(255,255,255,0.14)',
+              fontSize: 'clamp(18px, 1.4vw, 22px)',
+              lineHeight: 1.45,
+              color: C.g300,
+            }}
+          >
+            Off-centre, it stops moving and only turns. It never goes forward blind.
+          </div>
         </div>
       </div>
 
@@ -78,7 +79,7 @@ export function Approach() {
           ...revealStyle(kDepth, 14),
           position: 'absolute',
           right: 'clamp(34px,5vw,92px)',
-          top: '14%',
+          top: 'max(14%, 122px)',
           width: 'min(450px, 34vw)',
           padding: '22px 26px 24px',
           borderLeft: `3px solid ${C.yellow}`,

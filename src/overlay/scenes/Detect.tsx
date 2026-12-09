@@ -24,50 +24,50 @@ export function Detect() {
 
   return (
     <>
-      <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
+      {/* The detector panel sits in the same column as the heading, so it
+          always opens below the text rather than over it. */}
+      <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         <div className="scene-head" style={revealStyle(kHead, 12)}>
           <Kicker tone="perception">03 — Detection</Kicker>
           <h2 className="title">What counts as the target.</h2>
           <p className="lead">YOLO proposes. Colour decides.</p>
         </div>
-      </div>
 
-      {/* the detector */}
-      <div
-        className="panel"
-        style={{
-          ...revealStyle(kYolo, 14),
-          position: 'absolute',
-          left: 'clamp(34px,5vw,92px)',
-          top: '38%',
-          width: 'min(430px, 33vw)',
-          padding: '22px 26px 24px',
-          borderLeft: `3px solid ${C.yellow}`,
-          borderTopLeftRadius: 0,
-          borderBottomLeftRadius: 0,
-        }}
-      >
-        <Kicker tone="perception">The detector</Kicker>
-        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '14px 0 0' }}>
-          It draws boxes and names them. These props are not what it was trained on, so its scores
-          stay low.
-        </p>
-
-        <div style={{ marginTop: 20 }}>
-          <div className="tiny" style={{ marginBottom: 8 }}>
-            How sure it is
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div style={{ flex: 1 }}>
-              <Meter value={conf} max={0.8} threshold={0.08} />
-            </div>
-            <span className="mono" style={{ fontSize: 26, fontWeight: 700, color: C.amber, minWidth: 74, textAlign: 'right' }}>
-              {conf.toFixed(2)}
-            </span>
-          </div>
-          <p style={{ fontSize: 17.5, lineHeight: 1.45, color: C.g600, margin: '12px 0 0' }}>
-            Low on its own is not a target. That is what the colour check is for.
+        {/* the detector */}
+        <div
+          className="panel"
+          style={{
+            ...revealStyle(kYolo, 14),
+            marginTop: 'clamp(14px, 2.6vh, 30px)',
+            width: 'min(430px, 33vw)',
+            padding: '22px 26px 24px',
+            borderLeft: `3px solid ${C.yellow}`,
+            borderTopLeftRadius: 0,
+            borderBottomLeftRadius: 0,
+          }}
+        >
+          <Kicker tone="perception">The detector</Kicker>
+          <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '14px 0 0' }}>
+            It draws boxes and names them. These props are not what it was trained on, so its scores
+            stay low.
           </p>
+
+          <div style={{ marginTop: 20 }}>
+            <div className="tiny" style={{ marginBottom: 8 }}>
+              How sure it is
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div style={{ flex: 1 }}>
+                <Meter value={conf} max={0.8} threshold={0.08} />
+              </div>
+              <span className="mono" style={{ fontSize: 26, fontWeight: 700, color: C.amber, minWidth: 74, textAlign: 'right' }}>
+                {conf.toFixed(2)}
+              </span>
+            </div>
+            <p style={{ fontSize: 17.5, lineHeight: 1.45, color: C.g600, margin: '12px 0 0' }}>
+              Low on its own is not a target. That is what the colour check is for.
+            </p>
+          </div>
         </div>
       </div>
 

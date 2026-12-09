@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useShow } from '../show/store'
 import { SCENES } from '../show/timeline'
+import { activeVideo } from '../overlay/videoControl'
 
 async function toggleFullscreen() {
   try {
@@ -72,12 +73,28 @@ export function useKeyboard() {
         case 'S':
           s.toggleStats()
           break
+        // The footage scenes: pause or play the video, and its sound.
+        case 'p':
+        case 'P':
+          handled = activeVideo.toggle()
+          break
+        case 'm':
+        case 'M':
+          handled = activeVideo.toggleMute()
+          break
+        // Side-by-side footage: shift the second clip by a tenth of a second.
+        case '[':
+          handled = activeVideo.nudge(-0.1)
+          break
+        case ']':
+          handled = activeVideo.nudge(0.1)
+          break
         default: {
-          // 1-9 jump straight to a scene. There are nine of them, so no
-          // modifier is needed any more.
-          const digit = /^Digit([1-9])$/.exec(e.code)
+          // 1-9 jump straight to a scene, and 0 to the tenth.
+          const digit = /^Digit([0-9])$/.exec(e.code)
           if (digit) {
-            const idx = Number(digit[1]) - 1
+            const n = Number(digit[1])
+            const idx = (n === 0 ? 10 : n) - 1
             if (idx >= 0 && idx < SCENES.length) s.goto(idx)
           } else {
             handled = false

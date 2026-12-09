@@ -15,7 +15,7 @@
 import * as THREE from 'three'
 import { ambient } from '../show/ambient'
 import { droneAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
-import { MISSION, sceneById } from '../show/timeline'
+import { MISSION, TOTAL_DURATION, sceneById } from '../show/timeline'
 import { clamp, drift, lerp, ramp, smootherstep } from '../lib/math'
 import { toWorld } from './Props'
 
@@ -79,7 +79,8 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     control: sceneById('control'),
     approach: sceneById('approach'),
     challenges: sceneById('challenges'),
-    closing: sceneById('closing'),
+    // The footage scenes share one slow orbit behind the video.
+    footage: sceneById('videoSim'),
   }
 
   /* --- 1. opening: a slow low orbit of the grounded airframe ----------- */
@@ -175,9 +176,9 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 8. closing: a slow orbit of the finished scene ----------------- */
-  const shotClosing: CamShot = (() => {
-    const k = ramp(t, S.closing.start, S.closing.end + 2)
+  /* --- footage: a slow orbit of the finished scene, blurred behind the video */
+  const shotFootage: CamShot = (() => {
+    const k = ramp(t, S.footage.start, TOTAL_DURATION + 2)
     const mid = dronePos.clone().lerp(signPos, 0.5)
     return {
       pos: orbit(mid, 1.5 + k * 1.1, lerp(1.3, 1.75, smootherstep(k)), lerp(0.45, 0.8, smootherstep(k))),
@@ -202,7 +203,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     { start: S.control.start, shot: shotControl },
     { start: S.approach.start, shot: shotApproach },
     { start: S.challenges.start, shot: shotAppendix },
-    { start: S.closing.start, shot: shotClosing },
+    { start: S.footage.start, shot: shotFootage },
   ]
 
   // Authored seconds the move takes. The beat's velocity profile is slowest at
@@ -254,7 +255,7 @@ export interface Layout {
 export function layoutAt(t: number): Layout {
   const detect = sceneById('detect').start
   const search = sceneById('search').start
-  const closing = sceneById('closing').start
+  const footage = sceneById('videoSim').start
 
   // Every one of these windows opens *after* its scene boundary, never across
   // it. A scene holds on its last frame, so a transition straddling a boundary
@@ -265,7 +266,7 @@ export function layoutAt(t: number): Layout {
   const hand = ramp(t, search + 0.3, search + 3.4)
   // It leaves once the drone has landed.
   const leave = ramp(t, MISSION.landTo - 1, MISSION.landTo + 1.5)
-  const gone = ramp(t, closing + 0.2, closing + 1.8)
+  const gone = ramp(t, footage + 0.2, footage + 1.8)
 
   const onboardWeight = clamp(smootherstep(appear) * (1 - smootherstep(hand)))
   const onboardShown = clamp(smootherstep(appear) * (1 - Math.max(smootherstep(leave), smootherstep(gone))))

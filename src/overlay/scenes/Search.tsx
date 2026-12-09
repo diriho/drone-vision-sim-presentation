@@ -28,7 +28,8 @@ export function Search() {
 
   return (
     <>
-      <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
+      {/* The dial sits in the heading's column, so it opens below the text. */}
+      <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         <div className="scene-head" style={revealStyle(kHead, 12)}>
           <Kicker tone="control">05 — Search</Kicker>
           <h2 className="title">Nobody tells it where to look.</h2>
@@ -36,50 +37,48 @@ export function Search() {
             It stays put and turns on the spot until the thing it was asked for comes into view.
           </p>
         </div>
-      </div>
 
-      {/* scan dial */}
-      <div
-        className="panel dark"
-        style={{
-          ...revealStyle(kDial, 14),
-          position: 'absolute',
-          left: 'clamp(34px,5vw,92px)',
-          bottom: 'clamp(70px,9vh,104px)',
-          width: 360,
-          padding: '18px 20px 18px',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Kicker style={{ color: C.yellow }}>Turning</Kicker>
-          <span className="mono" style={{ fontSize: 16, color: C.g400 }}>
-            {acquired ? 'STOPPED' : 'LOOKING'}
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', gap: 18, alignItems: 'center', marginTop: 14 }}>
-          <Dial degrees={swept} acquired={acquired} targetAt={335} />
-          <div style={{ flex: 1 }}>
-            <Readout
-              rows={[
-                ['Turned so far', `${swept.toFixed(0)}°`, C.yellow],
-                ['Position', 'held'],
-              ]}
-            />
-          </div>
-        </div>
-
+        {/* scan dial */}
         <div
+          className="panel dark"
           style={{
-            marginTop: 16,
-            paddingTop: 14,
-            borderTop: '1px solid rgba(255,255,255,0.14)',
-            fontSize: 'clamp(18px, 1.4vw, 22px)',
-            lineHeight: 1.45,
-            color: C.g300,
+            ...revealStyle(kDial, 14),
+            marginTop: 'clamp(14px, 2.6vh, 30px)',
+            width: 360,
+            padding: '18px 20px 18px',
           }}
         >
-          One full turn, no more. If nothing is found, it lands.
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <Kicker style={{ color: C.yellow }}>Turning</Kicker>
+            <span className="mono" style={{ fontSize: 16, color: C.g400 }}>
+              {acquired ? 'STOPPED' : 'LOOKING'}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', gap: 18, alignItems: 'center', marginTop: 14 }}>
+            <Dial degrees={swept} acquired={acquired} targetAt={335} />
+            <div style={{ flex: 1 }}>
+              <Readout
+                rows={[
+                  ['Turned so far', `${swept.toFixed(0)}°`, C.yellow],
+                  ['Position', 'held'],
+                ]}
+              />
+            </div>
+          </div>
+
+          <div
+            style={{
+              marginTop: 16,
+              paddingTop: 14,
+              borderTop: '1px solid rgba(255,255,255,0.14)',
+              fontSize: 'clamp(18px, 1.4vw, 22px)',
+              lineHeight: 1.45,
+              color: C.g300,
+            }}
+          >
+            One full turn, no more. If nothing is found, it lands.
+          </div>
         </div>
       </div>
 

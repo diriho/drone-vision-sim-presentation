@@ -33,7 +33,9 @@ export type SceneId =
   | 'control'
   | 'approach'
   | 'challenges'
-  | 'closing'
+  | 'videoSim'
+  | 'videoDuck'
+  | 'videoMulti'
 
 export interface Scene {
   id: SceneId
@@ -60,9 +62,12 @@ const RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
   // The approach now carries the stop, the hold and the landing too.
   { id: 'approach', title: 'Approach', subtitle: 'Creep in, stop, land', duration: 44, beat: 11 },
   { id: 'challenges', title: 'Challenges', subtitle: 'Appendix - what was hard', duration: 30, beat: 6, appendix: true },
-  // The close hands over to the demo. A 'demo' scene goes after this one:
-  // add it to SceneId, to this table, and to Overlay.tsx.
-  { id: 'closing', title: 'Close', subtitle: 'Up next - the demo', duration: 10, beat: 5 },
+  // The show ends on footage. Each video scene's beat is only its fade-in; the
+  // video itself plays on its own clock (see overlay/scenes/Video.tsx), and the
+  // captions and file names live in show/videos.ts.
+  { id: 'videoSim', title: 'Simulation', subtitle: 'Simulator and camera dashboard', duration: 6, beat: 2.5 },
+  { id: 'videoDuck', title: 'Duck landing', subtitle: 'Real flight - the duck', duration: 6, beat: 2.5 },
+  { id: 'videoMulti', title: 'Dashboard + room', subtitle: 'Real flight - side by side', duration: 6, beat: 2.5 },
 ]
 
 export const SCENES: Scene[] = (() => {

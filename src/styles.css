@@ -122,7 +122,9 @@ h1.display {
 }
 
 h2.title {
-  font-size: clamp(38px, 3.9vw, 60px);
+  /* Height-aware as well as width-aware: on a short window the heading shrinks
+     so the panel that opens beneath it still fits. 1080p is unchanged. */
+  font-size: clamp(34px, min(3.9vw, 7vh), 60px);
   font-weight: 700;
   letter-spacing: -0.028em;
   line-height: 1.03;
@@ -144,7 +146,7 @@ h3.sub {
 }
 
 .lead {
-  font-size: clamp(23px, 1.85vw, 30px);
+  font-size: clamp(20px, min(1.85vw, 3.4vh), 30px);
   line-height: 1.45;
   color: var(--g700);
   font-weight: 400;
@@ -675,4 +677,31 @@ kbd {
   .fade-up {
     animation-duration: 0.01ms;
   }
+}
+
+/* ---------------- footage scenes ---------------- */
+
+.video-btn {
+  pointer-events: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  background: transparent;
+  border: 1px solid var(--g300);
+  color: var(--g600);
+  padding: 2px 9px;
+  border-radius: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+
+.video-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.video-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

@@ -12,7 +12,7 @@ import { Localize } from './scenes/Localize'
 import { Search } from './scenes/Search'
 import { Control } from './scenes/Control'
 import { Approach } from './scenes/Approach'
-import { Closing } from './scenes/Closing'
+import { Video } from './scenes/Video'
 import { Challenges } from './scenes/Appendix'
 import { SceneBadge } from './SceneBadge'
 
@@ -49,8 +49,8 @@ export function Overlay() {
       {id === 'search' && <Search />}
       {id === 'control' && <Control />}
       {id === 'approach' && <Approach />}
-      {id === 'closing' && <Closing />}
       {id === 'challenges' && <Challenges />}
+      {(id === 'videoSim' || id === 'videoDuck' || id === 'videoMulti') && <Video key={id} scene={id} />}
       {/* After the scene, so a scene's scrim can never wash it out. */}
       <SceneBadge />
     </>

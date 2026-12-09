@@ -24,7 +24,8 @@ export function Localize() {
 
   return (
     <>
-      <div className="stage-pad" style={{ alignItems: 'flex-start' }}>
+      {/* The scale sits in the heading's column, so it opens below the text. */}
+      <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         <div className="scene-head" style={revealStyle(kHead, 12)}>
           <Kicker tone="perception">04 — Aiming</Kicker>
           <h2 className="title">One number steers the whole flight.</h2>
@@ -32,36 +33,34 @@ export function Localize() {
             Not metres. How far off-centre the target <em>looks</em>.
           </p>
         </div>
-      </div>
 
-      {/* the scale */}
-      <div
-        className="panel"
-        style={{
-          ...revealStyle(kScale, 14),
-          position: 'absolute',
-          left: 'clamp(34px,5vw,92px)',
-          top: '42%',
-          width: 'min(560px, 42vw)',
-          padding: '24px 26px 26px',
-          borderLeft: `3px solid ${C.yellow}`,
-          borderTopLeftRadius: 0,
-          borderBottomLeftRadius: 0,
-        }}
-      >
-        <Kicker tone="perception">Off-centre, right now</Kicker>
+        {/* the scale */}
         <div
-          className="mono"
-          style={{ fontSize: 56, fontWeight: 700, letterSpacing: '-0.03em', color: C.amber, marginTop: 10 }}
+          className="panel"
+          style={{
+            ...revealStyle(kScale, 14),
+            marginTop: 'clamp(14px, 2.6vh, 30px)',
+            width: 'min(560px, 42vw)',
+            padding: '24px 26px 26px',
+            borderLeft: `3px solid ${C.yellow}`,
+            borderTopLeftRadius: 0,
+            borderBottomLeftRadius: 0,
+          }}
         >
-          {tm.errorX >= 0 ? '+' : ''}
-          {tm.errorX.toFixed(2)}
+          <Kicker tone="perception">Off-centre, right now</Kicker>
+          <div
+            className="mono"
+            style={{ fontSize: 56, fontWeight: 700, letterSpacing: '-0.03em', color: C.amber, marginTop: 10 }}
+          >
+            {tm.errorX >= 0 ? '+' : ''}
+            {tm.errorX.toFixed(2)}
+          </div>
+          <Scale value={tm.errorX} />
+          <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '20px 0 0' }}>
+            Middle of the picture is <strong>0</strong>. The left edge is <strong>−1</strong>, the right
+            edge is <strong>+1</strong>.
+          </p>
         </div>
-        <Scale value={tm.errorX} />
-        <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '20px 0 0' }}>
-          Middle of the picture is <strong>0</strong>. The left edge is <strong>−1</strong>, the right
-          edge is <strong>+1</strong>.
-        </p>
       </div>
 
       {/* why it is enough */}
