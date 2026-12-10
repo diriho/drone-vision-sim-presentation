@@ -15,9 +15,13 @@
 import * as THREE from 'three'
 import { ambient } from '../show/ambient'
 import { droneAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
-import { MISSION, TOTAL_DURATION, sceneById } from '../show/timeline'
+import { MISSION, TOTAL_DURATION, approachStart, centerStart, sceneById } from '../show/timeline'
 import { clamp, drift, lerp, ramp, smootherstep } from '../lib/math'
 import { toWorld } from './Props'
+import { CONTROL } from '../show/facts'
+
+/** Hover height, world meters. */
+const HOVER_ALT = CONTROL.takeoffAlt
 
 export interface CamShot {
   pos: THREE.Vector3
@@ -74,10 +78,8 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     title: sceneById('title'),
     arch: sceneById('architecture'),
     detect: sceneById('detect'),
-    localize: sceneById('localize'),
     search: sceneById('search'),
-    control: sceneById('control'),
-    approach: sceneById('approach'),
+    hold: sceneById('hold'),
     challenges: sceneById('challenges'),
     // The footage scenes share one slow orbit behind the video.
     footage: sceneById('videoSim'),
@@ -111,9 +113,9 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
-  /* --- 3-4. perception: the external camera is the inset, held steady -- */
+  /* --- 3. perception: the external camera is the inset, held steady ---- */
   const shotPerception: CamShot = (() => {
-    const k = ramp(t, S.detect.start, S.localize.end)
+    const k = ramp(t, S.detect.start, S.detect.end)
     const a = 0.55 + k * 0.9
     return {
       pos: orbit(dronePos, a, 1.25, 0.38),
@@ -122,9 +124,27 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     }
   })()
 
+  /* --- 4. hold: close and low beside the hovering drone, so the drift and
+   *        the lean back against it both read. A slow drift of the orbit. */
+  const shotHold: CamShot = (() => {
+    const k = ramp(t, S.hold.start, S.hold.end)
+    // The hover spot at hover height, not the airframe: the camera must stay
+    // put so the gust and the sag read as the drone moving.
+    const center = v(0, HOVER_ALT, 0)
+    const pos = orbit(center, 0.35 + k * 0.35, lerp(1.0, 0.86, smootherstep(k)), 0.12)
+    // Aim a little left of the drone so it sits right of the text panel.
+    const dir = center.clone().sub(pos).setY(0).normalize()
+    const right = v(-dir.z, 0, dir.x)
+    return {
+      pos,
+      look: center.clone().add(v(0, -0.07, 0)).sub(right.multiplyScalar(0.1)),
+      fov: 32,
+    }
+  })()
+
   /* --- 5. search: high three-quarter view so the yaw sweep reads ------- */
   const shotSearch: CamShot = (() => {
-    const k = ramp(t, S.search.start, S.search.end)
+    const k = ramp(t, S.search.start, centerStart())
     return {
       pos: v(
         lerp(1.78, 1.42, smootherstep(k)),
@@ -138,7 +158,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
 
   /* --- 6. control: side-on, drone and sign both in frame --------------- */
   const shotControl: CamShot = (() => {
-    const k = ramp(t, S.control.start, S.control.end)
+    const k = ramp(t, centerStart(), approachStart())
     const mid = dronePos.clone().lerp(signPos, 0.35)
     return {
       pos: orbit(mid, -0.15 + k * 0.45, lerp(2.15, 1.85, smootherstep(k)), lerp(0.95, 0.78, smootherstep(k))),
@@ -150,7 +170,7 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
   /* --- 7. approach: a tracking camera that leads the drone in, then
    *        settles while the drone stops and lands --------------------- */
   const shotApproach: CamShot = (() => {
-    const k = ramp(t, S.approach.start, S.approach.end)
+    const k = ramp(t, approachStart(), S.search.end)
     // Start wide and to the side, end close over the shoulder.
     const side = v(
       Math.cos(SIGN_BEARING + Math.PI / 2),
@@ -199,9 +219,10 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
     { start: S.title.start, shot: shotTitle },
     { start: S.arch.start, shot: shotArch },
     { start: S.detect.start, shot: shotPerception },
+    { start: S.hold.start, shot: shotHold },
     { start: S.search.start, shot: shotSearch },
-    { start: S.control.start, shot: shotControl },
-    { start: S.approach.start, shot: shotApproach },
+    { start: centerStart(), shot: shotControl },
+    { start: approachStart(), shot: shotApproach },
     { start: S.challenges.start, shot: shotAppendix },
     { start: S.footage.start, shot: shotFootage },
   ]
@@ -222,6 +243,15 @@ export function cameraAt(t: number, amb = ambient()): CamShot {
   let out = legs[i].shot
   if (i > 0 && t < legs[i].start + TRAVEL) {
     out = blendArc(legs[i - 1].shot, out, ramp(t, legs[i].start, legs[i].start + TRAVEL))
+  }
+
+  // Find mission: aim a little left of the action so the drone stays clear
+  // of the step chain down the left of the slide.
+  const pan = ramp(t, S.search.start, S.search.start + TRAVEL) * (1 - ramp(t, S.challenges.start, S.challenges.start + TRAVEL))
+  if (pan > 0) {
+    const fwd = out.look.clone().sub(out.pos)
+    const right = v(-fwd.z, 0, fwd.x).normalize()
+    out.look.sub(right.multiplyScalar(fwd.length() * 0.22 * smootherstep(pan)))
   }
 
   // Hand-held float, on the ambient clock rather than show time. This is what
@@ -250,11 +280,13 @@ export interface Layout {
    * views come back for the search, the approach and the stop.
    */
   externalShown: number
+  /** 0-1: how much the onboard inset grows while the drone centers and approaches. */
+  insetGrow: number
 }
 
 export function layoutAt(t: number): Layout {
   const detect = sceneById('detect').start
-  const search = sceneById('search').start
+  const hold = sceneById('hold').start
   const footage = sceneById('videoSim').start
 
   // Every one of these windows opens *after* its scene boundary, never across
@@ -262,16 +294,18 @@ export function layoutAt(t: number): Layout {
   // would be left frozen half-finished while the presenter talked over it.
   // Onboard appears as the detection scene opens, and takes the stage.
   const appear = ramp(t, detect + 0.3, detect + 3.6)
-  // It hands the stage back to the external camera for the search.
-  const hand = ramp(t, search + 0.3, search + 3.4)
+  // It hands the stage back to the external camera as the hold scene opens.
+  const hand = ramp(t, hold + 0.3, hold + 3.4)
   // It leaves once the drone has landed.
-  const leave = ramp(t, MISSION.landTo - 1, MISSION.landTo + 1.5)
+  // (before touchdown: on the floor the camera sits below it and sees nothing)
+  const leave = ramp(t, MISSION.landTo - 4.5, MISSION.landTo - 2.5)
   const gone = ramp(t, footage + 0.2, footage + 1.8)
 
   const onboardWeight = clamp(smootherstep(appear) * (1 - smootherstep(hand)))
   const onboardShown = clamp(smootherstep(appear) * (1 - Math.max(smootherstep(leave), smootherstep(gone))))
   const externalShown = 1 - smootherstep(ramp(onboardWeight, 0.3, 0.72))
-  return { onboardWeight, onboardShown, externalShown }
+  const insetGrow = smootherstep(ramp(t, centerStart() - 1, centerStart() + 2)) * (1 - smootherstep(leave))
+  return { onboardWeight, onboardShown, externalShown, insetGrow }
 }
 
 /**

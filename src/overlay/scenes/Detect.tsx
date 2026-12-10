@@ -1,110 +1,76 @@
 /**
- * Scene 3 - detection.
+ * Scene 3 - detection, with the model the real drone flew (branch
+ * control/flight-tests, yolo-dashboard/server.py).
  *
- * Two halves: the detector proposes a box, the colour check confirms it. The
- * honest point of the scene is that neither alone is the detector - a box is
- * only a target when the name and the colour both agree.
+ * YOLOE is prompted with words ("rubber duck", "ball", "water bottle"); the
+ * names become text embeddings and the model boxes whatever matches them,
+ * with no training on our props. It runs on the laptop at about 2 fps against
+ * an ~8 fps camera, so the target's box is held between detections. Frames are
+ * undistorted and contrast-lifted (CLAHE) first; boxes need confidence >= 0.25.
+ *
+ * The 3D feed in this scene is the simulator, which ran stock YOLO on COCO
+ * classes - that is why the duckie there reads as "sports_ball".
  */
 
 import { C } from '../../ui/theme'
-import { colorShareAt, confidenceAt } from '../../show/flightPlan'
-import { reveal, revealStyle, useLive, useSceneTime } from '../hooks'
-import { Chip, Kicker, Meter } from '../parts'
+import { reveal, revealStyle, useSceneTime } from '../hooks'
+import { Kicker } from '../parts'
+
+const STEPS = [
+  { head: 'Prompt with words', body: '"rubber duck", "ball", "water bottle" become text embeddings.' },
+  { head: 'Clean up the frame', body: 'Straighten the fisheye and lift the contrast.' },
+  { head: 'Detect', body: 'Box anything matching a name with confidence ≥ 0.25.' },
+  { head: 'Hold the lock', body: 'The model runs at ~2 fps, so the target\'s box is held between detections.' },
+]
 
 export function Detect() {
   const l = useSceneTime('detect')
-  const t = useLive()
 
   const kHead = reveal(l, 0.3, 0.7)
-  const kYolo = reveal(l, 4.0, 0.7)
-  const kVerdict = reveal(l, 25.0, 0.7)
-
-  const conf = confidenceAt(t, 'stopSign')
-  const share = colorShareAt(t, 'stopSign')
+  const kSteps = reveal(l, 4.0, 0.7)
 
   return (
     <>
-      {/* The detector panel sits in the same column as the heading, so it
-          always opens below the text rather than over it. */}
       <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         <div className="scene-head" style={revealStyle(kHead, 12)}>
           <Kicker tone="perception">03 — Detection</Kicker>
-          <h2 className="title">What counts as the target.</h2>
-          <p className="lead">YOLO proposes. Colour decides.</p>
+          <h2 className="title">YOLOE: detection by name.</h2>
+          <p className="lead">An open-vocabulary model. No training on our objects.</p>
         </div>
 
-        {/* the detector */}
-        <div
-          className="panel"
-          style={{
-            ...revealStyle(kYolo, 14),
-            marginTop: 'clamp(14px, 2.6vh, 30px)',
-            width: 'min(430px, 33vw)',
-            padding: '22px 26px 24px',
-            borderLeft: `3px solid ${C.yellow}`,
-            borderTopLeftRadius: 0,
-            borderBottomLeftRadius: 0,
-          }}
-        >
-          <Kicker tone="perception">The detector</Kicker>
-          <p style={{ fontSize: 'clamp(19px, 1.5vw, 24px)', lineHeight: 1.45, color: C.g700, margin: '14px 0 0' }}>
-            It draws boxes and names them. These props are not what it was trained on, so its scores
-            stay low.
-          </p>
-
-          <div style={{ marginTop: 20 }}>
-            <div className="tiny" style={{ marginBottom: 8 }}>
-              How sure it is
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <div style={{ flex: 1 }}>
-                <Meter value={conf} max={0.8} threshold={0.08} />
-              </div>
-              <span className="mono" style={{ fontSize: 26, fontWeight: 700, color: C.amber, minWidth: 74, textAlign: 'right' }}>
-                {conf.toFixed(2)}
-              </span>
-            </div>
-            <p style={{ fontSize: 17.5, lineHeight: 1.45, color: C.g600, margin: '12px 0 0' }}>
-              Low on its own is not a target. That is what the colour check is for.
-            </p>
-          </div>
-        </div>
       </div>
 
-      {/* the verdict */}
       <div
-        className="panel dark"
+        className="panel"
         style={{
-          ...revealStyle(kVerdict, 12),
+          ...revealStyle(kSteps, 14),
           position: 'absolute',
-          right: 'clamp(34px,5vw,92px)',
-          bottom: 'clamp(62px,7.8vh,96px)',
-          width: 'min(440px, 34vw)',
-          padding: '20px 26px 22px',
+          right: 'clamp(24px,3vw,56px)',
+          bottom: '12.2vh', // level with the bottom of the onboard feed (Stage.tsx fullRect)
+          width: 'min(380px, 26vw)',
+          padding: '18px 22px 20px',
+          borderLeft: `3px solid ${C.yellow}`,
+          borderTopLeftRadius: 0,
+          borderBottomLeftRadius: 0,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Kicker tone="perception" style={{ color: C.yellow }}>
-            A target needs all four
-          </Kicker>
-          <Chip status="built" />
-        </div>
-        <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
-          <Row ok={conf >= 0.08} label="confidence level" />
-          <Row ok label="the name we asked for" />
-          <Row ok={share >= 0.08} label="the color we expect" />
+        <Kicker tone="perception">How it works</Kicker>
+        <div style={{ marginTop: 14, display: 'grid', gap: 14 }}>
+          {STEPS.map((s, i) => (
+            <div key={s.head} style={{ ...revealStyle(reveal(l, 4.6 + i * 2.4, 0.6), 6), display: 'flex', gap: 14 }}>
+              <span className="mono" style={{ fontSize: 20, fontWeight: 700, color: C.amber, width: 18 }}>
+                {i + 1}
+              </span>
+              <div>
+                <div style={{ fontSize: 'clamp(18px, 1.4vw, 22px)', fontWeight: 700, color: C.black }}>{s.head}</div>
+                <div style={{ fontSize: 'clamp(16px, 1.2vw, 19px)', lineHeight: 1.4, color: C.g600, marginTop: 3 }}>
+                  {s.body}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </>
   )
 }
-
-function Row({ ok, label }: { ok: boolean; label: string }) {
-  return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-      <span style={{ color: ok ? C.yellow : C.g500, width: 18, fontSize: 20 }}>{ok ? '✓' : '·'}</span>
-      <span style={{ fontSize: 'clamp(18px, 1.4vw, 22px)', color: ok ? C.white : C.g400 }}>{label}</span>
-    </div>
-  )
-}
-

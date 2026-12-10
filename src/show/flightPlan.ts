@@ -2,7 +2,7 @@
  * The simulated mission, as a pure function of show time.
  *
  * Layout and behaviour follow the repository:
- *   - world is metres; the spawn is (0, 0) and the drone faces +Y, as in
+ *   - world is meters; the spawn is (0, 0) and the drone faces +Y, as in
  *     maps/tag_sandbox/frames.yaml
  *   - the duckie sits at (0.16, 0.38), close and right of the nose
  *   - the stop sign sits at (-0.42, 0.90), to the left
@@ -18,7 +18,7 @@
 
 import { ambient } from './ambient'
 import { CONTROL, TARGETS } from './facts'
-import { MISSION, local, sceneById } from './timeline'
+import { MISSION, centerStart, local, sceneById } from './timeline'
 import { clamp, drift, lerp, ramp, smootherstep, wrapPi } from '../lib/math'
 
 const SPAWN_YAW = Math.PI / 2 // facing +Y
@@ -78,7 +78,7 @@ export interface DroneState {
   armed: boolean
   phase: Phase
   mode: 'AUTO.TAKEOFF' | 'OFFBOARD' | 'AUTO.LAND' | 'STANDBY'
-  /** Metres of forward motion commanded so far during the approach. */
+  /** Meters of forward motion commanded so far during the approach. */
   commanded: number
   /** Which prop the mission is currently chasing, if any. */
   target: 'duckie' | 'stopSign' | null
@@ -98,8 +98,6 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
   const sArch = sceneById('architecture')
   const sDetect = sceneById('detect')
   const sSearch = sceneById('search')
-  const sControl = sceneById('control')
-  const sApproach = sceneById('approach')
 
   // --- grounded, spooling up -------------------------------------------
   if (t < sTitle.start + 6) {
@@ -125,17 +123,18 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
 
   // --- OFFBOARD handoff, then hover while perception is explained -------
   // Detection is shown on the stop sign, so the drone turns to face it as the
-  // scene opens; it turns back to the spawn heading for the aiming scene.
+  // scene opens; it turns back to the spawn heading for the hold scene.
   if (t < sDetect.end) {
     sp.yaw = SIGN_BEARING
     phase = t < sDetect.start + 3 ? 'handoff' : 'hover'
     target = phase === 'hover' ? 'stopSign' : null
     return { sp, phase, commanded, target }
   }
-  if (t < sSearch.start + 2) {
-    // Perception scenes: the airframe holds its pose; only the camera work moves.
+  if (t < sSearch.start + HOVER_WAIT) {
+    // The hold scene, then the opening of the find mission: hovering, waiting
+    // for a target name. The drift and the lean back against it are added to
+    // the airframe in droneAt (see holdDisturbance).
     phase = 'hover'
-    target = 'duckie'
     return { sp, phase, commanded, target }
   }
 
@@ -147,7 +146,7 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
    * full turn - which is why the sweep budget is one turn plus margin.
    */
   target = 'stopSign'
-  const searchFrom = sSearch.start + 2
+  const searchFrom = sSearch.start + HOVER_WAIT
   // Clockwise travel from the spawn heading to the heading that puts the sign
   // at the edge of the acquisition gate.
   const ACQUIRE_ERR = 0.46 // normalised image error at which the gate accepts it
@@ -170,8 +169,8 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
    * handful of discrete steps the real node takes, not a smooth slew.
    * 
    */
-  const centerFrom = Math.max(searchTo, sControl.start)
-  const centerTo = sControl.start + 16
+  const centerFrom = Math.max(searchTo, centerStart())
+  const centerTo = centerStart() + 16
   if (t < centerTo) {
     phase = t < centerFrom ? 'search' : 'center'
     sp.yaw = steppedCentering(t, centerFrom, centerTo, sweptYaw, SIGN_BEARING)
@@ -179,8 +178,8 @@ function setpointAt(t: number): { sp: Setpoint; phase: Phase; commanded: number;
   }
   sp.yaw = SIGN_BEARING
 
-  // Centred and holding for object_centering_hold_seconds before moving.
-  if (t < sApproach.start + 2) {
+  // Centerd and holding for object_centering_hold_seconds before moving.
+  if (t < MISSION.approachFrom) {
     phase = 'center'
     return { sp, phase, commanded, target }
   }
@@ -321,6 +320,9 @@ function integrate(to: number): Cached {
  * than a hovering aircraft. So the mission freezes when the beat settles and
  * the wander carries on.
  */
+/** Authored seconds the find mission hovers, waiting for a target name, before it searches. */
+const HOVER_WAIT = 5
+
 export function droneAt(t: number, amb = ambient()): DroneState {
   const { sp, phase, commanded, target } = setpointAt(t)
   const s = integrate(t)
@@ -337,13 +339,18 @@ export function droneAt(t: number, amb = ambient()): DroneState {
   const ax = WN_XY * WN_XY * (sp.x - s.x) - 2 * WN_XY * s.vx
   const ay = WN_XY * WN_XY * (sp.y - s.y) - 2 * WN_XY * s.vy
   const yaw = s.yaw + jyaw
+  // Hold scene: gusts sideways, and the lean back against them.
+  const hd = holdDisturbance(t, amb)
   // Body axes: forward = heading, right = heading - 90 deg.
   const fwd = ax * Math.cos(yaw) + ay * Math.sin(yaw)
   const right = ax * Math.sin(yaw) - ay * Math.cos(yaw)
   const TILT_PER_G = 0.16
   const MAX_TILT = 0.17
-  const pitch = clamp(fwd * TILT_PER_G, -MAX_TILT, MAX_TILT) + drift(amb, 5, 0.9) * 0.007 * air
-  const roll = clamp(right * TILT_PER_G, -MAX_TILT, MAX_TILT) + drift(amb, 6, 0.85) * 0.007 * air
+  // The lean is in map axes; project it onto the body's pitch and roll.
+  const leanFwd = hd.leanX * Math.cos(yaw) + hd.leanY * Math.sin(yaw)
+  const leanRight = hd.leanX * Math.sin(yaw) - hd.leanY * Math.cos(yaw)
+  const pitch = clamp(fwd * TILT_PER_G + leanFwd, -MAX_TILT, MAX_TILT) + drift(amb, 5, 0.9) * 0.007 * air
+  const roll = clamp(right * TILT_PER_G + leanRight, -MAX_TILT, MAX_TILT) + drift(amb, 6, 0.85) * 0.007 * air
 
   const armed = phase !== 'idle' && phase !== 'disarmed'
   const spoolUp = ramp(t, sceneById('title').start + 6, sceneById('title').start + 13)
@@ -366,9 +373,9 @@ export function droneAt(t: number, amb = ambient()): DroneState {
 
   return {
     sp,
-    x: s.x + jx,
-    y: s.y + jy,
-    z: s.z + jz,
+    x: s.x + jx + hd.dx,
+    y: s.y + jy + hd.dy,
+    z: s.z + jz + hd.dz,
     yaw,
     roll,
     pitch,
@@ -396,7 +403,7 @@ export interface Telemetry {
   area: number
   /** Area relative to the area when the approach began. */
   growth: number
-  /** Straight-line range, metres. Geometry of the scene, not a sensor reading. */
+  /** Straight-line range, meters. Geometry of the scene, not a sensor reading. */
   range: number
   /** Degrees of bearing error between the nose and the target. */
   bearingError: number
@@ -438,9 +445,9 @@ export function signVisible(t: number): boolean {
  */
 export function confidenceAt(t: number, which: 'duckie' | 'stopSign'): number {
   const tm = telemetryAt(t, which)
-  const centred = 1 - clamp(Math.abs(tm.errorX) / 1.0)
+  const centered = 1 - clamp(Math.abs(tm.errorX) / 1.0)
   const big = clamp(tm.area / 0.03)
-  const base = 0.09 + 0.34 * centred * (0.45 + 0.55 * big)
+  const base = 0.09 + 0.34 * centered * (0.45 + 0.55 * big)
   return clamp(base + drift(t, which === 'duckie' ? 7 : 8, 2.4) * 0.035, 0.04, 0.62)
 }
 
@@ -484,6 +491,71 @@ export function sweepDegrees(t: number): number {
   const l = local(t, 'search')
   if (l <= 0) return 0
   return turned
+}
+
+/* ------------------------------------------------------------------ *
+ * Hold scene: drift, seen by optical flow, corrected by the velocity PID
+ * ------------------------------------------------------------------ */
+
+/** Where the push comes from in the hold scene, as a map direction. */
+const HOLD_DIR = { x: 1, y: 0 }
+/** Peak drift, meters; how fast a gust builds and is pulled back, seconds. */
+const HOLD_PEAK = 0.06
+const HOLD_TAU = 1.0
+/** One cycle while the scene holds: a sideways gust, then a lift. */
+const HOLD_PERIOD = 13
+/** Seconds into the cycle at which the lift starts, and how long it lasts. */
+const HOLD_LIFT_AT = 6.5
+const HOLD_LIFT_FOR = 5
+/** Peak height gained in the lift, meters; ILLUSTRATIVE. Upward on purpose,
+ *  so the drone never dips toward the floor. */
+const HOLD_LIFT = 0.04
+/** Thrust change per meter of height error: the altitude PID's Kp
+ *  (config/z_pid_birdie.yaml), so the readout has its real scale. */
+const ALT_KP = 0.06
+/** Lean per m/s of drift, rad: the velocity PID's tilt command, exaggerated
+ *  enough to read at this distance. ILLUSTRATIVE, like the gust itself. */
+const HOLD_LEAN = 0.8
+
+/**
+ * Disturbances on the ambient clock, so the held frame stays alive while the
+ * presenter talks. Each cycle is a sideways gust, d(u) = A (u/tau) e^(1 - u/tau),
+ * which the flow + PID loop leans back against; then a smooth lift (a raised
+ * cosine) that the altitude loop trims back with less thrust. Faded in as the
+ * scene opens and out as the search begins, so nothing jumps.
+ */
+export function holdDisturbance(
+  t: number,
+  amb = ambient(),
+): { dx: number; dy: number; dz: number; v: number; lean: number; leanX: number; leanY: number } {
+  const h = sceneById('hold')
+  const gain = ramp(t, h.start + 2, h.start + 5) * (1 - ramp(t, h.end, h.end + 2))
+  if (gain <= 0) return { dx: 0, dy: 0, dz: 0, v: 0, lean: 0, leanX: 0, leanY: 0 }
+  const c = amb % HOLD_PERIOD
+  let d = 0
+  let v = 0
+  if (c < HOLD_LIFT_AT) {
+    const u = c / HOLD_TAU
+    const e = Math.exp(1 - u)
+    d = gain * HOLD_PEAK * u * e
+    v = (gain * HOLD_PEAK * e * (1 - u)) / HOLD_TAU
+  }
+  const w = clamp((c - HOLD_LIFT_AT) / HOLD_LIFT_FOR)
+  const dz = gain * HOLD_LIFT * 0.5 * (1 - Math.cos(2 * Math.PI * w))
+  const lean = -HOLD_LEAN * v
+  return { dx: HOLD_DIR.x * d, dy: HOLD_DIR.y * d, dz, v, lean, leanX: HOLD_DIR.x * lean, leanY: HOLD_DIR.y * lean }
+}
+
+/** What the hold scene reads out: drift and lean back, height gained and the thrust cut. */
+export function holdTelemetry(t: number): { drift: number; leanDeg: number; offset: number; heightErr: number; thrust: number } {
+  const hd = holdDisturbance(t)
+  return {
+    drift: Math.abs(hd.v),
+    leanDeg: Math.abs((hd.lean * 180) / Math.PI),
+    offset: Math.hypot(hd.dx, hd.dy),
+    heightErr: hd.dz,
+    thrust: ALT_KP * hd.dz,
+  }
 }
 
 export { SIGN_BEARING, SIGN_RANGE, APPROACH_TRAVEL }

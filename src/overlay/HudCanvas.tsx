@@ -12,13 +12,13 @@ import * as THREE from 'three'
 import { ambient } from '../show/ambient'
 import { useShow } from '../show/store'
 import { viewState, type Rect } from '../three/viewState'
-import { projectBox, projectPoint, type Box2 } from './projection'
-import { DUCKIE, STOP_SIGN, colorShareAt, confidenceAt, droneAt } from '../show/flightPlan'
+import { projectBox, type Box2 } from './projection'
+import { DUCKIE, STOP_SIGN, colorShareAt, confidenceAt, droneAt, holdDisturbance } from '../show/flightPlan'
 import { toWorld } from '../three/Props'
-import { MISSION, sceneById } from '../show/timeline'
+import { MISSION, sceneById, centerStart } from '../show/timeline'
 import { C } from '../ui/theme'
-import { lerp, ramp, smootherstep } from '../lib/math'
-import { CONTROL, DETECTOR } from '../show/facts'
+import { ramp } from '../lib/math'
+import { DETECTOR } from '../show/facts'
 
 const FONT = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace'
 
@@ -40,7 +40,7 @@ const PROPS: PropDef[] = [
     half: new THREE.Vector3(0.035, 0.042, 0.04),
     coco: 'sports_ball',
     cocoId: 32,
-    label: 'duckie',
+    label: 'rubber duck',
     color: 'yellow',
     swatch: C.yellow,
   },
@@ -221,10 +221,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
 
   const S = {
     detect: sceneById('detect'),
-    localize: sceneById('localize'),
     search: sceneById('search'),
-    control: sceneById('control'),
-    approach: sceneById('approach'),
   }
 
   /* ---- external viewport chrome (only while it is an inset) ---- */
@@ -239,7 +236,6 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   }
 
   if (shown < 0.02 || !cam || onb.w < 20) {
-    drawExternalAnnotations(g, t, d)
     return
   }
 
@@ -255,7 +251,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   g.strokeRect(onb.x + 0.5, onb.y + 0.5, onb.w - 1, onb.h - 1)
   frameCorners(g, onb, C.yellow, Math.min(20, onb.w * 0.08), 0.85)
 
-  const big = weight > 0.45
+  const big = weight > 0.45 || onb.w > 280
   const fs = big ? 14 : 9
 
   // top strip: what the feed is
@@ -280,7 +276,7 @@ function paint(g: CanvasRenderingContext2D, t: number) {
   g.fill()
   g.restore()
 
-  // crosshair at the image centre
+  // crosshair at the image center
   const ccx = onb.x + onb.w / 2
   const ccy = onb.y + onb.h / 2
   const crossOn =
@@ -308,9 +304,15 @@ function paint(g: CanvasRenderingContext2D, t: number) {
       g.textAlign = 'left'
       g.textBaseline = 'middle'
       g.fillStyle = C.white
-      g.fillText('MIDDLE OF THE PICTURE', ccx + L + 6, ccy)
+      if (weight > 0.45) g.fillText('MIDDLE OF THE PICTURE', ccx + L + 6, ccy)
     }
     g.restore()
+  }
+
+  /* ---- optical flow, while the stabilization scene holds ---- */
+  const H = sceneById('hold')
+  if (t >= S.detect.end && t < S.search.start) {
+    drawFlow(g, onb, t, amb, shown * ramp(t, H.start + 1, H.start + 3) * (1 - ramp(t, H.end, H.end + 1.5)))
   }
 
   /* ---- detections ---- */
@@ -337,6 +339,10 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     // the search finds it.
     if (p.key === 'stopSign' && t >= S.detect.end) a *= ramp(t, S.search.start + 6, S.search.start + 8)
     if (p.key === 'duckie' && t > S.search.start + 4) a *= 1 - ramp(t, S.search.start + 4, S.search.start + 8)
+    // The hold scene is about holding still, not detection: no boxes, and the
+    // duck's box fades back in as the search opens.
+    if (t >= S.detect.end && t < S.search.start) continue
+    if (p.key === 'duckie' && t >= S.search.start) a *= ramp(t, S.search.start, S.search.start + 1.5)
     if (a < 0.02) continue
 
     drawDetection(g, {
@@ -354,23 +360,13 @@ function paint(g: CanvasRenderingContext2D, t: number) {
     })
   }
 
-  /* ---- pixel-offset construction, scene 5 ---- */
-  const offOn =
-    ramp(t, S.localize.start + 3, S.localize.start + 6) *
-    (1 - ramp(t, S.localize.end - 2, S.localize.end))
-  if (offOn > 0.01 && big) {
-    const p = PROPS[0]
-    const box = projectBox(p.center, p.half, cam, onb)
-    if (box.visible) drawOffset(g, box, onb, shown * offOn, t)
+  /* ---- centering: how far the target sits from the middle ---- */
+  if (t > centerStart() && t < MISSION.stopAt) {
+    drawCenterError(g, onb, shown * ramp(t, centerStart(), centerStart() + 1.5), big)
   }
 
-  /* ---- approach telemetry burnt into the feed ---- */
-  if (t > S.control.start && t < MISSION.landTo - 1) {
-    drawFeedTelemetry(g, onb, t, shown, big)
-  }
 
   g.restore()
-  drawExternalAnnotations(g, t, d)
 }
 
 /* ------------------------------------------------------------------ */
@@ -391,7 +387,7 @@ function drawDetection(
     phase: string
   },
 ) {
-  const { g, box, rect, prop, conf, share, accepted, alpha, big, t } = o
+  const { g, box, rect, prop, conf, accepted, alpha, big } = o
   g.save()
   clipRect(g, rect)
   g.globalAlpha = alpha
@@ -425,13 +421,10 @@ function drawDetection(
   if (big || box.w > 44) {
     const size = big ? 14 : 9
     const text = accepted
-      ? `${prop.coco} ${conf.toFixed(2)} · ${prop.color} ${share.toFixed(2)}`
-      : `${prop.coco} ${conf.toFixed(2)} · not requested`
+      ? `${prop.label} ${conf.toFixed(2)}`
+      : `${prop.label} ${conf.toFixed(2)} · not requested`
     const ly = box.y > rect.y + 26 ? box.y - 3 : box.y + box.h + size + 12
-    const chipRoom: Rect = accepted && big
-      ? { x: rect.x, y: rect.y, w: rect.w - 46, h: rect.h }
-      : rect
-    const { w, x: lx } = label(
+    label(
       g,
       box.x,
       ly,
@@ -439,205 +432,93 @@ function drawDetection(
       accepted ? C.black : 'rgba(47,69,88,0.82)',
       accepted ? C.yellow : C.g300,
       size,
-      chipRoom,
+      rect,
     )
     // class id chip
-    if (accepted && big) {
-      g.font = `600 ${size}px ${FONT}`
-      g.fillStyle = C.yellow
-      roundRect(g, lx + w + 4, ly - (size + 9), 42, size + 9, 3)
-      g.fill()
-      g.fillStyle = C.black
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillText(`#${prop.cocoId}`, lx + w + 25, ly - (size + 9) / 2 + 0.5)
-    }
-  }
-
-  // ROI hatch while HSV verification is running
-  const hsvOn =
-    ramp(t, sceneById('detect').start + 20, sceneById('detect').start + 22) *
-    (1 - ramp(t, sceneById('detect').end - 2, sceneById('detect').end))
-  if (accepted && hsvOn > 0.01 && big) {
-    g.globalAlpha = alpha * hsvOn
-    // the middle 60 % is the crop color_inside() actually samples
-    const mx = box.x + box.w * 0.2
-    const my = box.y + box.h * 0.2
-    const mw = box.w * 0.6
-    const mh = box.h * 0.6
-    g.strokeStyle = prop.swatch
-    g.lineWidth = 1
-    g.setLineDash([3, 3])
-    g.strokeRect(mx, my, mw, mh)
-    g.setLineDash([])
-    g.fillStyle = prop.swatch
-    g.globalAlpha = alpha * hsvOn * 0.14
-    g.fillRect(mx, my, mw, mh)
-    g.globalAlpha = alpha * hsvOn
-    g.font = `500 12px ${FONT}`
-    g.fillStyle = prop.swatch
-    g.textAlign = 'left'
-    g.textBaseline = 'top'
-    if (my + mh < rect.y + rect.h - 18) {
-      g.fillText('colour checked here', mx, my + mh + 3)
-    }
   }
 
   g.restore()
 }
 
-/** The Δu / Δv construction between the box centre and the image centre. */
-function drawOffset(g: CanvasRenderingContext2D, box: Box2, rect: Rect, alpha: number, t: number) {
-  const cx = rect.x + rect.w / 2
-  const cy = rect.y + rect.h / 2
-  const bx = box.x + box.w / 2
-  const by = box.y + box.h / 2
-  const k = smootherstep(ramp(t, sceneById('localize').start + 5, sceneById('localize').start + 8))
-
-  g.save()
-  clipRect(g, rect)
-  g.globalAlpha = alpha
-
-  // target centre marker
-  g.strokeStyle = C.yellow
-  g.lineWidth = 1.5
-  g.beginPath()
-  g.arc(bx, by, 5, 0, Math.PI * 2)
-  g.stroke()
-  g.beginPath()
-  g.moveTo(bx - 9, by)
-  g.lineTo(bx + 9, by)
-  g.moveTo(bx, by - 9)
-  g.lineTo(bx, by + 9)
-  g.stroke()
-
-  // Δu then Δv, drawn as an L so the two components read separately
-  const ux = lerp(cx, bx, k)
-  g.strokeStyle = C.blue
-  g.lineWidth = 2
-  g.setLineDash([5, 4])
-  g.beginPath()
-  g.moveTo(cx, cy)
-  g.lineTo(ux, cy)
-  g.stroke()
-  if (k > 0.98) {
-    g.beginPath()
-    g.moveTo(bx, cy)
-    g.lineTo(bx, by)
-    g.stroke()
-  }
-  g.setLineDash([])
-
-  g.font = `600 15px ${FONT}`
-  g.textAlign = 'center'
-  g.textBaseline = 'bottom'
-  g.fillStyle = C.blue
-  const du = (bx - cx) / (rect.w / 2)
-  const dv = (by - cy) / (rect.h / 2)
-  g.fillText(`left / right  ${du >= 0 ? '+' : ''}${du.toFixed(2)}`, (cx + ux) / 2, cy - 7)
-  if (k > 0.98) {
-    // Put the caption on whichever side of the vertical leg has room.
-    const right = bx < rect.x + rect.w * 0.6
-    g.save()
-    g.translate(bx + (right ? 14 : -8), (cy + by) / 2)
-    g.rotate(Math.PI / 2)
-    g.textAlign = 'center'
-    g.fillText(`up / down  ${dv >= 0 ? '+' : ''}${dv.toFixed(2)}`, 0, 0)
-    g.restore()
-  }
-  g.restore()
-}
-
-/** A compact telemetry strip along the bottom of the onboard feed. */
-function drawFeedTelemetry(
-  g: CanvasRenderingContext2D,
-  r: Rect,
-  t: number,
-  alpha: number,
-  big: boolean,
-) {
-  const cam = viewState.onboardCamera
-  if (!cam) return
-  const box = projectBox(PROPS[1].center, PROPS[1].half, cam, r)
-  const h = big ? 36 : 22
-  const y = r.y + r.h - h
+/**
+ * Floor-tracking points on the onboard feed, each with its motion since the
+ * last frame: the floor slides sideways when the drone drifts. ILLUSTRATIVE, drawn from the same disturbance the 3D
+ * drone flies (flightPlan holdDisturbance).
+ */
+function drawFlow(g: CanvasRenderingContext2D, r: Rect, t: number, amb: number, alpha: number) {
+  if (alpha < 0.02) return
+  const hd = holdDisturbance(t, amb)
+  // Drifting right moves the floor left in the image.
+  const side = -hd.v * r.w * 2.2
   g.save()
   clipRect(g, r)
-  g.globalAlpha = alpha * 0.92
-  g.fillStyle = 'rgba(47,69,88,0.82)'
-  g.fillRect(r.x, y, r.w, h)
   g.globalAlpha = alpha
-  g.font = `600 ${big ? 15 : 9}px ${FONT}`
-  g.textBaseline = 'middle'
-  const ex = box.visible ? box.errorX : NaN
-  const area = box.visible ? box.area : 0
-  const cells: Array<[string, string, string]> = [
-    ['off-centre', Number.isNaN(ex) ? '--' : `${ex >= 0 ? '+' : ''}${ex.toFixed(2)}`, C.yellow],
-    ['size', `${(area * 100).toFixed(1)} %`, C.yellow],
-    ['speed', `${(droneAt(t).phase === 'approach' ? CONTROL.approachSpeed : 0).toFixed(2)} m/s`, C.blue],
-  ]
-  const cw = r.w / cells.length
-  cells.forEach(([k, v, col], i) => {
-    const x = r.x + i * cw + 8
-    g.fillStyle = C.g400
-    g.textAlign = 'left'
-    g.fillText(k, x, y + h / 2)
-    g.fillStyle = col
-    g.fillText(v, x + (big ? 48 : 30), y + h / 2)
-  })
+  g.strokeStyle = C.yellow
+  g.fillStyle = C.yellow
+  g.lineWidth = 1.5
+  const cols = 6
+  const rows = 4
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const x = r.x + r.w * (0.12 + (0.76 * i) / (cols - 1))
+      const y = r.y + r.h * (0.42 + (0.48 * j) / (rows - 1))
+      const dx = side
+      const dy = 0
+      g.beginPath()
+      g.arc(x, y, 1.8, 0, Math.PI * 2)
+      g.fill()
+      const len = Math.hypot(dx, dy)
+      if (len > 1.5) {
+        const ex = x + dx
+        const ey = y + dy
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(ex, ey)
+        const a = Math.atan2(dy, dx)
+        const hl = Math.min(6, len * 0.4)
+        g.lineTo(ex - hl * Math.cos(a - 0.5), ey - hl * Math.sin(a - 0.5))
+        g.moveTo(ex, ey)
+        g.lineTo(ex - hl * Math.cos(a + 0.5), ey - hl * Math.sin(a + 0.5))
+        g.stroke()
+      }
+    }
+  }
+  const big = r.w > 260
+  label(g, r.x + 8, r.y + r.h - 8, 'OPTICAL FLOW', C.black, C.yellow, big ? 13 : 9, r)
   g.restore()
 }
+
+/** A line from the middle of the picture to the target, labelled with error_x. */
+function drawCenterError(g: CanvasRenderingContext2D, r: Rect, alpha: number, big: boolean) {
+  const cam = viewState.onboardCamera
+  if (!cam || alpha < 0.02) return
+  const box = projectBox(PROPS[1].center, PROPS[1].half, cam, r)
+  if (!box.visible) return
+  const cx = r.x + r.w / 2
+  const tx = box.x + box.w / 2
+  const y = box.y + box.h + (big ? 16 : 10)
+  g.save()
+  clipRect(g, r)
+  g.globalAlpha = alpha
+  g.strokeStyle = C.yellow
+  g.lineWidth = big ? 2 : 1.5
+  g.setLineDash([5, 4])
+  g.beginPath()
+  g.moveTo(cx, r.y + r.h / 2)
+  g.lineTo(cx, y)
+  g.stroke()
+  g.setLineDash([])
+  g.beginPath()
+  g.moveTo(cx, y)
+  g.lineTo(tx, y)
+  g.moveTo(tx, y - 5)
+  g.lineTo(tx, y + 5)
+  g.stroke()
+  const ex = box.errorX
+  label(g, Math.min(cx, tx), y + (big ? 26 : 18), `error_x ${ex >= 0 ? '+' : ''}${ex.toFixed(2)}`, C.black, C.yellow, big ? 14 : 9, r)
+  g.restore()
+}
+
 
 /* ------------------------------------------------------------------ */
 
-/** Labels anchored to things in the external view: range line, nose vector. */
-function drawExternalAnnotations(g: CanvasRenderingContext2D, t: number, d: ReturnType<typeof droneAt>) {
-  const cam = viewState.externalCamera
-  const r = viewState.external
-  if (!cam || r.w < 120 || viewState.externalShown < 0.02) return
-
-  const S = { control: sceneById('control'), approach: sceneById('approach') }
-  const on =
-    ramp(t, S.control.start + 20, S.control.start + 23) *
-    (1 - ramp(t, MISSION.landTo - 4, MISSION.landTo - 2))
-  if (on < 0.02) return
-
-  const dronePt = projectPoint(new THREE.Vector3(d.x, d.z, -d.y), cam, r)
-  const signPt = projectPoint(new THREE.Vector3(...toWorld(STOP_SIGN.x, STOP_SIGN.y, 0.19)), cam, r)
-  if (!dronePt.infront || !signPt.infront) return
-
-  const range = Math.hypot(STOP_SIGN.x - d.x, STOP_SIGN.y - d.y, STOP_SIGN.z - d.z)
-
-  g.save()
-  clipRect(g, r)
-  g.globalAlpha = on
-
-  // range line
-  g.strokeStyle = C.blue
-  g.lineWidth = 1.5
-  g.setLineDash([6, 5])
-  g.beginPath()
-  g.moveTo(dronePt.x, dronePt.y)
-  g.lineTo(signPt.x, signPt.y)
-  g.stroke()
-  g.setLineDash([])
-
-  const mx = (dronePt.x + signPt.x) / 2
-  const my = (dronePt.y + signPt.y) / 2
-  label(g, mx - 46, my - 6, `SEPARATION  ${range.toFixed(2)} m`, C.blue, C.white, 13, r)
-  // The honesty marker gets the same chip as the reading above it. Bare text
-  // over a lit floor was unreadable at any size, and this is the one line
-  // here that has to be read.
-  label(
-    g,
-    mx - 46,
-    my + 26,
-    'DRAWN FOR THE SHOW · THE DRONE NEVER MEASURES THIS',
-    'rgba(255,255,255,0.94)',
-    C.g700,
-    11,
-    r,
-  )
-
-  g.restore()
-}

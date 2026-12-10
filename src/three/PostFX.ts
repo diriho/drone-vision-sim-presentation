@@ -9,7 +9,7 @@
  * This class owns nothing - the caller wraps its existing draw calls in
  * `begin()` / `end()` and the chain resolves whatever landed in the HDR target.
  *
- * COLOUR SPACE - read this before "fixing" anything.
+ * COLOR SPACE - read this before "fixing" anything.
  * Every pass here is a raw `ShaderMaterial`, so three injects neither
  * `<tonemapping_fragment>` nor `<colorspace_fragment>`. That is deliberate:
  *   - the scene renders into a HalfFloat target with `toneMapping` forced to
@@ -127,8 +127,8 @@ uniform float uClamp;
 varying vec2 vUv;
 
 void main() {
-  // Four taps, one source texel off the destination centre in each diagonal.
-  // The destination centre lands exactly on a source texel corner, so every tap
+  // Four taps, one source texel off the destination center in each diagonal.
+  // The destination center lands exactly on a source texel corner, so every tap
   // is itself a bilinear average of four texels: a 4x4 tent for four fetches.
   // Averaged BEFORE thresholding, so a lone over-bright pixel cannot pop in and
   // out of the pyramid between frames as a firefly.
@@ -257,7 +257,7 @@ void main() {
   float r2 = dot(d, d) * 4.0;     // ~1.0 at the edge midpoints, ~2.0 at the corners
 
   // --- chromatic aberration -------------------------------------------------
-  // Zero at the centre, growing with r^2. It has to happen at fetch time, so
+  // Zero at the center, growing with r^2. It has to happen at fetch time, so
   // it is folded into the scene sample rather than applied to the graded
   // result: R and B are read at slightly larger and smaller radii than G.
   // uAberration is the uv-space displacement at the corner, so 0.0008 is
@@ -272,10 +272,10 @@ void main() {
   hdr += texture2D(tBloom, vUv).rgb * uBloom;
   vec3 col = aces(hdr * uExposure);
 
-  // Kept for the unsharp mask below: the centre tap, matching the neighbours
+  // Kept for the unsharp mask below: the center tap, matching the neighbours
   // (no bloom, no aberration), so the high-pass is of the image and not of
   // the glow.
-  vec3 centre = toned(vUv);
+  vec3 center = toned(vUv);
 
   // --- grade ----------------------------------------------------------------
   float l = dot(col, LUMA);
@@ -312,7 +312,7 @@ void main() {
           + toned(vUv - vec2(texel.x, 0.0))
           + toned(vUv + vec2(0.0, texel.y))
           + toned(vUv - vec2(0.0, texel.y));
-  col += (centre - nb * 0.25) * uSharpen;
+  col += (center - nb * 0.25) * uSharpen;
 
   gl_FragColor = vec4(srgbEncode(clamp(col, 0.0, 1.0)), 1.0);
 }
@@ -397,7 +397,7 @@ export class PostFX {
     const caps = renderer.capabilities
     const gl = renderer.getContext()
 
-    // WebGL2 is required: half-float colour targets and `samples` both depend
+    // WebGL2 is required: half-float color targets and `samples` both depend
     // on it. Note that `capabilities.isWebGL2` is NOT the test - in three 0.169
     // it is hard-coded to `true` for backwards compatibility (see
     // three.module.js: "isWebGL2: true, // keeping this for backwards
@@ -407,7 +407,7 @@ export class PostFX {
         ? gl instanceof WebGL2RenderingContext
         : caps.isWebGL2 === true
 
-    // RGBA16F is NOT colour-renderable in bare WebGL2 - it needs one of these.
+    // RGBA16F is NOT color-renderable in bare WebGL2 - it needs one of these.
     const halfFloatRenderable =
       renderer.extensions.has('EXT_color_buffer_half_float') ||
       renderer.extensions.has('EXT_color_buffer_float')
@@ -746,7 +746,7 @@ export class PostFX {
     //     true here - the caller has just drawn.
     //  2. blitFramebuffer obeys the scissor test. Each of the caller's two
     //     render() calls therefore resolved only its own scissor rectangle, and
-    //     when the onboard panel is centred neither rectangle covers the whole
+    //     when the onboard panel is centered neither rectangle covers the whole
     //     canvas - the background would keep the previous frame's resolved
     //     pixels and ghost.
     // Rendering an empty scene with the scissor off re-runs the resolve across

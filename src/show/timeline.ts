@@ -28,10 +28,8 @@ export type SceneId =
   | 'title'
   | 'architecture'
   | 'detect'
-  | 'localize'
+  | 'hold'
   | 'search'
-  | 'control'
-  | 'approach'
   | 'challenges'
   | 'videoSim'
   | 'videoDuck'
@@ -54,20 +52,21 @@ export interface Scene {
 
 const RAW: Omit<Scene, 'start' | 'end' | 'n'>[] = [
   { id: 'title', title: 'Seek-and-Fly', subtitle: 'Opening', duration: 15, beat: 6 },
-  { id: 'architecture', title: 'How it works', subtitle: 'See it, then fly to it', duration: 20, beat: 7 },
-  { id: 'detect', title: 'Detection', subtitle: 'What counts as the target', duration: 35, beat: 8 },
-  { id: 'localize', title: 'Aiming', subtitle: 'How far off-centre it looks', duration: 25, beat: 6 },
-  { id: 'search', title: 'Search', subtitle: 'Turning until it is seen', duration: 30, beat: 8 },
-  { id: 'control', title: 'Control', subtitle: 'From a picture to motion', duration: 30, beat: 8 },
-  // The approach now carries the stop, the hold and the landing too.
-  { id: 'approach', title: 'Approach', subtitle: 'Creep in, stop, land', duration: 44, beat: 11 },
-  { id: 'challenges', title: 'Challenges', subtitle: 'Appendix - what was hard', duration: 30, beat: 6, appendix: true },
+  { id: 'architecture', title: 'Pipeline', subtitle: 'Camera frame to flight command', duration: 20, beat: 7 },
+  { id: 'detect', title: 'Detection', subtitle: 'YOLOE, detection by name', duration: 35, beat: 8 },
+  // Holding position with no GPS: optical flow sees the drift, a PID leans it back.
+  { id: 'hold', title: 'Stabilization', subtitle: 'Altitude, position, trim', duration: 20, beat: 7 },
+  // The whole mission in one scene: turn until it is seen, face it, fly in,
+  // stop, land. Centering starts CENTER_OFFSET authored seconds in, the
+  // approach APPROACH_OFFSET seconds in.
+  { id: 'search', title: 'Find mission', subtitle: 'Target name to landing', duration: 98, beat: 32 },
+  { id: 'challenges', title: 'Challenges', subtitle: 'Challenges and fixes', duration: 30, beat: 6 },
   // The show ends on footage. Each video scene's beat is only its fade-in; the
   // video itself plays on its own clock (see overlay/scenes/Video.tsx), and the
   // captions and file names live in show/videos.ts.
-  { id: 'videoSim', title: 'Simulation', subtitle: 'Simulator and camera dashboard', duration: 6, beat: 2.5 },
-  { id: 'videoDuck', title: 'Duck landing', subtitle: 'Real flight - the duck', duration: 6, beat: 2.5 },
-  { id: 'videoMulti', title: 'Dashboard + room', subtitle: 'Real flight - side by side', duration: 6, beat: 2.5 },
+  { id: 'videoSim', title: 'Demo: simulation', subtitle: 'Testing in simulation', duration: 6, beat: 2.5 },
+  { id: 'videoDuck', title: 'Demo: real drone', subtitle: 'Duck test on the real drone', duration: 6, beat: 2.5 },
+  { id: 'videoMulti', title: 'Demo: full flight', subtitle: 'Full flight with the dashboard', duration: 6, beat: 2.5 },
 ]
 
 export const SCENES: Scene[] = (() => {
@@ -84,14 +83,27 @@ export const MAIN_SCENE_COUNT = SCENES.filter((s) => !s.appendix).length
 /** Scene numbers of the appendix, for the help card. */
 export const APPENDIX_NUMBERS = SCENES.filter((s) => s.appendix).map((s) => s.n)
 
+/** Authored seconds into the search scene at which the centering half begins. */
+export const CENTER_OFFSET = 30
+/** Show time at which centering on the target begins (it used to be its own scene). */
+export function centerStart(): number {
+  return sceneById('search').start + CENTER_OFFSET
+}
+/** Authored seconds into the search scene at which the approach begins. */
+export const APPROACH_OFFSET = 54
+/** Show time at which the approach begins (it used to be its own scene). */
+export function approachStart(): number {
+  return sceneById('search').start + APPROACH_OFFSET
+}
+
 /**
  * Mission anchors, in mission seconds. The stop, the hold and the landing had
  * a scene of their own; they now close out the approach, so everything that
  * used to key off that scene keys off these instead.
  */
 export const MISSION = (() => {
-  const a = SCENES.find((s) => s.id === 'approach')
-  const start = a ? a.start : 0
+  const a = SCENES.find((s) => s.id === 'search')
+  const start = a ? a.start + APPROACH_OFFSET : 0
   return {
     /** Forward motion begins. */
     approachFrom: start + 2,

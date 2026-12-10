@@ -1,261 +1,94 @@
 /**
- * Scene 5 - the search.
+ * Scene 5 - the find mission (velocity_hold/find_test.py), one slide.
  *
- * It holds its position and only turns. The duckie passing through frame is
- * turned down because it is not what was asked for, which is the gate doing
- * its job rather than a failure.
+ * A chain of the mission's steps stays on screen the whole time; each lights
+ * up while the 3D drone is doing it, and stays marked done after. The mission
+ * starts hovering and waiting for a target name (the Find button on the YOLO
+ * page); that name starts the search. Centering starts CENTER_OFFSET seconds
+ * in, the approach APPROACH_OFFSET seconds in (show/timeline.ts).
  */
 
 import { C } from '../../ui/theme'
 import { clamp } from '../../lib/math'
-import { confidenceAt, droneAt, signVisible, sweepDegrees } from '../../show/flightPlan'
+import { approachBaselineArea, droneAt, sweepDegrees, telemetryAt } from '../../show/flightPlan'
+import { MISSION } from '../../show/timeline'
 import { reveal, revealStyle, useLive, useSceneTime } from '../hooks'
-import { Kicker, Readout } from '../parts'
+import { Kicker, Node } from '../parts'
+
+const NBSP = ' '
+
+const STEPS: { label: string; sub: string; phases: string[] }[] = [
+  { label: 'HOVER', sub: 'wait for a target name', phases: ['hover'] },
+  { label: 'SEARCH', sub: 'turn until the target is seen', phases: ['search'] },
+  { label: 'CENTER', sub: 'turn until error_x ≈ 0', phases: ['center'] },
+  { label: 'APPROACH', sub: 'creep forward, stay centered', phases: ['approach'] },
+  { label: 'STOP + LAND', sub: `box ≥ set${NBSP}% of frame, land`, phases: ['hold', 'landing', 'disarmed'] },
+]
 
 export function Search() {
   const l = useSceneTime('search')
   const t = useLive()
   const d = droneAt(t)
-  const swept = sweepDegrees(t)
-  const visible = signVisible(t)
-  const conf = confidenceAt(t, 'stopSign')
+  const active = Math.max(0, STEPS.findIndex((s) => s.phases.includes(d.phase)))
+  const tm = telemetryAt(t, 'stopSign')
+  // A live number for the steps that have one, shown once the step has begun.
+  const readout = [
+    null,
+    `${sweepDegrees(t).toFixed(0)}°`,
+    `${tm.errorX >= 0 ? '+' : ''}${tm.errorX.toFixed(2)}`,
+    // growth stops counting once the stop rule is met
+    `${clamp(telemetryAt(Math.min(t, MISSION.stopAt), 'stopSign').area / approachBaselineArea(), 0, 6).toFixed(1)}×`,
+    null,
+  ]
 
   const kHead = reveal(l, 0.3, 0.7)
-  const kDial = reveal(l, 1.6, 0.7)
-  const kReject = reveal(l, 5.0, 0.5, 11.0, 0.6)
-  const acquired = l > 22.6
-  const kAcq = reveal(l, 22.6, 0.55)
 
   return (
-    <>
-      {/* The dial sits in the heading's column, so it opens below the text. */}
-      <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-        <div className="scene-head" style={revealStyle(kHead, 12)}>
-          <Kicker tone="control">05 — Search</Kicker>
-          <h2 className="title">Nobody tells it where to look.</h2>
-          <p className="lead">
-            It stays put and turns on the spot until the thing it was asked for comes into view.
-          </p>
-        </div>
+    <div className="stage-pad" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+      <div className="scene-head" style={revealStyle(kHead, 12)}>
+        <Kicker tone="control">05 — Find mission</Kicker>
+        <h2 className="title">From a target name to a landing.</h2>
+      </div>
 
-        {/* scan dial */}
-        <div
-          className="panel dark"
-          style={{
-            ...revealStyle(kDial, 14),
-            marginTop: 'clamp(14px, 2.6vh, 30px)',
-            width: 360,
-            padding: '18px 20px 18px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <Kicker style={{ color: C.yellow }}>Turning</Kicker>
-            <span className="mono" style={{ fontSize: 16, color: C.g400 }}>
-              {acquired ? 'STOPPED' : 'LOOKING'}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: 18, alignItems: 'center', marginTop: 14 }}>
-            <Dial degrees={swept} acquired={acquired} targetAt={335} />
-            <div style={{ flex: 1 }}>
-              <Readout
-                rows={[
-                  ['Turned so far', `${swept.toFixed(0)}°`, C.yellow],
-                  ['Position', 'held'],
-                ]}
-              />
+      <div style={{ marginTop: 'clamp(10px, 2vh, 24px)', width: 'min(420px, 31vw)' }}>
+        {STEPS.map((s, i) => {
+          const state: 0 | 1 | 2 = i < active ? 2 : i === active ? 1 : 0
+          return (
+            <div key={s.label} style={revealStyle(reveal(l, 0.8 + i * 0.3, 0.5), 8)}>
+              {i > 0 && (
+                <div
+                  style={{
+                    width: 2,
+                    height: 'clamp(5px, 1vh, 10px)',
+                    marginLeft: 18,
+                    background: i <= active ? C.blue : C.g300,
+                    transition: 'background 0.4s',
+                  }}
+                />
+              )}
+              <div style={{ position: 'relative' }}>
+                <Node label={s.label} sub={s.sub} tone="control" state={state} subLines={1} />
+                {readout[i] && i <= active && (
+                  <span
+                    className="mono"
+                    style={{
+                      position: 'absolute',
+                      right: 14,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      fontSize: 'clamp(20px, 1.7vw, 28px)',
+                      fontWeight: 700,
+                      color: i === active ? C.blue : C.g400,
+                    }}
+                  >
+                    {readout[i]}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-
-          <div
-            style={{
-              marginTop: 16,
-              paddingTop: 14,
-              borderTop: '1px solid rgba(255,255,255,0.14)',
-              fontSize: 'clamp(18px, 1.4vw, 22px)',
-              lineHeight: 1.45,
-              color: C.g300,
-            }}
-          >
-            One full turn, no more. If nothing is found, it lands.
-          </div>
-        </div>
+          )
+        })}
       </div>
-
-      {/* rejected candidate */}
-      <div
-        className="panel"
-        style={{
-          ...revealStyle(kReject, 12),
-          position: 'absolute',
-          right: 'clamp(34px,5vw,92px)',
-          top: '24%',
-          width: 360,
-          padding: '16px 20px',
-          borderLeft: `3px solid ${C.g400}`,
-          borderTopLeftRadius: 0,
-          borderBottomLeftRadius: 0,
-        }}
-      >
-        <Kicker>Seen, but turned down</Kicker>
-        <div style={{ fontSize: 'clamp(22px, 1.8vw, 29px)', fontWeight: 700, marginTop: 10 }}>
-          the duckie
-        </div>
-        <p style={{ fontSize: 'clamp(18px, 1.45vw, 23px)', lineHeight: 1.45, color: C.g600, margin: '12px 0 0' }}>
-          A perfectly good detection — just not the one this flight was asked for. It keeps turning.
-        </p>
-      </div>
-
-      {/* acquisition */}
-      {kAcq > 0.01 && (
-        <div
-          className="panel dark"
-          style={{
-            ...revealStyle(kAcq, 16),
-            position: 'absolute',
-            right: 'clamp(34px,5vw,92px)',
-            top: '22%',
-            width: 384,
-            padding: '20px 22px 20px',
-            borderLeft: `3px solid ${C.yellow}`,
-            borderTopLeftRadius: 0,
-            borderBottomLeftRadius: 0,
-          }}
-        >
-          <Kicker style={{ color: C.yellow }}>Found it</Kicker>
-          <div
-            style={{
-              fontSize: 'clamp(30px, 2.5vw, 40px)',
-              fontWeight: 700,
-              letterSpacing: '-0.025em',
-              marginTop: 8,
-              color: C.white,
-            }}
-          >
-            stop sign
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <Readout
-              rows={[
-                ['How sure', conf.toFixed(2), C.yellow],
-                ['Colour', 'red ✓', C.yellow],
-                ['In frame', visible ? 'yes' : 'no'],
-              ]}
-            />
-          </div>
-          <div
-            style={{
-              marginTop: 16,
-              paddingTop: 14,
-              borderTop: '1px solid rgba(255,255,255,0.14)',
-              fontSize: 'clamp(18px, 1.4vw, 22px)',
-              lineHeight: 1.45,
-              color: C.g300,
-            }}
-          >
-            Two frames in a row stop the turn. One lucky frame is not enough.
-          </div>
-        </div>
-      )}
-
-      {/* phase strip along the bottom */}
-      <PhaseStrip phase={d.phase} l={l} />
-    </>
-  )
-}
-
-/** A compass dial that fills as the sweep proceeds. */
-function Dial({ degrees, acquired, targetAt }: { degrees: number; acquired: boolean; targetAt: number }) {
-  const R = 34
-  const S = 84
-  const c = S / 2
-  const a = (deg: number) => ((deg - 90) * Math.PI) / 180
-  const arc = (from: number, to: number, r: number) => {
-    const large = Math.abs(to - from) > 180 ? 1 : 0
-    const x1 = c + Math.cos(a(from)) * r
-    const y1 = c + Math.sin(a(from)) * r
-    const x2 = c + Math.cos(a(to)) * r
-    const y2 = c + Math.sin(a(to)) * r
-    return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`
-  }
-  const swept = clamp(degrees, 0, 359.9)
-  return (
-    <svg width={S} height={S + 18} style={{ flex: '0 0 auto' }}>
-      <circle cx={c} cy={c} r={R} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="2" />
-      {swept > 0.5 && (
-        <path d={arc(0, swept, R)} fill="none" stroke={C.yellow} strokeWidth="3" strokeLinecap="round" />
-      )}
-      {/* where the sign sits */}
-      <line
-        x1={c + Math.cos(a(targetAt)) * (R - 7)}
-        y1={c + Math.sin(a(targetAt)) * (R - 7)}
-        x2={c + Math.cos(a(targetAt)) * (R + 7)}
-        y2={c + Math.sin(a(targetAt)) * (R + 7)}
-        stroke={acquired ? C.yellow : 'rgba(255,255,255,0.4)'}
-        strokeWidth="2"
-      />
-      {/* nose */}
-      <line
-        x1={c}
-        y1={c}
-        x2={c + Math.cos(a(swept)) * (R - 4)}
-        y2={c + Math.sin(a(swept)) * (R - 4)}
-        stroke={C.white}
-        strokeWidth="1.5"
-      />
-      <circle cx={c} cy={c} r="2.5" fill={C.white} />
-      <text
-        x={c}
-        y={c + R + 13}
-        fontSize="13"
-        fill={C.g400}
-        fontFamily="var(--mono)"
-        textAnchor="middle"
-      >
-        SPAWN 0°
-      </text>
-    </svg>
-  )
-}
-
-function PhaseStrip({ phase, l }: { phase: string; l: number }) {
-  const k = reveal(l, 1.0, 0.6)
-  const phases = ['search', 'center', 'approach']
-  const idx = phases.indexOf(phase)
-  return (
-    <div
-      style={{
-        ...revealStyle(k, 8),
-        position: 'absolute',
-        left: '50%',
-        transform: `translateX(-50%) translateY(${(1 - k) * 8}px)`,
-        bottom: 'clamp(58px,7.4vh,84px)',
-        display: 'flex',
-        gap: 1,
-        background: 'rgba(47,69,88,0.9)',
-        padding: 3,
-        borderRadius: 2,
-      }}
-    >
-      {phases.map((p, i) => (
-        <span
-          key={p}
-          className="mono"
-          style={{
-            fontSize: 16,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            padding: '7px 16px',
-            color: i === idx ? C.black : i < idx ? C.g300 : C.g500,
-            background: i === idx ? C.yellow : 'transparent',
-            fontWeight: i === idx ? 700 : 500,
-            transition: 'all 0.4s cubic-bezier(0.22,1,0.36,1)',
-          }}
-        >
-          {p}
-        </span>
-      ))}
     </div>
   )
 }
-

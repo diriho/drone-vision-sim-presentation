@@ -113,9 +113,9 @@ export function Help() {
           its own — it plays the beat, and on a hold it moves to the next scene.
         </p>
         <p style={{ fontSize: 17, color: 'var(--g600)', lineHeight: 1.55, margin: '10px 0 0' }}>
-          Scene {APPENDIX_NUMBERS.join(' and ')} is an appendix for questions — the challenge board.
-          The videos close the show after it: each starts on its own, muted, and loops until you move
-          on. Everything else on screen is a function of the clock, so stepping backwards and
+          {APPENDIX_NUMBERS.length > 0 &&
+            `Scene ${APPENDIX_NUMBERS.join(' and ')} is an appendix for questions. `}
+          The videos close the show: each starts on its own, muted, and loops until you move on. Everything else on screen is a function of the clock, so stepping backwards and
           forwards is always safe.
         </p>
       </div>

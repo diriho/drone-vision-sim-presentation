@@ -1,11 +1,10 @@
 /**
- * How the whole thing works, in eight boxes: the perception row (yellow)
- * finds the object in the picture, the control row (blue) flies to it.
- *
- * Deliberately plain. Each box is one short label, and the panel underneath
- * says in one sentence what the lit box is doing. The three mission phases -
- * search, center, approach - are boxes of their own rather than being hidden
- * inside a "phase machine".
+ * The real-drone pipeline (branch control/flight-tests), in eight boxes. The
+ * perception row runs on the laptop (yolo-dashboard/server.py, YOLOE), the
+ * control row on the Pi (velocity_hold/find_test.py + duck_test.py, flight.py).
+ * Sub-labels stay plain on purpose; the numbers behind them (yaw 0.15 rad/s,
+ * TURN_GAIN 0.5, approach 0.08 m/s, stop at a box 18% of the picture tall,
+ * attitude setpoints at 20 Hz) are for questions.
  */
 
 import { C } from '../../ui/theme'
@@ -19,75 +18,17 @@ interface Stage {
   sub: string
   tone: 'perception' | 'control'
   at: number
-  /** One plain sentence, shown while this box is lit. */
-  says: string
 }
 
 const STAGES: Stage[] = [
-  {
-    n: 1,
-    label: 'CAMERA',
-    sub: 'one, pointing forward',
-    tone: 'perception',
-    at: 3.6,
-    says: 'One camera. No GPS, no map, no coordinates given to it.',
-  },
-  {
-    n: 2,
-    label: 'YOLO',
-    sub: 'what is in the picture',
-    tone: 'perception',
-    at: 5.0,
-    says: 'A detector draws boxes around things it recognises.',
-  },
-  {
-    n: 3,
-    label: 'IS IT THE ONE?',
-    sub: 'right name, right colour',
-    tone: 'perception',
-    at: 6.4,
-    says: 'A box counts only if the name and the colour both match.',
-  },
-  {
-    n: 4,
-    label: 'HOW FAR OFF?',
-    sub: 'left or right of centre',
-    tone: 'perception',
-    at: 7.8,
-    says: 'The one number the rest of the flight runs on: how far off-centre it looks.',
-  },
-  {
-    n: 5,
-    label: 'SEARCH',
-    sub: 'turn until it is seen',
-    tone: 'control',
-    at: 9.6,
-    says: 'Nothing in frame yet, so it turns on the spot and looks.',
-  },
-  {
-    n: 6,
-    label: 'CENTER',
-    sub: 'turn to face it',
-    tone: 'control',
-    at: 11.0,
-    says: 'Seen. Turn until it sits in the middle of the picture.',
-  },
-  {
-    n: 7,
-    label: 'APPROACH',
-    sub: 'creep in, keep turning',
-    tone: 'control',
-    at: 12.4,
-    says: 'Move forward slowly, still correcting the turn as it goes.',
-  },
-  {
-    n: 8,
-    label: 'FLY IT',
-    sub: 'and look again',
-    tone: 'control',
-    at: 13.8,
-    says: 'The drone moves, the picture changes, and the loop starts over.',
-  },
+  { n: 1, label: 'CAMERA', sub: 'onboard fisheye, streamed to the laptop', tone: 'perception', at: 3.6 },
+  { n: 2, label: 'YOLOE', sub: 'vision model detects objects by name', tone: 'perception', at: 5.0 },
+  { n: 3, label: 'COLOR DETECTION', sub: 'HSV tags each detection with its color', tone: 'perception', at: 6.4 },
+  { n: 4, label: 'TARGET BOX', sub: 'target position in frame', tone: 'perception', at: 7.8 },
+  { n: 5, label: 'SEARCH', sub: 'turn until target is seen', tone: 'control', at: 9.6 },
+  { n: 6, label: 'CENTER', sub: 'turn to center the target', tone: 'control', at: 11.0 },
+  { n: 7, label: 'APPROACH', sub: 'creep until target box ≥ set\u00a0% of frame height', tone: 'control', at: 12.4 },
+  { n: 8, label: 'HOLD + FLY', sub: 'optical flow, ToF → PX4', tone: 'control', at: 13.8 },
 ]
 
 export function Architecture() {
@@ -99,7 +40,6 @@ export function Architecture() {
     if (l < s.at + 1.5) return 1
     return 2
   }
-  const active = [...STAGES].reverse().find((s) => l >= s.at && l < s.at + 1.6)
 
   return (
     <>
@@ -112,9 +52,13 @@ export function Architecture() {
         }}
       />
       <div className="stage-pad" style={{ flexDirection: 'column', justifyContent: 'flex-start' }}>
-        <div style={{ ...revealStyle(kHead, 12), maxWidth: '62ch' }}>
-          <Kicker>02 — How it works</Kicker>
-          <h2 className="title" style={{ marginTop: 8 }}>See it, then fly to it.</h2>
+        <div style={{ ...revealStyle(kHead, 12), maxWidth: '78ch' }}>
+          <Kicker>02 — Pipeline</Kicker>
+          <h2 className="title" style={{ marginTop: 8 }}>From camera frame to flight command.</h2>
+          <p className="lead" style={{ marginTop: 14 }}>
+            <strong>Goal:</strong> spot an object we name with the onboard camera, fly toward it, and
+            stop before it.
+          </p>
         </div>
 
         {/* row one finds the object, row two flies to it */}
@@ -129,12 +73,12 @@ export function Architecture() {
                   opacity: reveal(l, rowIndex === 0 ? 2.8 : 8.8, 0.5),
                 }}
               >
-                {rowIndex === 0 ? 'Perception — find it' : 'Control — fly to it'}
+                {rowIndex === 0 ? 'Perception · on the laptop' : 'Control · on the drone'}
               </div>
               <div style={{ display: 'flex', alignItems: 'stretch' }}>
                 {row.map((stage, i) => (
-                  <div key={stage.n} style={{ display: 'flex', alignItems: 'stretch', flex: 1 }}>
-                    <div style={{ ...revealStyle(reveal(l, stage.at - 0.6, 0.5), 8), flex: 1 }}>
+                  <div key={stage.n} style={{ display: 'flex', alignItems: 'stretch', flex: '1 1 0', minWidth: 0 }}>
+                    <div style={{ ...revealStyle(reveal(l, stage.at - 0.6, 0.5), 8), flex: '1 1 0', minWidth: 0 }}>
                       <Node label={stage.label} sub={stage.sub} tone={stage.tone} state={stateOf(stage)} />
                     </div>
                     {i < row.length - 1 && (
@@ -153,30 +97,6 @@ export function Architecture() {
           ))}
         </div>
 
-        {/* what the lit box is doing, in one line */}
-        <div
-          className="panel"
-          style={{
-            marginTop: 'clamp(22px,3.4vh,44px)',
-            padding: '18px 24px 20px',
-            maxWidth: 820,
-            minHeight: 104,
-            borderLeft: `3px solid ${active ? (active.tone === 'perception' ? C.yellow : C.blue) : C.g200}`,
-            borderTopLeftRadius: 0,
-            borderBottomLeftRadius: 0,
-          }}
-        >
-          {active ? (
-            <>
-              <Kicker tone={active.tone}>{active.label}</Kicker>
-              <p style={{ fontSize: 'clamp(20px, 1.65vw, 27px)', lineHeight: 1.4, color: C.g700, margin: '10px 0 0' }}>
-                {active.says}
-              </p>
-            </>
-          ) : (
-            <Kicker>Eight steps, one loop</Kicker>
-          )}
-        </div>
       </div>
     </>
   )

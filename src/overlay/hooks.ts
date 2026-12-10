@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useShow } from '../show/store'
 import { sceneById, type SceneId } from '../show/timeline'
 import { clamp, ramp, smootherstep } from '../lib/math'
@@ -5,6 +6,18 @@ import { clamp, ramp, smootherstep } from '../lib/math'
 /** Unquantised show time, for live numeric readouts. */
 export function useLive(): number {
   return useShow((s) => s.t)
+}
+
+/**
+ * Re-render at `hz` on the wall clock, for readouts that keep moving while a
+ * scene holds (the show clock is frozen then, so useLive alone would stop).
+ */
+export function useTick(hz = 15): void {
+  const [, set] = useState(0)
+  useEffect(() => {
+    const id = window.setInterval(() => set((n) => n + 1), 1000 / hz)
+    return () => window.clearInterval(id)
+  }, [hz])
 }
 
 /** Seconds since the given scene began. */

@@ -32,7 +32,7 @@ const REAL_PROP_R = 0.0508
 
 const PLATE = 0.272
 const PLATE_T = 0.0025
-const ARM_SPAN = 0.19 // motor centre from the frame centre
+const ARM_SPAN = 0.19 // motor center from the frame center
 const PROP_R = 0.0508 // 4 in diameter
 const PLATE_GAP = 0.036
 
@@ -44,7 +44,7 @@ const PLATE_GAP = 0.036
  * flat black, and what actually tells the eye it is carbon is the way the
  * 2x2 twill catches a light and breaks it into diagonal bands. It is built at
  * a small tile and repeated hard, because the real weave on a 272 mm plate is
- * only a few millimetres across.
+ * only a few millimeters across.
  */
 let weaveCache: { roughnessMap: THREE.Texture; normalMap: THREE.Texture } | null = null
 
@@ -111,7 +111,7 @@ function carbonWeave() {
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.repeat.set(repeat, repeat)
     t.anisotropy = 8
-    // Data maps, never colour: tagging these sRGB is the classic way to make a
+    // Data maps, never color: tagging these sRGB is the classic way to make a
     // surface look subtly wrong without being able to say why.
     return t
   }
@@ -296,7 +296,7 @@ function ToF({
 
 /**
  * The DD24-B CAD model. It is baked to this file's body frame (camera side
- * +Z, Y up, bottom plate at y = 0, metres), so it drops in without a
+ * +Z, Y up, bottom plate at y = 0, meters), so it drops in without a
  * transform. Its four propellers are separate nodes pivoted on their hubs.
  */
 function RealDrone({ speedRef }: { speedRef: React.MutableRefObject<number> }) {
@@ -406,7 +406,7 @@ export function Duckiedrone({
         <meshBasicMaterial color={C.g500} transparent opacity={0.5} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* ---- centre plate: the top half of the sandwich, cut back so the
+      {/* ---- center plate: the top half of the sandwich, cut back so the
                stack, the battery and the camera mount stay visible ---- */}
       <mesh castShadow receiveShadow material={m.carbon} position={[0, PLATE_GAP, 0]}>
         <boxGeometry args={[0.128, PLATE_T, 0.128]} />

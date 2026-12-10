@@ -72,6 +72,7 @@ export function Node({
   tone,
   state,
   width,
+  subLines = 2,
 }: {
   label: string
   sub?: string
@@ -79,6 +80,8 @@ export function Node({
   /** 0 = waiting, 1 = active, 2 = done */
   state: 0 | 1 | 2
   width?: number
+  /** Lines of height every sub-label reserves, so a row of boxes stays even. */
+  subLines?: number
 }) {
   const accent = tone === 'perception' ? C.yellow : tone === 'control' ? C.blue : C.g400
   const active = state === 1
@@ -116,6 +119,7 @@ export function Node({
           letterSpacing: '0.03em',
           color: C.black,
           lineHeight: 1.2,
+          whiteSpace: 'nowrap',
         }}
       >
         {label}
@@ -123,6 +127,7 @@ export function Node({
       {sub && (
         <div
           style={{
+            minHeight: `${1.3 * subLines}em`, // the same lines in every box, so the rows stay even
             fontFamily: 'var(--mono)',
             fontSize: 'clamp(13px, 1.05vw, 16px)',
             color: C.g500,

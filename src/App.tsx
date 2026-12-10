@@ -58,7 +58,7 @@ function Stats() {
 
   if (!on) return null
   // Below 30 the chip flips to a solid yellow block, which reads at a glance
-  // without bringing a fourth colour into the palette.
+  // without bringing a fourth color into the palette.
   const low = fps > 0 && fps < 30
   return (
     <div

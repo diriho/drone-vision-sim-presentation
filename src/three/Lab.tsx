@@ -96,7 +96,7 @@ interface Quad {
  * Merges a list of world-space quads into one geometry. The walls, the net
  * panels, the tape runs and the tag faces are all authored this way so that a
  * whole run costs a single draw call and so that UVs can be written directly in
- * metres - which is the only sane way to keep a tiling block or net texture at
+ * meters - which is the only sane way to keep a tiling block or net texture at
  * one scale across surfaces of different sizes.
  */
 function quadsGeometry(quads: Quad[]): THREE.BufferGeometry {
@@ -244,7 +244,7 @@ function Floor() {
       normalScale: new THREE.Vector2(0.55, 0.55),
     })
     // A wider, flatter ground underneath, so that if a camera ever clears a
-    // wall the room does not end in a hard edge against the clear colour.
+    // wall the room does not end in a hard edge against the clear color.
     const ground = new THREE.MeshStandardMaterial({ color: '#3B2A22', roughness: 0.96, metalness: 0 })
     return { slab, ground }
   }, [])
@@ -272,7 +272,7 @@ const TAG_CELLS = 4
 /**
  * Twelve mats on a 4 x 4 lattice with the inner 2 x 2 left out. The bare square
  * in the middle is deliberate: the drone, the duckie, the stop sign and the
- * Duckiebot all sit on the concrete at heights of a few millimetres, and a 6 mm
+ * Duckiebot all sit on the concrete at heights of a few millimeters, and a 6 mm
  * mat under them would swallow their feet. It also reads correctly - a cage with
  * a tag carpet laid around a bare launch pad is exactly how one gets used.
  */
@@ -283,7 +283,7 @@ function matLayout() {
     for (let j = 0; j < 4; j++) {
       if (i >= 1 && i <= 2 && j >= 1 && j <= 2) continue
       out.push({
-        // a few millimetres of placement slop: nobody lays mats on a grid
+        // a few millimeters of placement slop: nobody lays mats on a grid
         x: MAT_OFF[0] + (i - 1.5) * MAT_PITCH + (r() - 0.5) * 0.018,
         z: MAT_OFF[1] + (j - 1.5) * MAT_PITCH + (r() - 0.5) * 0.018,
         yaw: (r() - 0.5) * 0.05,
@@ -380,7 +380,7 @@ const TAPE_W = 0.075
 
 /**
  * The spawn pad and the hazard perimeter, both painted on the slab as decal
- * quads lifted a couple of millimetres and biased in the depth buffer. A hair
+ * quads lifted a couple of millimeters and biased in the depth buffer. A hair
  * of height plus polygonOffset is more robust than either alone: the offset
  * handles the grazing angles the drone's own camera looks at the floor from,
  * and the lift handles the mats.
@@ -594,7 +594,7 @@ function Cage() {
  *
  * The alpha test is deliberately low. A high cutout keeps the strands crisp at
  * arm's length, but it also keeps them at full strength all the way to the far
- * wall, where twenty metres of 20 mm mesh alias into a solid grey hatch - the
+ * wall, where twenty meters of 20 mm mesh alias into a solid grey hatch - the
  * busiest thing in the frame, and quite wrong. Letting the mip chain average
  * the strands away instead makes the net recede the way a real one does: a
  * texture close up, a veil at distance.
@@ -830,7 +830,7 @@ function Ceiling() {
         const x = -ROOM_W / 2 + 0.3 + i * 0.6
         const z = -ROOM_D / 2 + 0.3 + j * 0.6
         if (troffer.has(x.toFixed(2) + ':' + z.toFixed(2))) continue
-        // a sub-millimetre sag, different per tile: a dead-flat grid of tiles is
+        // a sub-millimeter sag, different per tile: a dead-flat grid of tiles is
         // the fastest way to make a ceiling look like a texture
         tiles.push(place([x, CEILING_H + 0.007 - jit() * 0.004, z], (jit() - 0.5) * 0.01))
       }

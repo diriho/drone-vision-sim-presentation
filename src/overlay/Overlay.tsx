@@ -8,10 +8,8 @@ import { useShow } from '../show/store'
 import { Title } from './scenes/Title'
 import { Architecture } from './scenes/Architecture'
 import { Detect } from './scenes/Detect'
-import { Localize } from './scenes/Localize'
 import { Search } from './scenes/Search'
-import { Control } from './scenes/Control'
-import { Approach } from './scenes/Approach'
+import { Hold } from './scenes/Hold'
 import { Video } from './scenes/Video'
 import { Challenges } from './scenes/Appendix'
 import { SceneBadge } from './SceneBadge'
@@ -22,7 +20,7 @@ import { SceneBadge } from './SceneBadge'
  * Scenes put their text in the outer columns while the airframe works in the
  * middle, and a held frame is read for minutes rather than glanced at - so
  * wherever a dark propeller passes behind a paragraph it has to stop being a
- * contrast problem. The wash is the room's own background colour, falling off
+ * contrast problem. The wash is the room's own background color, falling off
  * to nothing well before the onboard feed, so it reads as depth rather than
  * as a panel.
  */
@@ -45,10 +43,8 @@ export function Overlay() {
       {id === 'title' && <Title />}
       {id === 'architecture' && <Architecture />}
       {id === 'detect' && <Detect />}
-      {id === 'localize' && <Localize />}
+      {id === 'hold' && <Hold />}
       {id === 'search' && <Search />}
-      {id === 'control' && <Control />}
-      {id === 'approach' && <Approach />}
       {id === 'challenges' && <Challenges />}
       {(id === 'videoSim' || id === 'videoDuck' || id === 'videoMulti') && <Video key={id} scene={id} />}
       {/* After the scene, so a scene's scrim can never wash it out. */}

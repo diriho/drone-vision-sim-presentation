@@ -83,7 +83,7 @@ export const DETECTOR = {
   topic: '/drone_vision/yolo_detection',
 }
 
-/** HSV colour verification (source: R vision_lib.py color_inside / COLOR_RANGES). */
+/** HSV color verification (source: R vision_lib.py color_inside / COLOR_RANGES). */
 export const HSV = {
   space: 'OpenCV HSV — H 0-179, S 0-255, V 0-255',
   cropMargin: 0.2,
@@ -92,7 +92,7 @@ export const HSV = {
     yellow: { h: [21, 35], s: [140, 255], v: [70, 255] },
     red: { h: [[0, 8], [170, 179]], s: [120, 255], v: [50, 255] },
   },
-  note: 'The strongest saturated colour in the middle 60 % of the box wins. The box is only a flight target if that colour matches the class.',
+  note: 'The strongest saturated color in the middle 60 % of the box wins. The box is only a flight target if that color matches the class.',
 }
 
 /** The two props this map is built to show (source: R vision_lib.SPECIFIED_OBJECTS + maps/tag_sandbox/frames.yaml). */
@@ -162,7 +162,7 @@ export const MILESTONES = [
   {
     n: 1,
     title: 'Detection on recorded video',
-    detail: 'YOLOv8n ONNX read through OpenCV DNN; scripts/test_vision_lib.py checks the colour gate off-drone.',
+    detail: 'YOLOv8n ONNX read through OpenCV DNN; scripts/test_vision_lib.py checks the color gate off-drone.',
     status: 'built' as Status,
   },
   {
@@ -194,32 +194,32 @@ export const MILESTONES = [
 export const CHALLENGES = [
   {
     key: 'fps',
-    title: 'The camera kept stopping',
-    hardware: ['A watchdog catches it in a second and restarts it.', 'No picture, no takeoff.'],
+    title: 'The camera kept dropping out',
+    hardware: ['If frames stop, the camera restarts itself. No picture, no takeoff.', 'A damaged camera cable was one cause. We replaced it.'],
     status: 'built' as Status,
   },
   {
     key: 'lost',
-    title: 'No detector knows a rubber duck',
-    hardware: ['We use one you can tell what to look for, in plain words.', 'Colour fills the gaps between its slow frames.'],
+    title: 'No stock detector knows a rubber duck',
+    hardware: ['YOLOE finds objects from a typed name.', 'From above the duck scores low, so its yellow body and beak fill in.'],
     status: 'built' as Status,
   },
   {
     key: 'hover',
-    title: 'Holding still without GPS',
-    hardware: ['It watches the floor to see itself drift using Optical flow.', 'Height from a downward sensor, and measured trim.'],
+    title: 'Creeping while hovering',
+    hardware: ['P alone left a steady creep of about 6\u00a0cm/s.', 'Raising Ki to 0.10 and a measured trim stopped\u00a0it.'],
     status: 'built' as Status,
   },
   {
     key: 'stop',
     title: 'Knowing when to stop',
-    hardware: ['The first attempt flew into the duck.', 'Now it stops on how big the duck looks — one size per object.'],
+    hardware: ['An early test flight flew into the duck.', 'Now it stops at a set box height for each object.'],
     status: 'built' as Status,
   },
   {
     key: 'safety',
     title: 'Safety',
-    hardware: ['A person starts/kills the motors. The code never does.', 'Now, every ending, good or bad, is the same slow landing.'],
+    hardware: ['A person arms and disarms. The code never does.', 'Every ending, good or bad, is the same slow landing.'],
     status: 'built' as Status,
   },
 ]
@@ -252,7 +252,7 @@ export const DELTAS = [
   {
     topic: 'Confidence gate',
     proposed: '> 70 % score',
-    built: '0.08 floor + a colour match. Stock COCO weights score these sim props low',
+    built: '0.08 floor + a color match. Stock COCO weights score these sim props low',
   },
   {
     topic: 'End of run',

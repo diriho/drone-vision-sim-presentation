@@ -18,7 +18,7 @@ export interface Box2 {
   h: number
   /** Fraction of the frame the box covers - the detector's `area`. */
   area: number
-  /** Normalised image error of the box centre, the detector's own units. */
+  /** Normalised image error of the box center, the detector's own units. */
   errorX: number
   errorY: number
   visible: boolean

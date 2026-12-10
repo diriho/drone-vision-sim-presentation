@@ -87,24 +87,22 @@ exposes the clock in the browser console.
 
 ## Structure
 
-Nine scenes. Eight are the presentation; 8 is an appendix for questions.
+Six slides, then the footage. The title is not counted toward the six-slide
+limit.
 
 | # | Scene | Beat | What it shows |
 | ---: | --- | ---: | --- |
 | 1 | Title | 6 s | Titles, team, the airframe spooling up on the pad |
-| 2 | How it works | 7 s | Eight boxes: find it, then fly to it |
-| 3 | Detection | 8 s | The detector proposes, the colour check decides |
-| 4 | Aiming | 6 s | What "off-centre" means, on a −1 … +1 scale |
-| 5 | Search | 8 s | Turning on the spot until it is seen |
-| 6 | Control | 8 s | Off-centre to a turn; and what the real drone does instead |
-| 7 | Approach | 11 s | Creeping in, the size cue, the stop and the landing |
-| 8 | Challenges | 6 s | Appendix: five hard parts, and what we did |
-| 9 | Close | 5 s | The closing line, the team, and the hand-off to the demo |
+| 2 | Pipeline | 7 s | Goal line, then eight boxes from camera frame to PX4 setpoints |
+| 3 | Detection | 8 s | Facing the stop sign: the detector proposes, the colour check decides |
+| 4 | Stabilization | 7 s | Altitude PID on ToF, flow + PID on pitch and roll, and a trim |
+| 5 | Find mission | 20 s | The whole mission as a chain of steps that light up: hover for a target name, search, center, approach, stop + land |
+| 6 | Challenges | 6 s | Five hard parts, and what we did |
+| 7–9 | Demos | — | Testing in simulation, duck test on the real drone, full flight with the dashboard |
 
-The flight plays out across scenes 5 to 7: the search, the turn onto the target,
-the approach, and then the stop and the landing at the end of scene 7. Scene 9
-is a lead-in, not a full stop: it ends on **UP NEXT — THE DEMO**, and the demo
-scene goes after it.
+On slide 4 the drone is pushed sideways by a gust every few seconds and leans
+back against it; the gusts run on the wall clock, so the held frame keeps
+moving while the presenter talks. The gust and the lean are ILLUSTRATIVE.
 
 ## How it is put together
 

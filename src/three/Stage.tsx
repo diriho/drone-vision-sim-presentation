@@ -24,14 +24,14 @@ import { cameraAt, layoutAt, onboardPose } from './cameraPlan'
 import { DUCKIE, droneAt, dronePlanAt, SIGN_BEARING, STOP_SIGN } from '../show/flightPlan'
 import { ambient } from '../show/ambient'
 import { useShow } from '../show/store'
-import { MISSION, sceneById } from '../show/timeline'
+import { MISSION, sceneById, centerStart } from '../show/timeline'
 import { C } from '../ui/theme'
 import { lerp, ramp, smootherstep } from '../lib/math'
 import { viewState } from './viewState'
 
 const ONBOARD_ASPECT = 480 / 640
 
-/** The colour behind everything, and the colour the fog fades into. */
+/** The color behind everything, and the color the fog fades into. */
 const BACKDROP = '#EEF2F3'
 
 /** An escape hatch: ?post=0 renders straight to the canvas, no grade, no bloom. */
@@ -102,7 +102,7 @@ function ApproachPath() {
   useFrame(() => {
     const t = useShow.getState().t
     const on =
-      ramp(t, sceneById('control').start + 18, sceneById('control').start + 21) *
+      ramp(t, centerStart() + 18, centerStart() + 21) *
       (1 - ramp(t, MISSION.stopAt + 2, MISSION.stopAt + 5))
     if (matPath.current) matPath.current.opacity = 0.55 * on
     if (ringRef.current) {
@@ -184,7 +184,7 @@ function ViewCone() {
         ramp(t, sceneById('detect').start, sceneById('detect').start + 2) *
           (1 - ramp(t, sceneById('detect').start + 10, sceneById('detect').start + 12)),
         ramp(t, sceneById('search').start, sceneById('search').start + 2) *
-          (1 - ramp(t, sceneById('control').start + 14, sceneById('control').start + 17)),
+          (1 - ramp(t, centerStart() + 14, centerStart() + 17)),
       ) * 0.1
     matRef.current.opacity = on
     m.visible = on > 0.002
@@ -219,7 +219,7 @@ function SearchDial() {
     if (!g || !sweepRef.current || !ringRef.current) return
     const s = sceneById('search')
     const on =
-      ramp(t, s.start, s.start + 1.5) * (1 - ramp(t, sceneById('control').start + 2, sceneById('control').start + 5))
+      ramp(t, s.start, s.start + 1.5) * (1 - ramp(t, centerStart() + 2, centerStart() + 5))
     g.visible = on > 0.01
     const d = droneAt(t, ambient())
     g.position.set(d.x, d.z - 0.001, -d.y)
@@ -388,11 +388,11 @@ function DualViewport() {
     const pad = Math.round(Math.min(W, H) * 0.035)
 
     // Onboard, as an inset: a portrait panel on the right.
-    const insetH = Math.min(H * 0.3, 300)
+    const insetH = Math.min(H * 0.3, 300) * (1 + 0.6 * L.insetGrow)
     const insetW = insetH * ONBOARD_ASPECT
     const insetRect = { x: W - insetW - pad, y: H - insetH - pad - Math.round(H * 0.055), w: insetW, h: insetH }
 
-    // Onboard, full stage: a centred portrait panel.
+    // Onboard, full stage: a centered portrait panel.
     const fullH = H * 0.78
     const fullW = fullH * ONBOARD_ASPECT
     const fullRect = { x: (W - fullW) / 2, y: (H - fullH) / 2 - H * 0.012, w: fullW, h: fullH }

@@ -55,8 +55,8 @@ export interface VideoSlide {
 export const VIDEOS: VideoSlide[] = [
   {
     scene: 'videoSim',
-    kicker: 'In the simulator',
-    title: 'What it sees, and what it does.',
+    kicker: 'Demo 1 · Simulation',
+    title: 'Testing in simulation.',
     lead: 'The camera dashboard and the simulation, running together.',
     tone: 'control',
     clips: [
@@ -71,8 +71,8 @@ export const VIDEOS: VideoSlide[] = [
   },
   {
     scene: 'videoDuck',
-    kicker: 'On the real drone',
-    title: 'Flying to the duck, and landing.',
+    kicker: 'Demo 2 · Real drone',
+    title: 'Finding the duck on the real drone.',
     lead: 'Birdie, the real Duckiedrone, finds the rubber duck and lands in front of it.',
     tone: 'perception',
     clips: [
@@ -87,8 +87,8 @@ export const VIDEOS: VideoSlide[] = [
   },
   {
     scene: 'videoMulti',
-    kicker: 'In real life',
-    title: 'What it sees, as it flies.',
+    kicker: 'Demo 3 · Full flight',
+    title: 'Full flight test with the dashboard.',
     lead: 'The onboard dashboard and the room, recorded at the same time.',
     tone: 'perception',
     clips: [
@@ -108,6 +108,8 @@ export const VIDEOS: VideoSlide[] = [
         label: 'In the room',
         hint: 'landscape',
         audio: true,
+        // About an inch off the right edge at presentation size.
+        crop: { right: 0.11 },
         start: 0,
       },
     ],
