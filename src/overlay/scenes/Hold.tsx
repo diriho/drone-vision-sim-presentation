@@ -1,11 +1,13 @@
 /**
- * Scene 4 - stabilization on the real drone (branch control/flight-tests,
- * velocity_hold/). No GPS and no PX4 position estimate, so we close the loops:
+ * Scene 4 - stabilization on the real drone, as find_test flies it (branch
+ * control/flight-tests, velocity_hold/; find_test -> duck_test -> hold_test ->
+ * altitude_test, whose parser defaults nothing later overrides):
  *
- *   altitude  bottom ToF height -> PID (config/z_pid_birdie.yaml: K 0.50
- *             feedforward, Kp 0.06) -> thrust
+ *   altitude  bottom ToF height -> PID around a hover thrust (altitude_test:
+ *             K 0.49 at 14.7 V, scaled by pack voltage; Kp 0.15, Ki 0.08,
+ *             Kd 0.05) -> thrust
  *   position  optical flow from the camera -> velocity -> PID
- *             (velocity_pid.yaml Kp 0.15; hold_test flies Ki 0.10) -> pitch, roll
+ *             (hold_test: Kp 0.15, Ki 0.10, Kd 0; tilt capped 0.05 rad) -> pitch, roll
  *   trim      a fixed lean measured in flight (altitude_test TRIM_MEASURED:
  *             pitch 0.014, roll 0.011 rad) added under the PID
  *
@@ -20,8 +22,8 @@ import { reveal, revealStyle, useLive, useSceneTime, useTick } from '../hooks'
 import { Kicker } from '../parts'
 
 const LOOPS = [
-  { name: 'Altitude', flow: 'ToF height → PID → thrust', gains: 'Kp 0.06 · feedforward 0.50' },
-  { name: 'Position', flow: 'optical flow → PID → pitch + roll', gains: 'Kp 0.15 · Ki 0.10' },
+  { name: 'Altitude', flow: 'ToF height → hover thrust + PID', gains: 'Kp 0.15 · Ki 0.08 · Kd 0.05' },
+  { name: 'Position', flow: 'optical flow → PID → pitch + roll', gains: 'Kp 0.15 · Ki 0.10 · Kd 0' },
   { name: 'Trim', flow: 'fixed lean that cancels the frame’s bias', gains: 'pitch 0.014 · roll 0.011 rad' },
 ]
 

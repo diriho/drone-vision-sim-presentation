@@ -510,9 +510,9 @@ const HOLD_LIFT_FOR = 5
 /** Peak height gained in the lift, meters; ILLUSTRATIVE. Upward on purpose,
  *  so the drone never dips toward the floor. */
 const HOLD_LIFT = 0.04
-/** Thrust change per meter of height error: the altitude PID's Kp
- *  (config/z_pid_birdie.yaml), so the readout has its real scale. */
-const ALT_KP = 0.06
+/** Thrust change per meter of height error: the altitude PID's Kp as
+ *  find_test flies it (altitude_test default), so the readout has its real scale. */
+const ALT_KP = 0.15
 /** Lean per m/s of drift, rad: the velocity PID's tilt command, exaggerated
  *  enough to read at this distance. ILLUSTRATIVE, like the gust itself. */
 const HOLD_LEAN = 0.8

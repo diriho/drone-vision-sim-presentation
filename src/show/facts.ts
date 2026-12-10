@@ -139,9 +139,9 @@ export const PID = {
   where: 'packages/drone_vision/velocity_hold/',
   law: 'u = Kp·e + Ki·∫e dt + Kd·de/dt + K',
   purpose: 'Optical-flow velocity hold for the real DD24-B — a separate track from the sim approach mission',
-  velocity: { Kp: 0.15, Ki: 0.03, Kd: 0.0, K: 0.0, out: '±0.05 rad tilt' },
+  velocity: { Kp: 0.15, Ki: 0.1, Kd: 0.0, K: 0.0, out: '±0.05 rad tilt' },
   altitudeSim: { Kp: 0.1, Ki: 0.0, Kd: 0.22, K: 0.7, out: '0-1 normalised thrust' },
-  altitudeReal: { Kp: 0.06, Ki: 0.0, Kd: 0.0, K: 0.5, out: '0.42-0.53 thrust' },
+  altitudeReal: { Kp: 0.15, Ki: 0.08, Kd: 0.05, K: 0.49, out: 'thrust up to 0.53, scaled by pack voltage' },
   /** What the gains mean now that they have flown (source: B). */
   note: 'Ki holds the leftover trim: P alone balances a 0.009 rad nose-down lean by creeping forward at about 0.06 m/s. Kd stays 0 because the speed samples jump by about 0.1 m/s. The flight tests raised Ki to 0.10 after 0.03 left a steady 0.045 m/s drift.',
   tuned: true,
